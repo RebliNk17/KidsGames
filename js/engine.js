@@ -9,6 +9,7 @@
  *   levels         מערך רמות: {id, name, icon, explain, demo(), gen()}
  *   renderQuestion (q, els, reveal) - מציירת את השאלה. els={promptEl, visualEl, exprEl}
  *   revealAnswer   (q, els) - עדכון עדין של התצוגה כשנענתה נכון (בלי רינדור מלא)
+ *   revealAid      (q, els) - אופציונלי: מציירת עזר ויזואלי דחוי (ראה q.aidAfter למטה)
  *   optionClass    (q) - מחלקת CSS לכפתורי התשובה
  *   optionContent  (q, value) - תוכן כפתור תשובה (Node או string)
  *   optionColumns  (q) - ערך grid-template-columns
@@ -21,6 +22,14 @@
  *   testIntro      (lo, hi, len, pass) - הטקסט המוקרא בפתיחת מבחן
  *   testResult     ({score, total, passed}) - הטקסט המוקרא בסיום מבחן
  * }
+ *
+ * סולם העזרה אחרי טעות (לא במבחן): טעות ראשונה - עידוד, ואם לתרגיל יש q.strategy
+ * ("איך פותרים") - גם הוא, והנעילה נמשכת עד שההסבר נגמר בערך. טעות שנייה - "הנה
+ * רמז" + q.hint. שלישית (או כשנשארת אפשרות אחת) - התשובה מהבהבת ומקריאים את
+ * q.revealSpeech (או defaultRevealSpeech). תרגיל עם q.aidAfter = n מגיע בלי העזר
+ * הוויזואלי שלו (למשל ציורים לספירה בחיבור - איתם הילד סופר במקום לחשב), והמנוע
+ * קורא ל-config.revealAid בטעות ה-n, וגם כשהתשובה נחשפת: קודם מחשבים, הציורים
+ * באים לעזור רק אחר כך.
  *
  * מניעת חזרות: לכל תרגיל יש מפתח (q.key, ואם אין - טקסט ההקראה). המנוע זוכר
  * את המפתחות של התרגילים האחרונים ומבקש מהמחולל תרגיל אחר אם יצא אחד מהם.
@@ -59,6 +68,7 @@ function createEngine(config) {
   let locked = true;
   let resolving = false;
   let revealMode = false;
+  let aidShown = false;     // העזר הוויזואלי הדחוי (q.aidAfter) כבר הוצג בתרגיל הזה
   let freshLeft = 0;
   let explainCtx = null;
   let recent = [];          // מפתחות התרגילים האחרונים
@@ -281,17 +291,41 @@ function createEngine(config) {
       revealAnswerBtn();
       return;
     }
-    speakWrongLadder();
-    lock(RETRY_MS);
+    const said = speakWrongLadder();
+    // תרגיל עם "איך פותרים": הנעילה נמשכת עד שההסבר נגמר בערך, כדי שישמעו אותו עד הסוף
+    lock(q.strategy ? Math.max(RETRY_MS, speechMs(said)) : RETRY_MS);
   }
 
-  /* טעות ראשונה - עידוד, שנייה - רמז אמיתי */
+  /* טעות ראשונה - עידוד (ואיך פותרים, אם לתרגיל יש), שנייה - רמז אמיתי.
+     העזר הוויזואלי הדחוי מופיע כשמגיעים לטעות מספר q.aidAfter. מחזירה מה נאמר. */
   function speakWrongLadder() {
-    if (attempts === 1) Speech.speak(ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)]);
-    else Speech.speak('הנה רמז: ' + q.hint);
+    if (q.aidAfter && attempts >= q.aidAfter) showAid();
+    let text;
+    if (attempts === 1) {
+      text = ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)];
+      if (q.strategy) text += ' ' + q.strategy;
+    } else {
+      text = 'הנה רמז: ' + q.hint;
+    }
+    Speech.speak(text);
+    return text;
+  }
+
+  /* הערכה גסה של אורך ההקראה (קול הדפדפן בעברית: בערך 15 תווים בשנייה) */
+  function speechMs(text) {
+    if (!App.state.speechOn || !Speech.supported) return 0;
+    return Math.min(9000, 800 + text.length * 65);
+  }
+
+  /* הצגת העזר הוויזואלי הדחוי - פעם אחת לתרגיל, ואף פעם לא במבחן */
+  function showAid() {
+    if (aidShown || test || !q.aidAfter || !config.revealAid) return;
+    aidShown = true;
+    config.revealAid(q, els());
   }
 
   function revealAnswerBtn() {
+    showAid();
     revealMode = true;
     locked = false;
     clearTimeout(lockTimer);
@@ -337,6 +371,7 @@ function createEngine(config) {
     attempts = 0;
     resolving = false;
     revealMode = false;
+    aidShown = false;
 
     if (test) {
       if (test.idx >= test.queue.length) { finishTest(); return; }

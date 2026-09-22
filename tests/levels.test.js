@@ -6,6 +6,11 @@ const { LEVELS } = require('../js/levels.js');
 let fails = 0;
 const err = msg => { fails++; console.error('  ✗ ' + msg); };
 
+/* רמות החיבור והחיסור: הציורים לא מוצגים עם התרגיל אלא רק אחרי טעויות (aidAfter),
+ * עם הסבר "איך פותרים" (strategy) ופתרון מוקרא (revealSpeech). בספירה (1-3) ובקבוצות
+ * השוות (17) הציורים הם עצם התרגיל ומוצגים מיד. */
+const DEFERRED_AID = new Set([5, 6, 7, 8, 11, 12, 14, 15, 16, 19, 20]);
+
 function checkQuestion(L, q, i) {
   const tag = `רמה ${L.id} (${L.name}) #${i}`;
 
@@ -27,6 +32,27 @@ function checkQuestion(L, q, i) {
   }
   if (!q.speech) err(`${tag}: חסר טקסט הקראה`);
   if (!q.hint) err(`${tag}: חסר רמז`);
+
+  // סולם העזרה של החיבור והחיסור
+  const deferred = DEFERRED_AID.has(L.id);
+  if (deferred !== !!q.aidAfter) {
+    err(`${tag}: aidAfter=${q.aidAfter} - צפוי ${deferred ? 'ציורים דחויים' : 'ציורים מיד'}`);
+  }
+  if (q.aidAfter) {
+    if (!q.visual) err(`${tag}: ציורים דחויים בלי visual`);
+    if (!q.strategy) err(`${tag}: חסר strategy (איך פותרים אחרי הטעות הראשונה)`);
+    if (!q.revealSpeech) err(`${tag}: חסר revealSpeech (הפתרון צעד אחרי צעד)`);
+    else if (!q.revealSpeech.includes(String(q.answer))) err(`${tag}: הפתרון המוקרא לא מזכיר את התשובה ${q.answer}`);
+    // ההסבר מלמד את הדרך - הוא לא אומר את התשובה
+    if (q.strategy && new RegExp('(זה|=) ' + q.answer + '(\\D|$)').test(q.strategy)) {
+      err(`${tag}: ה-strategy מגלה את התשובה: ${q.strategy}`);
+    }
+    // התשובה נחשפת כשנשארת אפשרות אחת - צריך מספיק אפשרויות כדי שהציורים יספיקו להגיע
+    if (q.options.length < q.aidAfter + 2) {
+      err(`${tag}: רק ${q.options.length} אפשרויות - התשובה תיחשף לפני שהציורים יגיעו`);
+    }
+  }
+  if (q.speech.includes('מהמסך')) err(`${tag}: ההקראה מתייחסת לציורים שעוד לא על המסך`);
 
   // בדיקות לפי סוג
   if (q.kind === 'count') {

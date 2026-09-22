@@ -1,6 +1,11 @@
 /* ═══════════════ הגדרת 20 הרמות של משחק החשבון ═══════════════
  * כל רמה: שם, אייקון (מדבקה), הסבר קולי, דוגמה להסבר, ומחולל תרגילים.
  * המחוללים טהורים (בלי DOM) כדי שאפשר לבדוק אותם ב-node.
+ *
+ * שדות של תרגיל: kind, prompt (טקסט על המסך), speech (הקראה), answer, options,
+ * visual (הציורים/הקוביות), hint (רמז אחרי הטעות השנייה), ובחיבור ובחיסור גם
+ * strategy (איך פותרים - אחרי הטעות הראשונה), aidAfter (אחרי כמה טעויות
+ * הציורים מופיעים) ו-revealSpeech (הפתרון צעד אחרי צעד כשהתשובה נחשפת).
  */
 
 const Levels = (() => {
@@ -18,18 +23,33 @@ const Levels = (() => {
     return a;
   }
 
+  /* f - שם ממין נקבה (בשביל "אחת עפה" מול "אחד עף") */
   const EMOJIS = [
     { e: '🍎', name: 'תפוחים' },  { e: '🐶', name: 'כלבים' },
     { e: '⭐', name: 'כוכבים' },  { e: '🎈', name: 'בלונים' },
-    { e: '🚗', name: 'מכוניות' }, { e: '🐟', name: 'דגים' },
+    { e: '🚗', name: 'מכוניות', f: true }, { e: '🐟', name: 'דגים' },
     { e: '🦆', name: 'ברווזים' }, { e: '🍓', name: 'תותים' },
-    { e: '⚽', name: 'כדורים' },  { e: '🐸', name: 'צפרדעים' },
-    { e: '🦋', name: 'פרפרים' },  { e: '🍪', name: 'עוגיות' },
+    { e: '⚽', name: 'כדורים' },  { e: '🐸', name: 'צפרדעים', f: true },
+    { e: '🦋', name: 'פרפרים' },  { e: '🍪', name: 'עוגיות', f: true },
     { e: '🐥', name: 'אפרוחים' }, { e: '🌸', name: 'פרחים' },
-    { e: '🍬', name: 'סוכריות' }, { e: '🐢', name: 'צבים' }
+    { e: '🍬', name: 'סוכריות', f: true }, { e: '🐢', name: 'צבים' }
   ];
 
   const emojiByChar = ch => EMOJIS.find(x => x.e === ch) || { e: ch, name: 'ציורים' };
+
+  /* ─── סולם העזרה בחיבור ובחיסור ───
+   * הציורים (והקוביות) לא מוצגים עם התרגיל: קודם רואים רק "4 + 3 = ?" ומחשבים -
+   * אחרת הילד סופר ציורים במקום לחשב. המנוע מפעיל את הסולם אחרי כל טעות:
+   *   טעות ראשונה ← strategy: איך פותרים (אצבעות, ספירה קדימה/אחורה), בלי התשובה.
+   *   טעות שנייה  ← הציורים מופיעים (aidAfter) + hint: איך לספור אותם.
+   *   טעות שלישית ← התשובה מהבהבת, ו-revealSpeech מקריא את הפתרון צעד אחרי צעד.
+   * במבחן אין סולם ואין ציורים. לתרגיל כזה צריכות להיות לפחות aidAfter + 2 אפשרויות,
+   * אחרת התשובה נחשפת (כשנשארת אפשרות אחת) לפני שהציורים מספיקים להגיע. */
+  const AID_AFTER = 2;
+
+  /* "9, 10, 11" - ספירה קדימה/אחורה מהמספר, בשביל הפתרון המוקרא */
+  const countUp = (from, steps) => Array.from({ length: steps }, (_, i) => from + i + 1).join(', ');
+  const countDown = (from, steps) => Array.from({ length: steps }, (_, i) => from - i - 1).join(', ');
 
   /**
    * בניית אפשרויות תשובה: התשובה + מסיחים קרובים והגיוניים.
@@ -94,37 +114,49 @@ const Levels = (() => {
     };
   }
 
-  function qAdd(a, b, optCount = 3, withVisual = true) {
-    const { e, name } = pick(EMOJIS);
+  /* חיבור: השיטה היא "מתחילים מהגדול וסופרים קדימה את הקטן עם האצבעות" */
+  function qAdd(a, b, optCount = 4) {
+    const { e } = pick(EMOJIS);
     const tokens = [a, '+', b, '=', '?'];
+    const big = Math.max(a, b), small = Math.min(a, b);
     return {
       kind: 'expr',
       tokens,
       prompt: '',
       speech: tokensSpeech(tokens),
-      hint: withVisual
-        ? 'לחץ על כל הציורים אחד אחד, וספור את כולם ביחד.'
-        : 'ספור קדימה: תתחיל מהמספר הראשון ותוסיף את השני.',
+      strategy: small === 1
+        ? `תתחיל מ-${big}, ותספור קדימה עוד צעד אחד.`
+        : `תתחיל מהמספר הגדול, ${big}. תרים ${small} אצבעות, ותספור קדימה אצבע אצבע: ${big + 1}...`,
+      hint: 'בוא נראה את זה בציורים. לחץ על כל ציור, אחד אחד, וספור את כולם ביחד.',
+      revealSpeech: `${a} ועוד ${b} זה ${a + b}. סופרים קדימה מ-${big}: ${countUp(big, small)}. לחץ על ${a + b} ונמשיך!`,
       answer: a + b,
       options: makeOptions(a + b, { count: optCount, min: 0 }),
-      visual: withVisual
-        ? { type: 'groups', op: '+', groups: [{ emoji: e, count: a }, { emoji: e, count: b }], name }
-        : null
+      aidAfter: AID_AFTER,
+      visual: { type: 'groups', op: '+', groups: [{ emoji: e, count: a }, { emoji: e, count: b }] }
     };
   }
 
-  function qSub(a, b, optCount = 3) {
-    const { e, name } = pick(EMOJIS);
+  /* חיסור: עד עשר - אצבעות (מרימים, מקפלים, סופרים מה נשאר); מעל עשר - סופרים אחורה */
+  function qSub(a, b, optCount = 4) {
+    const { e, name, f } = pick(EMOJIS);
     const tokens = [a, '−', b, '=', '?'];
+    const flew = b === 1 ? (f ? 'ואחת עפה' : 'ואחד עף') : `ו-${b} עפו`;
+    let strategy;
+    if (b === 1) strategy = `תתחיל מ-${a}, ותספור אחורה צעד אחד.`;
+    else if (a <= 10) strategy = `תרים ${a} אצבעות, תקפל ${b} אצבעות, וספור כמה נשארו למעלה.`;
+    else strategy = `תתחיל מ-${a}, ותספור אחורה ${b} צעדים: ${a - 1}...`;
     return {
       kind: 'expr',
       tokens,
       prompt: '',
-      speech: tokensSpeech(tokens) + ` היו ${a} ${name}, ו-${b} עפו מהמסך.`,
-      hint: 'ספור רק את הציורים שנשארו. בלי אלה שעפו!',
+      speech: `${tokensSpeech(tokens)} היו ${a} ${name}, ${flew}. כמה נשארו?`,
+      strategy,
+      hint: 'בוא נראה את זה בציורים. ספור רק את הציורים שנשארו - בלי אלה שעפו!',
+      revealSpeech: `${a} פחות ${b} זה ${a - b}. סופרים אחורה מ-${a}: ${countDown(a, b)}. לחץ על ${a - b} ונמשיך!`,
       answer: a - b,
       options: makeOptions(a - b, { count: optCount, min: 0, max: a + 2 }),
-      visual: { type: 'sub', emoji: e, total: a, take: b, name }
+      aidAfter: AID_AFTER,
+      visual: { type: 'sub', emoji: e, total: a, take: b }
     };
   }
 
@@ -180,9 +212,12 @@ const Levels = (() => {
       tokens,
       prompt: '',
       speech: tokensSpeech(tokens),
-      hint: `קודם חבר את שני הראשונים: ${a} ועוד ${b} זה ${a + b}. עכשיו תוסיף עוד ${c}.`,
+      strategy: `קודם חבר את שני הראשונים: ${a} ועוד ${b}. ואז תוסיף עוד ${c}.`,
+      hint: `בוא נראה את זה בציורים. ${a} ועוד ${b} זה ${a + b}, ועכשיו עוד ${c}. אפשר גם ללחוץ על כל הציורים ולספור את כולם.`,
+      revealSpeech: `${a} ועוד ${b} זה ${a + b}, ועוד ${c} זה ${a + b + c}. לחץ על ${a + b + c} ונמשיך!`,
       answer: a + b + c,
       options: makeOptions(a + b + c, { count: optCount, min: 0 }),
+      aidAfter: AID_AFTER,
       visual: {
         type: 'groups', op: '+',
         groups: [{ emoji: e, count: a }, { emoji: e, count: b }, { emoji: e, count: c }]
@@ -198,12 +233,17 @@ const Levels = (() => {
       tokens,
       prompt: '',
       speech: tokensSpeech(tokens),
-      hint: `זה כמו ${A / 10} ${OP_WORDS[op]} ${B / 10}, ופשוט מוסיפים אפס לתשובה.`,
+      strategy: `זה כמו ${A / 10} ${OP_WORDS[op]} ${B / 10}, ופשוט מוסיפים אפס לתשובה.`,
+      hint: 'בוא נראה את זה בקוביות. כל מקל כחול הוא עשר. ' + (op === '+'
+        ? 'ספור את כל המקלות ביחד בקפיצות של עשר: עשר, עשרים...'
+        : `ל-${A} יש ${A / 10} מקלות - תוריד ${B / 10}, וספור כמה נשארו בקפיצות של עשר.`),
+      revealSpeech: `${A / 10} ${OP_WORDS[op]} ${B / 10} זה ${answer / 10}, אז ${A} ${OP_WORDS[op]} ${B} זה ${answer}. לחץ על ${answer} ונמשיך!`,
       answer,
       options: makeOptions(answer, {
         count: optCount, min: 0, max: 100,
         prefer: [answer + 10, answer - 10, answer + 20]
       }),
+      aidAfter: AID_AFTER,
       visual: {
         type: 'blocks', op,
         parts: [{ tens: A / 10, units: 0 }, { tens: B / 10, units: 0 }]
@@ -219,14 +259,18 @@ const Levels = (() => {
       tokens,
       prompt: '',
       speech: tokensSpeech(tokens),
-      hint: op === '+'
-        ? 'העשרות נשארות אותו הדבר. חבר רק את היחידות הקטנות.'
-        : 'העשרות נשארות אותו הדבר. הורד רק מהיחידות הקטנות.',
+      strategy: op === '+'
+        ? `העשרות נשארות אותו הדבר. חבר רק את היחידות: ${a % 10} ועוד ${d}.`
+        : `העשרות נשארות אותו הדבר. הורד רק מהיחידות: ${a % 10} פחות ${d}.`,
+      hint: 'בוא נראה את זה בקוביות. המקלות הכחולים הם עשרות, והנקודות הכתומות הן יחידות. העשרות לא משתנות - ' +
+        (op === '+' ? 'ספור רק את הנקודות, של שני המספרים ביחד.' : `מהנקודות של ${a} תוריד ${d}, וספור כמה נשארו.`),
+      revealSpeech: `היחידות: ${a % 10} ${OP_WORDS[op]} ${d} זה ${answer % 10}. העשרות נשארות ${Math.floor(a / 10) * 10}. ביחד: ${answer}. לחץ על ${answer} ונמשיך!`,
       answer,
       options: makeOptions(answer, {
         count: optCount, min: 0,
         prefer: [answer + 10, answer - 10, answer + 1, answer - 1]
       }),
+      aidAfter: AID_AFTER,
       visual: {
         type: 'blocks', op,
         parts: [
@@ -282,25 +326,31 @@ const Levels = (() => {
   function qBigAdd(a, b, carry, optCount = 4) {
     const tokens = [a, '+', b, '=', '?'];
     const answer = a + b;
+    const t1 = Math.floor(a / 10), u1 = a % 10, t2 = Math.floor(b / 10), u2 = b % 10;
+    const tensWords = t2 ? `${t1 * 10} ועוד ${t2 * 10}` : `${t1 * 10}`;
     return {
       kind: 'expr',
       tokens,
       prompt: '',
       speech: tokensSpeech(tokens),
-      hint: carry
-        ? 'חבר קודם את היחידות. יצא יותר מתשע? העשרת החדשה קופצת לעשרות!'
-        : 'קודם חבר את היחידות, ואחר כך חבר את העשרות.',
+      strategy: carry
+        ? `קודם חבר את היחידות: ${u1} ועוד ${u2}. יצא יותר מתשע? העשרת החדשה קופצת אל העשרות. ואז חבר את העשרות.`
+        : `קודם חבר את היחידות: ${u1} ועוד ${u2}. אחר כך חבר את העשרות: ${t1} ועוד ${t2}.`,
+      hint: 'בוא נראה את זה בקוביות. המקלות הכחולים הם עשרות, והנקודות הכתומות הן יחידות. ' + (carry
+        ? 'ספור את כל הנקודות ביחד - עשר נקודות הן מקל חדש! ואחר כך ספור את המקלות בקפיצות של עשר.'
+        : 'ספור את כל הנקודות ביחד, ואחר כך את כל המקלות ביחד בקפיצות של עשר.'),
+      revealSpeech: carry
+        ? `היחידות: ${u1} ועוד ${u2} זה ${u1 + u2} - זה ${u1 + u2 - 10} ועוד עשרת חדשה. העשרות: ${tensWords} ועוד העשרת החדשה זה ${(t1 + t2 + 1) * 10}. ביחד: ${answer}. לחץ על ${answer} ונמשיך!`
+        : `היחידות: ${u1} ועוד ${u2} זה ${u1 + u2}. העשרות: ${tensWords} זה ${(t1 + t2) * 10}. ביחד: ${answer}. לחץ על ${answer} ונמשיך!`,
       answer,
       options: makeOptions(answer, {
         count: optCount, min: 0,
         prefer: carry ? [answer - 10, answer + 1, answer - 1] : [answer + 10, answer - 10, answer + 1]
       }),
+      aidAfter: AID_AFTER,
       visual: {
         type: 'blocks', op: '+',
-        parts: [
-          { tens: Math.floor(a / 10), units: a % 10 },
-          { tens: Math.floor(b / 10), units: b % 10 }
-        ]
+        parts: [{ tens: t1, units: u1 }, { tens: t2, units: u2 }]
       }
     };
   }
@@ -339,7 +389,7 @@ const Levels = (() => {
     },
     {
       id: 5, name: 'חיבור עד 5', icon: '🦆',
-      explain: 'תרגיל חדש: חיבור! סימן הפלוס אומר לשים ביחד. שניים ועוד אחד - סופרים את כולם ביחד - שלושה!',
+      explain: 'תרגיל חדש: חיבור! סימן הפלוס אומר לשים ביחד. הטריק: מתחילים מהמספר הגדול, וסופרים קדימה את הקטן עם האצבעות. שתיים ועוד אחת: מתחילים משתיים, ועוד צעד אחד - שלוש!',
       demo: () => qAdd(2, 1),
       gen: () => {
         const a = ri(1, 4);
@@ -348,7 +398,7 @@ const Levels = (() => {
     },
     {
       id: 6, name: 'חיבור עד 10', icon: '🐬',
-      explain: 'עכשיו חיבור עם מספרים גדולים יותר, עד עשר! אפשר לעזור לעצמך עם האצבעות, או ללחוץ על הציורים ולספור.',
+      explain: 'עכשיו חיבור עם מספרים גדולים יותר, עד עשר! מתחילים מהמספר הגדול, מרימים אצבעות כמו המספר הקטן, וסופרים קדימה אצבע אצבע. ארבע ועוד שלוש: ארבע... חמש, שש, שבע!',
       demo: () => qAdd(4, 3),
       gen: () => {
         let a, b;
@@ -358,7 +408,7 @@ const Levels = (() => {
     },
     {
       id: 7, name: 'חיסור עד 5', icon: '🎈',
-      explain: 'תרגיל חדש: חיסור! סימן המינוס אומר להוריד. היו ארבעה בלונים, אחד עף לשמיים... נשארו שלושה!',
+      explain: 'תרגיל חדש: חיסור! סימן המינוס אומר להוריד. מרימים אצבעות כמו המספר הראשון, מקפלים כמו המספר השני, וסופרים כמה נשארו למעלה. היו ארבעה בלונים, אחד עף לשמיים... נשארו שלושה!',
       demo: () => qSub(4, 1),
       gen: () => {
         const a = ri(2, 5);
@@ -367,7 +417,7 @@ const Levels = (() => {
     },
     {
       id: 8, name: 'חיסור עד 10', icon: '🐙',
-      explain: 'חיסור עד עשר! תסתכל כמה עפו, וספור רק את אלה שנשארו.',
+      explain: 'חיסור עד עשר! מרימים תשע אצבעות, מקפלים שלוש, וסופרים כמה נשארו למעלה: שש! אפשר גם לספור אחורה: תשע... שמונה, שבע, שש.',
       demo: () => qSub(9, 3),
       gen: () => {
         const a = ri(6, 10);
@@ -391,7 +441,7 @@ const Levels = (() => {
     },
     {
       id: 11, name: 'חיבור עד 20', icon: '🚀',
-      explain: 'חיבור ענק, עד עשרים! קח את הזמן, ספור לאט. אתה כבר יודע בדיוק איך עושים את זה.',
+      explain: 'חיבור ענק, עד עשרים! אותו טריק: מתחילים מהמספר הגדול, וסופרים קדימה את הקטן עם האצבעות. שמונה ועוד חמש: שמונה... תשע, עשר, אחת עשרה, שתים עשרה, שלוש עשרה!',
       demo: () => qAdd(8, 5, 4),
       gen: () => {
         let a, b;
@@ -401,7 +451,7 @@ const Levels = (() => {
     },
     {
       id: 12, name: 'חיסור עד 20', icon: '🦖',
-      explain: 'חיסור עד עשרים! אתה כבר ממש אלוף. תסתכל כמה נשארו וספור בזהירות.',
+      explain: 'חיסור עד עשרים! מתחילים מהמספר הגדול וסופרים אחורה. שלוש עשרה פחות שלוש: שתים עשרה, אחת עשרה, עשר!',
       demo: () => qSub(13, 3, 4),
       gen: () => {
         const a = ri(11, 20);

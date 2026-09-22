@@ -47,7 +47,8 @@ const MathGame = (() => {
     return box;
   }
 
-  function renderVisual(container, qq) {
+  /* deferred - הציורים של התרגיל הזה מגיעים רק אחרי טעויות (revealAid), לא עכשיו */
+  function renderVisual(container, qq, { deferred = false } = {}) {
     container.innerHTML = '';
     const v = qq.visual;
     if (!v) {
@@ -62,6 +63,7 @@ const MathGame = (() => {
       }
       return;
     }
+    if (deferred) return;
 
     if (v.type === 'objects') {
       container.appendChild(buildObjGrid(v.emoji, v.count));
@@ -115,12 +117,22 @@ const MathGame = (() => {
 
   function renderQuestion(qq, { promptEl, visualEl, exprEl }, reveal = false) {
     promptEl.textContent = qq.prompt || '';
-    renderVisual(visualEl, qq);
+    visualEl.classList.remove('aid');
+    // חיבור וחיסור (q.aidAfter) מתחילים בלי ציורים - רואים רק את התרגיל ומחשבים.
+    // בדוגמה הפתורה של חלון ההסבר (reveal) הציורים כן מוצגים: שם הם מלמדים.
+    renderVisual(visualEl, qq, { deferred: !!qq.aidAfter && !reveal });
     renderExpr(exprEl, qq, reveal);
     if (qq.kind === 'seq' && reveal) {
       const miss = visualEl.querySelector('.seq-box.missing');
       if (miss) { miss.textContent = String(qq.answer); miss.classList.add('revealed'); }
     }
+  }
+
+  /* העזר הדחוי: הציורים/הקוביות של תרגיל חיבור או חיסור, כשהמנוע מחליט שהגיע
+     הזמן (אחרי הטעות השנייה, או כשהתשובה נחשפת). הספירה בלחיצה עובדת עליהם כרגיל. */
+  function revealAid(qq, { visualEl }) {
+    renderVisual(visualEl, qq);
+    visualEl.classList.add('aid');
   }
 
   /* חשיפת התשובה בלי לרנדר מחדש את הוויזואל (שלא יעופו שוב בלונים) */
@@ -162,6 +174,7 @@ const MathGame = (() => {
     levels: LEVELS,
     renderQuestion,
     revealAnswer,
+    revealAid,
     optionClass: qq => (qq.kind === 'compare' ? 'compare-card' : ''),
     optionColumns: qq => (qq.options.length === 3 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)'),
     optionContent: (qq, val) => {

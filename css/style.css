@@ -391,6 +391,14 @@ button {
 
 .q-visual:empty, .q-expr:empty, .q-prompt:empty { display: none; }
 
+/* ציורים שמגיעים באיחור - כעזרה אחרי טעויות בחיבור ובחיסור */
+.q-visual.aid { animation: aidIn 0.45s ease; }
+
+@keyframes aidIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* עצמים לספירה */
 .obj-grid {
   display: grid;
