@@ -134,6 +134,7 @@ const NikudLevels = (() => {
     base: wordsFor('base'), dagesh: withSign('dagesh', 'dagesh'), e: withSign('e', 'segol', 'tsere'), u: withSign('u', 'shuruk', 'kubutz'),
     shin: withSign('all', 'shin', 'sin'), hataf: withSign('all', 'hpatah', 'hsegol', 'hkamatz'), all: wordsFor('all')
   };
+  SETS.known = SETS.all.filter(w => SETS.hataf.indexOf(w) < 0); // הכול, לפני שלומדים חטף
   SETS.one = SETS.all.filter(w => w.syl.length === 1);
   SETS.two = SETS.all.filter(w => w.syl.length === 2);
   SETS.long = SETS.all.filter(w => w.syl.length >= 3);
@@ -553,7 +554,7 @@ const NikudLevels = (() => {
     ['מילים עם שין', '👗', 'נקודה מימין אומרת {ja}. נקודה משמאל אומרת {sa}. תקרא לאט, הברה אחרי הברה.', () => mix([[3, () => qRead('shin')], [2, () => qWrite('shin')], [1, () => qBuild('shin')]])],
     ['קוראים עד הסוף', '🧺', talk, () => mix([[3, () => qRead('one', { count: 4 })], [2, () => qWrite('one')]])],
     ['שווא באמצע מילה', '👸', SIGNS.shva.desc + ' בדרך כלל הוא שקט. תקרא לאט, הברה אחרי הברה.', () => mix([[3, () => qRead('shva', { split: true })], [2, () => qWrite('shva')]])],
-    ['קוראים הכול', '🏰', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => mix([[3, () => qRead('all', { count: 4 })], [1, () => qBuild('all')], [1, () => qMemory('two', 4)], [1, () => qTrue('all')]])],
+    ['קוראים הכול', '🏰', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => mix([[3, () => qRead('known', { count: 4 })], [1, () => qBuild('known')], [1, () => qMemory('known', 4)], [1, () => qTrue('known')]])],
 
     ['חטף', '🐷', 'לחטף יש שווא לידו. קוראים אותו מהר.', () => mix([[3, () => qRead('hataf', { split: true })], [1, () => qWrite('hataf')], [1, () => qBuild('hataf')]])],
     ['שתי הברות', '🐢', talk, () => mix([[3, () => qRead('two', { count: 4 })], [1, () => qTrue('two')], [1, () => qWrite('two')]])],

@@ -502,6 +502,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   transition: transform 0.1s;
 }
 .btn-round:active { transform: scale(0.9); }
+.btn-round.say.talking { animation: pulseSoft 0.9s ease-in-out infinite; }
 .btn-round.say { width: 54px; height: 54px; min-width: 54px; background: linear-gradient(180deg, #ffe27a, #ffc93c); color: #7a4d00; box-shadow: 0 4px 0 #d9a017; }
 
 .level-badge {
@@ -930,10 +931,12 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   font-size: 52px;
   z-index: 4;
   filter: drop-shadow(0 4px 4px rgba(0,0,0,0.25));
-  transition: transform 0.2s;
+  transition: transform 0.2s, opacity 0.25s;
+  pointer-events: none; /* לא חוסמת נגיעה בתשובה שמתחתיה */
 }
 
 .mascot.talking { animation: talk 0.45s ease-in-out infinite; }
+.mascot.away { opacity: 0; } /* כשאין לה מקום: ראה tuckMascot ב-app.js */
 
 @keyframes talk {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -1076,6 +1079,17 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   background: linear-gradient(135deg, #34c759, #2aa64a);
   color: #fff;
   box-shadow: 0 4px 0 #1d7a33;
+}
+
+/* סימן ה"נגן" מצויר כאן: התו ▶ הופך במכשירים ישנים לריבוע כחול */
+.btn.play::before {
+  content: '';
+  display: inline-block;
+  margin-left: 0.45em;
+  border: solid transparent;
+  border-width: 0.4em 0 0.4em 0.62em;
+  border-left-color: currentColor;
+  vertical-align: -0.03em;
 }
 
 .btn.alt {
@@ -1652,6 +1666,10 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .demo-card.demo-scene { padding: 6px 8px; }
 .demo-card .demo-main { display: flex; align-items: center; gap: 6px; }
 .demo-plus { font-size: 0.6em; color: #ff4d94; }
+.demo-swap::before, .demo-swap::after { content: ''; display: inline-block; border: 7px solid transparent; }
+.demo-swap::before { border-left: 0; border-right-color: #ff4d94; margin-right: 6px; }
+.demo-swap::after { border-right: 0; border-left-color: #ff4d94; }
+.demo-swap { direction: ltr; display: inline-block; white-space: nowrap; }
 .demo-card .silhouette { font-size: 1em; }
 .demo-card .glass { width: 34px; height: 48px; }
 .demo-cards.align-end { align-items: flex-end; }

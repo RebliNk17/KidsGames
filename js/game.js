@@ -80,7 +80,7 @@ const MathGame = (() => {
     }
 
     if (v.type === 'groups') {
-      const row = el('div', 'groups-row');
+      const row = el('div', 'groups-row' + (v.groups.reduce((s, g) => s + g.count, 0) > 9 ? ' many' : ''));
       v.groups.forEach((g, gi) => {
         if (gi > 0 && v.op === '+') row.appendChild(el('span', 'group-op', '+'));
         const box = el('div', 'group-box');

@@ -255,12 +255,17 @@
       return w;
     },
 
+    /* אותו סידור בכל הצלחות, כמו בקובייה: רואים כמה יש בלי לספור */
     plates(v) {
-      const w = el('div', 'plates k' + v.k);
+      const rows = { 1: [1], 2: [2], 3: [1, 2], 4: [2, 2], 5: [2, 1, 2], 6: [3, 3], 10: [3, 4, 3] }[v.each];
+      const w = el('div', `plates k${v.k} e${v.each}`);
       range(1, v.k).forEach(() => {
         const p = el('div', 'plate');
-        p.style.gridTemplateColumns = `repeat(${v.each <= 4 ? 2 : v.each === 10 ? 5 : 3}, auto)`;
-        range(1, v.each).forEach(() => p.appendChild(el('span', 'obj', v.e)));
+        rows.forEach(n => {
+          const r = el('div', 'plate-row');
+          range(1, n).forEach(() => r.appendChild(el('span', 'obj', v.e)));
+          p.appendChild(r);
+        });
         w.appendChild(p);
       });
       return w;

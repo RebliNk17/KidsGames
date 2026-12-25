@@ -193,8 +193,10 @@
 .hv-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 320px; min-height: 40px; }
 .hv-item { font-size: 29px; line-height: 1; padding: 3px 4px; }
 .plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; max-width: 340px; }
-.plate { width: 98px; min-height: 98px; border-radius: 50%; background: radial-gradient(circle, #ffffff 58%, #e4ebfa 60%); box-shadow: 0 4px 0 #c5cfe8, inset 0 0 0 3px #d5def3; display: grid; align-content: center; justify-content: center; gap: 1px 4px; }
+.plate { width: 98px; min-height: 98px; border-radius: 50%; background: radial-gradient(circle, #ffffff 58%, #e4ebfa 60%); box-shadow: 0 4px 0 #c5cfe8, inset 0 0 0 3px #d5def3; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.plate-row { display: flex; gap: 3px; }
 .plate .obj { font-size: 23px !important; animation: none; }
+.plates.e10 .obj { font-size: 17px !important; }
 .plates.k4 .plate, .plates.k5 .plate { width: 92px; min-height: 92px; }
 
 /* ─── סיפורים וחידות ─── */
@@ -248,7 +250,7 @@
 .explain-demo .balance { margin: -8px -14px; }
 .explain-demo .hundred { grid-template-columns: repeat(5, 44px); } .explain-demo .hc { height: 38px; font-size: 21px; }
 .explain-demo .house { width: 170px; } .explain-demo .house-w { height: 52px; font-size: 30px; } .explain-demo .house-top { top: 16px; font-size: 32px; }
-.explain-demo .plate { width: 76px; min-height: 76px; } .explain-demo .plate .obj { font-size: 18px !important; }
+.explain-demo .plate { width: 76px; min-height: 76px; } .explain-demo .plate .obj { font-size: 18px !important; } .explain-demo .plates.e10 .obj { font-size: 13px !important; }
 .explain-demo .digital { font-size: 38px; padding: 10px 18px; }
 .explain-demo .dom-side { min-width: 88px; } .explain-demo .dom-dot { width: 18px; height: 18px; }
 .explain-demo .tale-card { min-width: 60px; height: 74px; font-size: 28px; } .explain-demo .tale-card b { font-size: 28px; }
@@ -256,12 +258,6 @@
 .explain-demo .ruler { padding-top: 60px; } .explain-demo .rl-arcs { top: 20px; } .explain-demo .rl-who { top: 14px; font-size: 38px; } .explain-demo .rl-n { font-size: 15px; }
 .demo-opt .o-shape, .demo-opt .o-half { width: 50px; height: 50px; } .demo-opt .o-clock { width: 72px; height: 72px; } .demo-opt .o-time { font-size: 26px; } .demo-opt .o-sign { font-size: 38px; } .demo-opt .o-expr { font-size: 22px; } .demo-opt .yn-word { font-size: 18px; }
 
-@media (max-height: 660px) {
-  .pad-key { height: 54px; font-size: 29px; }
-  .pad { gap: 7px; }
-  .clock.big { width: 148px; height: 148px; }
-  .o-clock { width: 96px; height: 96px; }
-}
 
 /* הרבה חפצים בשתי קבוצות: קטנים יותר, שייכנסו למסך */
 .groups-row.many { gap: 5px; }
@@ -271,3 +267,5 @@
 .explain-demo .groups-row { flex-wrap: nowrap; gap: 6px; }
 .explain-demo .groups-row .group-box { padding: 6px; }
 .explain-demo .groups-row .obj { font-size: 23px !important; }
+.explain-demo .groups-row.many .obj { font-size: 17px !important; }
+.explain-demo .groups-row.many .obj-grid { gap: 2px 3px; }

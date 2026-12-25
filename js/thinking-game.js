@@ -475,7 +475,7 @@ const ThinkingGame = (() => {
         const pair = TL.OPPOSITES.find(p => p.some(s => s.adj === adj));
         if (!pair) return;
         const a = pair.find(s => s.adj === adj), b = pair.find(s => s !== a);
-        row.appendChild(card([sideNode(a), el('span', 'demo-plus', '↔'), sideNode(b)], `${a.adj} / ${b.adj}`, `${a.adj}, ${b.adj}!`, 'wide'));
+        row.appendChild(card([sideNode(a), el('span', 'demo-swap'), sideNode(b)], `${a.adj} / ${b.adj}`, `${a.adj}, ${b.adj}!`, 'wide'));
       });
     }
     if (S.type === 'patternDemo') {

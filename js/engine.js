@@ -522,6 +522,7 @@ function createEngine(config) {
     void area.offsetHeight;
     area.style.animation = '';
 
+    $('screen-game').scrollTop = 0;
     config.renderQuestion(q, els(), false);
 
     const box = $('options');
@@ -651,7 +652,7 @@ function createEngine(config) {
     });
     demoBox.appendChild(row);
 
-    $('btn-explain-start').textContent = '▶ מתחילים!';
+    $('btn-explain-start').textContent = 'מתחילים!';
     // מבחן חוזר נבחר מרצון מהאלבום - חייבת להיות דרך לצאת בלי לעשות אותו
     $('btn-explain-cancel').classList.toggle('hidden', !retro);
     $('overlay-explain').classList.remove('hidden');
@@ -720,7 +721,7 @@ function createEngine(config) {
     for (let i = 0; i < res.total; i++) row.appendChild(el('span', 'test-slot done', res.results[i] ? '✅' : '❌'));
     demoBox.appendChild(row);
 
-    $('btn-explain-start').textContent = res.passed ? '▶ ממשיכים!' : '▶ מתאמנים עוד!';
+    $('btn-explain-start').textContent = res.passed ? 'ממשיכים!' : 'מתאמנים עוד!';
     $('btn-explain-cancel').classList.add('hidden');
     $('overlay-explain').classList.remove('hidden');
     speakSoon(text, res.passed ? 900 : 350);
@@ -744,7 +745,7 @@ function createEngine(config) {
     banner.classList.toggle('hidden', !(ctx === 'intro' && levelId > 1));
     $('explain-icon').textContent = L.icon;
     $('explain-name').textContent = `רמה ${levelId}: ${L.name}`;
-    $('btn-explain-start').textContent = ctx === 'help' ? '▶ ממשיכים!' : '▶ מתחילים!';
+    $('btn-explain-start').textContent = ctx === 'help' ? 'ממשיכים!' : 'מתחילים!';
     $('btn-explain-cancel').classList.add('hidden');
 
     const demoBox = $('explain-demo');

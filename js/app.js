@@ -204,6 +204,24 @@ const App = (() => {
     } catch (e) { }
   }
 
+  /* הדמות שבפינה נעלמת כשהתרגיל מגיע עד אליה (מסך נמוך), כדי שלא תסתיר תשובה */
+  function tuckMascot() {
+    const m = $('mascot'), r = m.getBoundingClientRect();
+    const hides = Array.from(document.querySelectorAll('#question-area, #options > *')).some(x => {
+      const c = x.getBoundingClientRect();
+      return c.width && c.left < r.right - 6 && c.right > r.left && c.bottom > r.top + 6 && c.top < r.bottom;
+    });
+    m.classList.toggle('away', hides);
+  }
+  function watchMascot() {
+    let t = null;
+    const soon = () => { clearTimeout(t); t = setTimeout(tuckMascot, 120); };
+    const eye = new MutationObserver(soon);
+    ['question-area', 'options'].forEach(id => eye.observe($(id), { childList: true, subtree: true }));
+    window.addEventListener('resize', soon);
+    $('screen-game').addEventListener('scroll', soon);
+  }
+
   function setupFullscreen() {
     const btn = $('btn-fullscreen');
     if (!fsSupported()) return; // הכפתור נשאר מוסתר (למשל באייפון)
@@ -611,7 +629,9 @@ const App = (() => {
     Speech.setEnabled(state.speechOn);
     Speech.setTalkListener(talking => {
       $('mascot').classList.toggle('talking', talking);
+      $('btn-say').classList.toggle('talking', talking);
     });
+    watchMascot();
 
     setupParentGate();
     setupSettings();

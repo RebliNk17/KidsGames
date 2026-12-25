@@ -1,15 +1,15 @@
 {
   "name": "משחקים ולומדים - משחקי למידה לילדים",
   "short_name": "משחקים ולומדים",
-  "description": "משחקי למידה מהנים לילדים: חשבון, אותיות ומילים, ומשחק חשיבה לגיל הגן - עם צלילים, אנימציות והסברים קוליים",
+  "description": "משחקי למידה בעברית לילדים: חשבון, ניקוד, אותיות ומילים, ומשחקי חשיבה לגיל הגן, עם הסברים בקול",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#7c4dff",
-  "background_color": "#b388ff",
+  "theme_color": "#4aa8ff",
+  "background_color": "#7cc6ff",
   "icons": [
     {
       "src": "./icons/icon-192.png",
