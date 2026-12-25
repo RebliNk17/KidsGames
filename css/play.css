@@ -106,6 +106,7 @@
 .sides { display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr; width: 100%; }
 .side-box { flex: 1; max-width: 160px; min-height: 110px; display: grid; place-items: center; background: var(--soft); border: 3px solid var(--line); border-radius: 20px; padding: 8px 4px; }
 .side-box .obj { font-size: 34px !important; }
+@media (max-width: 385px) { .sides { gap: 4px; } .side-box { padding: 8px 2px; } .side-box .obj { font-size: 29px !important; } } /* שלושה בשורה, פעמיים */
 .side-sign { font-size: 40px; font-weight: 700; color: #ff4d94; min-width: 30px; }
 
 /* יש לכולם? */
@@ -184,7 +185,7 @@
 .blk-add .plus { font-size: 46px; font-weight: 700; color: var(--cink); line-height: 1; }
 .blk-add .blk { width: 60px; height: 30px; }
 
-.done-btn { min-height: 74px; border-radius: 22px; background: linear-gradient(180deg, #4fd07a, #2aa64a); color: #fff; font-size: 26px; font-weight: 700; box-shadow: 0 6px 0 #1d7a33, 0 10px 18px rgba(20, 80, 40, 0.2); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.done-btn { min-height: 74px; border-radius: 22px; background: linear-gradient(180deg, #4fd07a, #2aa64a); color: #fff; font-size: 29px; font-weight: 500; box-shadow: 0 6px 0 #1d7a33, 0 10px 18px rgba(20, 80, 40, 0.2); display: flex; align-items: center; justify-content: center; gap: 10px; }
 .check { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
 .done-btn.bad { animation: badShake 0.5s ease; background: linear-gradient(180deg, #ff9d9d, #e35d5d); box-shadow: 0 6px 0 #b33939; }
 .done-btn.wobble, .blk-add.wobble, .give-item.wobble, .balloon.wobble, .num-key.wobble, .stone.wobble, .match-item.wobble, .sort-bin.wobble, .drum-btn.wobble, .not-it.wobble { animation: cardShake 0.35s ease; }

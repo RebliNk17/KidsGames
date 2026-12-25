@@ -19,8 +19,8 @@ const App = (() => {
 
   /* שני ילדים. בוחרים ילד במסך הראשון; ההתקדמות של כל משחק נשמרת בנפרד ממילא */
   const CHILDREN = {
-    3: { icon: '🧸', label: 'גיל 3', games: ['count', 'sounds', 'thinking'] },
-    6: { icon: '🎒', label: 'גיל 6', games: ['nikud', 'grade1', 'letters', 'math'] }
+    3: { icon: '🧸', label: 'גיל 3', title: 'גִּיל 3', games: ['count', 'sounds', 'thinking'] },
+    6: { icon: '🎒', label: 'גיל 6', title: 'גִּיל 6', games: ['nikud', 'grade1', 'letters', 'math'] }
   };
 
   /* מה שנאמר מחוץ למשחקים. הכול מוקלט (tools/voice), אז שינוי כאן דורש הקלטה חדשה */
@@ -153,7 +153,7 @@ const App = (() => {
     child = age;
     document.body.dataset.child = String(age);
     Friends.fill($('switch-icon'), 'child-' + age, 'hi', ['hi']);
-    $('switch-text').textContent = CHILDREN[age].label;
+    $('switch-text').textContent = CHILDREN[age].title;
     Sounds.ensure();
     Sounds.click();
     show('screen-home');
@@ -248,7 +248,7 @@ const App = (() => {
     // גם לטבעת אין מקום מתחת לתשובות: היא יושבת עליהן, ממילא הן נעולות באותו זמן
     game.classList.toggle('over', !size && Math.max(...boxes.map(c => c.bottom)) + game.scrollTop > H - 54);
     $('mascot').classList.toggle('away', !small);
-    if (small) game.style.setProperty('--m', small + 'px');
+    if (small) document.body.style.setProperty('--m', small + 'px'); // על כל הדף: גם ההודעות נעזרות בו
   }
   function watchMascot() {
     let t = null;
@@ -314,7 +314,7 @@ const App = (() => {
     friend.appendChild(el('span', 'card-badge', g.badge));
     const body = el('span', 'card-body');
     body.appendChild(el('span', 'card-name', g.title));
-    body.appendChild(el('span', 'card-info', `רמה ${slice.maxLevel} מתוך ${total}`));
+    body.appendChild(el('span', 'card-info', `רָמָה ${slice.maxLevel} מִתּוֹךְ ${total}`));
     const bar = el('span', 'card-bar'), fill = el('i');
     // המד מתקדם גם בתוך הרמה, כדי שכל כוכב ייראה
     const part = (slice.maxLevel - 1 + Math.min(1, slice.stars / engine.STARS_PER_LEVEL)) / total;
@@ -419,14 +419,14 @@ const App = (() => {
     const earned = L.id < slice.maxLevel, current = L.id === slice.maxLevel;
     const b = el('button', 'stkr ' + (earned ? 'earned' : current ? 'current' : 'locked'), L.icon);
     b.appendChild(el('span', 'num', String(L.id)));
-    b.title = earned || current ? `רמה ${L.id}: ${L.name}` : 'מדבקה נעולה';
+    b.title = earned || current ? `רָמָה ${L.id}: ${L.name}` : 'מדבקה נעולה';
     b.addEventListener('click', () => {
       pressed(b);
       if (current) { openGame(engine); return; }
       if (earned) {
         Sounds.sticker();
         Speech.speak(SAY.LEVEL(L.id), { lead: 500 });
-        toastHint(`רמה ${L.id}: ${L.name}`);
+        toastHint(`רָמָה ${L.id}: ${L.name}`);
       } else Sounds.tick();
     });
     return b;
@@ -446,12 +446,12 @@ const App = (() => {
       pressed(m);
       if (got) {
         Sounds.sticker();
-        toastHint(`🏅 עברת את המבחן על רמות ${lo}-${levelId}`);
+        toastHint(`🏅 עָבַרְתָּ אֶת הַמִּבְחָן עַל רָמוֹת ${lo}-${levelId}`);
       } else if (avail) {
         openGame(engine, { testFor: levelId });
       } else {
         Sounds.tick();
-        toastHint(`מדליה למי שעובר את המבחן על רמות ${lo}-${levelId}`);
+        toastHint(`מֶדַלְיָה לְמִי שֶׁעוֹבֵר אֶת הַמִּבְחָן עַל רָמוֹת ${lo}-${levelId}`);
       }
     });
     return m;

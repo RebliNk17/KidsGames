@@ -548,55 +548,55 @@ const LettersLevels = (() => {
 
   const LEVELS = [
     {
-      id: 1, name: 'אותיות ראשונות', icon: '🦁',
+      id: 1, name: 'אוֹתִיּוֹת רִאשׁוֹנוֹת', icon: '🦁',
       explain: 'אותיות חדשות: {אות א}, {אות ב}, {אות ג}, {אות ד}, {אות ה}. תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: letterCards(SET1),
       gen: () => qFindLetter(draw('L1', SET1), SET1, 3)
     },
     {
-      id: 2, name: 'עוד אותיות', icon: '🌹',
+      id: 2, name: 'עוֹד אוֹתִיּוֹת', icon: '🌹',
       explain: 'אותיות חדשות: {אות ו}, {אות ז}, {אות ח}, {אות ט}, {אות י}.',
       demoSpec: letterCards(SET2),
       gen: () => qFindLetter(draw('L2', SET2), SET2, 3)
     },
     {
-      id: 3, name: 'אותיות באמצע', icon: '⚽',
+      id: 3, name: 'אוֹתִיּוֹת בָּאֶמְצַע', icon: '⚽',
       explain: 'אותיות חדשות: {אות כ}, {אות ל}, {אות מ}, {אות נ}, {אות ס}, {אות ע}.',
       demoSpec: letterCards(SET3),
       gen: () => qFindLetter(draw('L3', SET3), SET3, 3)
     },
     {
-      id: 4, name: 'אותיות אחרונות', icon: '🍎',
+      id: 4, name: 'אוֹתִיּוֹת אַחֲרוֹנוֹת', icon: '🍎',
       explain: 'אותיות חדשות: {אות פ}, {אות צ}, {אות ק}, {אות ר}, {אות ש}, {אות ת}.',
       demoSpec: letterCards(SET4),
       gen: () => qFindLetter(draw('L4', SET4), SET4, 3)
     },
     {
-      id: 5, name: 'כל האותיות', icon: '🎨',
+      id: 5, name: 'כָּל הָאוֹתִיּוֹת', icon: '🎨',
       explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: letterCards(['א', 'י', 'מ', 'ק', 'ת']),
       gen: () => qFindLetter(draw('L5', ALL_CHARS), ALL_CHARS, 4)
     },
     {
-      id: 6, name: 'אותיות דומות', icon: '👀',
+      id: 6, name: 'אוֹתִיּוֹת דּוֹמוֹת', icon: '👀',
       explain: 'תסתכל טוב! תסתכל על הצורה.',
       demoSpec: { type: 'pairCards', pairs: [['ב', 'כ'], ['ד', 'ר'], ['ה', 'ח']], speakKeywords: true },
       gen: () => qFindLetter(draw('L6', LOOK_KEYS), ALL_CHARS, 3, { lookalikes: true })
     },
     {
-      id: 7, name: 'האות הפותחת', icon: '📣',
+      id: 7, name: 'הָאוֹת הַפּוֹתַחַת', icon: '📣',
       explain: 'באיזו אות מתחילה המילה כלב? תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'wordSound', items: [{ word: 'כלב', highlight: 'first' }, { word: 'שמש', highlight: 'first' }] },
       gen: () => qFirst(draw('L7', WORDS), 4)
     },
     {
-      id: 8, name: 'האות הסוגרת', icon: '🔔',
+      id: 8, name: 'הָאוֹת הַסּוֹגֶרֶת', icon: '🔔',
       explain: 'באיזו אות נגמרת המילה ספר? תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'wordSound', items: [{ word: 'ספר', highlight: 'last' }, { word: 'דג', highlight: 'last' }] },
       gen: () => qLast(draw('L8', LAST_PLAIN), 4)
     },
     {
-      id: 9, name: 'אותיות סופיות', icon: '🎭',
+      id: 9, name: 'אוֹתִיּוֹת סוֹפִיּוֹת', icon: '🎭',
       explain: 'באיזו אות נגמרת המילה בלון? {אות נ} סופית! תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: [
         { type: 'pairCards', pairs: FINALS.map(f => [f.reg, f.fin]), speakKeywords: false },
@@ -609,13 +609,13 @@ const LettersLevels = (() => {
       ])
     },
     {
-      id: 10, name: 'הברות', icon: '🎶',
+      id: 10, name: 'הֲבָרוֹת', icon: '🎶',
       explain: 'כמה הברות יש במילה בננה? תופף על כל חלק.',
       demoSpec: { type: 'syllables', words: ['דג', 'ספר', 'בננה'] },
       gen: () => qSyllables(draw('L10', SYL_WORDS))
     },
     {
-      id: 11, name: 'פותחת או סוגרת?', icon: '🎯',
+      id: 11, name: 'פּוֹתַחַת אוֹ סוֹגֶרֶת?', icon: '🎯',
       explain: 'תקשיב טוב! באיזו אות מתחילה המילה כלב? באיזו אות נגמרת המילה בלון?',
       demoSpec: { type: 'wordSound', items: [{ word: 'כלב', highlight: 'first' }, { word: 'בלון', highlight: 'last' }] },
       gen: () => mix([
@@ -625,7 +625,7 @@ const LettersLevels = (() => {
       ])
     },
     {
-      id: 12, name: 'מי מתחיל באות?', icon: '🔎',
+      id: 12, name: 'מִי מַתְחִיל בָּאוֹת?', icon: '🔎',
       explain: 'מה מתחיל באות {אות כ}? כלב, כוכב, כדור! תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'letterWords', ch: 'כ', words: ['כלב', 'כוכב', 'כדור'], where: 'first' },
       gen: () => mix([
@@ -634,7 +634,7 @@ const LettersLevels = (() => {
       ])
     },
     {
-      id: 13, name: 'מי נגמר באות?', icon: '🎪',
+      id: 13, name: 'מִי נִגְמָר בָּאוֹת?', icon: '🎪',
       explain: 'מה נגמר באות {אות נ}? בלון, שעון, ליצן! תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'letterWords', ch: 'ן', words: ['בלון', 'שעון', 'ליצן'], where: 'last' },
       gen: () => mix([
@@ -644,7 +644,7 @@ const LettersLevels = (() => {
       ])
     },
     {
-      id: 14, name: 'עוד הברות', icon: '🥁',
+      id: 14, name: 'עוֹד הֲבָרוֹת', icon: '🥁',
       explain: 'כמה הברות יש במילה מתנה? תופף על כל חלק.',
       demoSpec: { type: 'syllables', words: ['סוס', 'כובע', 'מתנה'] },
       gen: () => mix([
@@ -653,49 +653,49 @@ const LettersLevels = (() => {
       ])
     },
     {
-      id: 15, name: 'משלימים אות סופית', icon: '🧩',
+      id: 15, name: 'מַשְׁלִימִים אוֹת סוֹפִית', icon: '🧩',
       explain: 'איזו אות חסרה במילה בלון? תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'missingDemo', word: 'בלון', idx: 3 },
       gen: () => qMissing(draw('L15', SHORT_FINAL), 'final')
     },
     {
-      id: 16, name: 'משלימים אות פותחת', icon: '🚀',
+      id: 16, name: 'מַשְׁלִימִים אוֹת פּוֹתַחַת', icon: '🚀',
       explain: 'איזו אות חסרה במילה כלב? תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'missingDemo', word: 'כלב', idx: 0 },
       gen: () => qMissing(draw('L16', LEN23), 'first')
     },
     {
-      id: 17, name: 'משלימים אות סוגרת', icon: '🏁',
+      id: 17, name: 'מַשְׁלִימִים אוֹת סוֹגֶרֶת', icon: '🏁',
       explain: 'איזו אות חסרה במילה ספר? תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'missingDemo', word: 'ספר', idx: 2 },
       gen: () => qMissing(draw('L17', LEN23), 'last')
     },
     {
-      id: 18, name: 'משלימים אות באמצע', icon: '🍩',
+      id: 18, name: 'מַשְׁלִימִים אוֹת בָּאֶמְצַע', icon: '🍩',
       explain: 'איזו אות חסרה במילה כלב? תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'missingDemo', word: 'כלב', idx: 1 },
       gen: () => qMissing(draw('L18', LEN34), 'middle')
     },
     {
-      id: 19, name: 'שתי אותיות חסרות', icon: '✌️',
+      id: 19, name: 'שְׁתֵּי אוֹתִיּוֹת חֲסֵרוֹת', icon: '✌️',
       explain: 'תשלים את המילה כלב. תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'buildDemo', word: 'כלב', given: [1] },
       gen: () => qBuild(draw('L19', LEN34), 2)
     },
     {
-      id: 20, name: 'בונים מילים קצרות', icon: '🧱',
+      id: 20, name: 'בּוֹנִים מִלִּים קְצָרוֹת', icon: '🧱',
       explain: 'תבנה את המילה דג. תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'buildDemo', word: 'דג' },
       gen: () => qBuild(draw('L20', LEN23))
     },
     {
-      id: 21, name: 'קוראים מילים!', icon: '📖',
+      id: 21, name: 'קוֹרְאִים מִלִּים!', icon: '📖',
       explain: 'תקרא את המילה, ותמצא את הציור. תקרא לאט, הברה אחרי הברה. דג!',
       demoSpec: { type: 'wordReveal', word: 'דג' },
       gen: () => qReadWord(draw('L21', LEN2), 3, [2, 3])
     },
     {
-      id: 22, name: 'קוראים מילים גדולות', icon: '📚',
+      id: 22, name: 'קוֹרְאִים מִלִּים גְּדוֹלוֹת', icon: '📚',
       explain: 'תקרא את המילה, ותמצא את הציור. תקרא לאט, הברה אחרי הברה. כוכב!',
       demoSpec: { type: 'wordReveal', word: 'כוכב' },
       gen: () => mix([
@@ -704,49 +704,49 @@ const LettersLevels = (() => {
       ])
     },
     {
-      id: 23, name: 'מהתמונה למילה', icon: '🖼️',
+      id: 23, name: 'מֵהַתְּמוּנָה לַמִּלָּה', icon: '🖼️',
       explain: 'איפה כתוב גמל? תקרא לאט, הברה אחרי הברה.',
       demoSpec: { type: 'wordReveal', word: 'גמל' },
       gen: () => qPickWord(draw('L23', LEN234), 3, [2, 3, 4])
     },
     {
-      id: 24, name: 'אות חסרה במילה ארוכה', icon: '🧭',
+      id: 24, name: 'אוֹת חֲסֵרָה בְּמִלָּה אֲרֻכָּה', icon: '🧭',
       explain: 'איזו אות חסרה במילה חתול? תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'missingDemo', word: 'חתול', idx: 2 },
       gen: () => qMissing(draw('L24', LEN45), 'any')
     },
     {
-      id: 25, name: 'שתיים חסרות במילה ארוכה', icon: '🔦',
+      id: 25, name: 'שְׁתַּיִם חֲסֵרוֹת בְּמִלָּה אֲרֻכָּה', icon: '🔦',
       explain: 'תשלים את המילה בלון. תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'buildDemo', word: 'בלון', given: [0, 2] },
       gen: () => qBuild(draw('L25', LEN45), 2)
     },
     {
-      id: 26, name: 'שלוש אותיות חסרות', icon: '🔥',
+      id: 26, name: 'שָׁלוֹשׁ אוֹתִיּוֹת חֲסֵרוֹת', icon: '🔥',
       explain: 'תשלים את המילה חתול. תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'buildDemo', word: 'חתול', given: [1] },
       gen: () => qBuild(draw('L26', LEN45), 3)
     },
     {
-      id: 27, name: 'בונים מילים ארוכות', icon: '🏗️',
+      id: 27, name: 'בּוֹנִים מִלִּים אֲרֻכּוֹת', icon: '🏗️',
       explain: 'תבנה את המילה בלון. תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'buildDemo', word: 'בלון' },
       gen: () => qBuild(draw('L27', LEN45))
     },
     {
-      id: 28, name: 'קוראים מילים ענקיות', icon: '🔭',
+      id: 28, name: 'קוֹרְאִים מִלִּים עֲנָקִיּוֹת', icon: '🔭',
       explain: 'תקרא את המילה, ותמצא את הציור. תקרא לאט, הברה אחרי הברה. טלפון!',
       demoSpec: { type: 'wordReveal', word: 'טלפון' },
       gen: () => qReadWord(draw('L28', LEN45), 4, [3, 4, 5])
     },
     {
-      id: 29, name: 'מהתמונה למילה ארוכה', icon: '🏷️',
+      id: 29, name: 'מֵהַתְּמוּנָה לְמִלָּה אֲרֻכָּה', icon: '🏷️',
       explain: 'איפה כתוב ציפור? תקרא לאט, הברה אחרי הברה.',
       demoSpec: { type: 'wordReveal', word: 'ציפור' },
       gen: () => qPickWord(draw('L29', LEN45), 4, [3, 4, 5])
     },
     {
-      id: 30, name: 'אלוף המילים', icon: '🏆',
+      id: 30, name: 'אַלּוּף הַמִּלִּים', icon: '🏆',
       explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: { type: 'buildDemo', word: 'טלפון' },
       gen: () => mix([

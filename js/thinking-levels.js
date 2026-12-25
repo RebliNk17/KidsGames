@@ -748,121 +748,121 @@ const ThinkingLevels = (() => {
 
   const LEVELS = [
     {
-      id: 1, name: 'מי שונה?', icon: '🔍',
+      id: 1, name: 'מִי שׁוֹנֶה?', icon: '🔍',
       explain: 'תמצא את השונה! שלוש אותו דבר, ואחת לא.',
       demoSpec: { type: 'spotDemo', cells: ['🍎', '🍎', '🍏', '🍎'], oddIdx: 2, say: 'שלוש אותו דבר, ואחת לא.' },
       gen: () => mix([[3, qSpotColor], [2, qSpotMirror]])
     },
     {
-      id: 2, name: 'של מי הצל?', icon: '🌑',
+      id: 2, name: 'שֶׁל מִי הַצֵּל?', icon: '🌑',
       explain: 'של מי הצל הזה? תסתכל על הצורה.',
       demoSpec: { type: 'shadowDemo', e: '🐘', n: 'פיל' },
       gen: qShadow
     },
     {
-      id: 3, name: 'משחק זיכרון', icon: '🧠',
+      id: 3, name: 'מִשְׂחַק זִכָּרוֹן', icon: '🧠',
       explain: 'תמצא את הזוגות! תזכור מה ראית, ואיפה.',
       demoSpec: { type: 'memoryDemo', items: ['🐶', '🍎'] },
       gen: () => qMemory(3)
     },
     {
-      id: 4, name: 'מה נעלם?', icon: '🙈',
+      id: 4, name: 'מָה נֶעֱלַם?', icon: '🙈',
       explain: 'תסתכל טוב! עוד רגע אחת תיעלם. מה נעלם?',
       demoSpec: { type: 'vanishDemo', items: ['🐶', '🍎', '🚗', '⭐'], goneIdx: 2 },
       gen: () => qVanish(4, 3)
     },
     {
-      id: 5, name: 'סדר לפי גודל', icon: '📏',
+      id: 5, name: 'סֵדֶר לְפִי גֹּדֶל', icon: '📏',
       explain: 'תסדר מהקטן לגדול. מי הכי קטן? הוא ראשון.',
       demoSpec: { type: 'orderDemo', e: '🐘' },
       gen: () => mix([[5, () => qOrder(3, 'asc')], [2, () => qOrder(3, 'desc')], [2, () => qOrder(4, 'asc')], [1, () => qOrder(4, 'desc')]])
     },
     {
-      id: 6, name: 'מי לא שייך?', icon: '🕵️',
+      id: 6, name: 'מִי לֹא שַׁיָּךְ?', icon: '🕵️',
       explain: 'מי לא שייך? שלוש הולכות ביחד, ואחת לא.',
       demoSpec: { type: 'oddDemo', items: ['🐶', '🐱', '🚗', '🐮'], oddIdx: 2, say: 'שלוש הולכות ביחד, ואחת לא.' },
       gen: () => qOdd(draw('cats', CATS))
     },
     {
-      id: 7, name: 'מה הולך ביחד?', icon: '🧦',
+      id: 7, name: 'מָה הוֹלֵךְ בְּיַחַד?', icon: '🧦',
       explain: 'מה הולך ביחד? גרב, נעל! מפתח, מנעול! דבורה, דבש!',
       demoSpec: { type: 'pairDemo', pairs: ['🧦', '🔑', '🐝'] },
       gen: () => qPair(4)
     },
     {
-      id: 8, name: 'הפכים', icon: '🔥',
+      id: 8, name: 'הֲפָכִים', icon: '🔥',
       explain: 'מה ההפך? חם, קר! יום, לילה! גדול, קטן! מלא, ריק!',
       demoSpec: { type: 'oppDemo', adjs: ['חם', 'יום', 'גדול', 'מלא'] },
       gen: qOpposite
     },
     {
-      id: 9, name: 'מה בא אחר כך?', icon: '🎵',
+      id: 9, name: 'מָה בָּא אַחַר כָּךְ?', icon: '🎵',
       explain: 'מה בא אחר כך? תפוח, בננה, תפוח, בננה, מה? תגיד את הסדרה בקול, לאט. תפוח!',
       demoSpec: { type: 'patternDemo', unit: 'AB', items: ['🍎', '🍌'], len: 4 },
       gen: () => mix([[7, () => qPattern({ unit: 'AB', len: pick([4, 5]), optCount: 3 })], [3, () => qPattern({ unit: 'ABC', len: pick([5, 6]), optCount: 3 })]])
     },
     {
-      id: 10, name: 'חידות', icon: '🤔',
+      id: 10, name: 'חִידוֹת', icon: '🤔',
       explain: 'תקשיב טוב! מי אני? מה אני?',
       demoSpec: { type: 'riddleDemo', e: '🐰', text: 'אני קופץ. אני אוהב גזר. מי אני?', answer: 'ארנב' },
       gen: qRiddle
     },
     {
-      id: 11, name: 'איפה החתול?', icon: '🐱',
+      id: 11, name: 'אֵיפֹה הֶחָתוּל?', icon: '🐱',
       explain: 'איפה יש חתול על השולחן? איפה יש חתול מתחת לשולחן? תסתכל טוב!',
       demoSpec: { type: 'positionDemo', e: '🐱', prop: 'table', positions: ['on', 'under', 'next'] },
       gen: qPosition
     },
     {
-      id: 12, name: 'מה קורה קודם?', icon: '🐣',
+      id: 12, name: 'מָה קוֹרֶה קֹדֶם?', icon: '🐣',
       explain: 'מה קורה קודם? ביצה, ואז אפרוח, ואז תרנגולת!',
       demoSpec: { type: 'storyDemo', story: 0 },
       gen: qStory
     },
     {
-      id: 13, name: 'איפה יש יותר?', icon: '⚖️',
+      id: 13, name: 'אֵיפֹה יֵשׁ יוֹתֵר?', icon: '⚖️',
       explain: 'איפה יש יותר? ספור בכל צד.',
       demoSpec: { type: 'compareDemo', e: '🍎', counts: [3, 7] },
       gen: () => qCompare(draw('cmpMode', ['more', 'more', 'less']))
     },
     {
-      id: 14, name: 'לפני ואחרי', icon: '🔢',
+      id: 14, name: 'לִפְנֵי וְאַחֲרֵי', icon: '🔢',
       explain: 'איזה מספר בא אחרי 6? ספור לאט מההתחלה. 7!',
       demoSpec: { type: 'numLineDemo', from: 4, to: 8, mark: 6 },
       gen: () => qBeforeAfter(draw('baMode', ['after', 'after', 'before']))
     },
     {
-      id: 15, name: 'כמה מתחבאים?', icon: '📦',
+      id: 15, name: 'כַּמָּה מִתְחַבְּאִים?', icon: '📦',
       explain: 'היו 5. כמה מתחבאים בקופסה? ספור כמה חסר, עד 5. 3 ועוד 2 זה 5!',
       demoSpec: { type: 'hiddenDemo', e: '🍎', total: 5, k: 2 },
       gen: qHidden
     },
     {
-      id: 16, name: 'סדרות קשות', icon: '🎼',
+      id: 16, name: 'סְדָרוֹת קָשׁוֹת', icon: '🎼',
       explain: 'מה בא אחר כך? תפוח, תפוח, בננה, תפוח, תפוח, בננה, מה? תגיד את הסדרה בקול, לאט. תפוח!',
       demoSpec: { type: 'patternDemo', unit: 'AAB', items: ['🍎', '🍌'], len: 6 },
       gen: () => qPattern({ unit: draw('hardUnit', HARD_UNITS), len: pick([6, 7]), optCount: 4, hole: Math.random() < 0.4 })
     },
     {
-      id: 17, name: 'חלוקה שווה', icon: '🍬',
+      id: 17, name: 'חֲלֻקָּה שָׁוָה', icon: '🍬',
       explain: 'מחלקים שווה בשווה. כמה מקבל כל ילד? אחת לכל ילד, עד שנגמר.',
       demoSpec: { type: 'shareDemo', e: '🍬', kids: 2, each: 3 },
       gen: qShare
     },
     {
-      id: 18, name: 'זיכרון גדול', icon: '🃏',
+      id: 18, name: 'זִכָּרוֹן גָּדוֹל', icon: '🃏',
       explain: 'תמצא את הזוגות! תזכור מה ראית, ואיפה.',
       demoSpec: { type: 'memoryDemo', items: ['🐱', '🍌', '⭐'] },
       gen: () => qMemory(draw('bigMem', [5, 6]))
     },
     {
-      id: 19, name: 'מה נעלם? עם שש', icon: '🔦',
+      id: 19, name: 'מָה נֶעֱלַם? עִם שֵׁשׁ', icon: '🔦',
       explain: 'תסתכל טוב! עוד רגע אחת תיעלם. מה נעלם?',
       demoSpec: { type: 'vanishDemo', items: ['🐶', '🍎', '🚗', '⭐', '🐸', '🎈'], goneIdx: 4 },
       gen: () => qVanish(6, 4)
     },
     {
-      id: 20, name: 'אלוף החשיבה', icon: '🏆',
+      id: 20, name: 'אַלּוּף הַחֲשִׁיבָה', icon: '🏆',
       explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: { type: 'champDemo' },
       gen: () => mix([

@@ -256,8 +256,8 @@ LEVELS.forEach(L => {
 for (const L of LEVELS) {
   if (!L.name || !L.icon || !L.explain) err(`רמה ${L.id}: חסרים שם/אייקון/הסבר`);
   if (!L.demoSpec) err(`רמה ${L.id}: חסרה דוגמה להסבר`);
-  if (NIKUD.test(L.name + L.explain)) err(`רמה ${L.id}: ניקוד בטקסט ההסבר`);
-  if (/מחיאות|מחיאת/.test(L.name + L.explain)) err(`רמה ${L.id}: "מחיאות כף" במקום "הברות"`);
+  if (NIKUD.test(L.explain)) err(`רמה ${L.id}: ניקוד בטקסט ההסבר`); // השם דווקא מנוקד, ראה site.test.js
+  if (/מחיאות|מחיאת/.test(L.name.replace(/[\u05B0-\u05C7]/g, '') + L.explain)) err(`רמה ${L.id}: "מחיאות כף" במקום "הברות"`);
 
   // אין שתי שאלות זהות ברצף, ויש מגוון
   const keys = [];
