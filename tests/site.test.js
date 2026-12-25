@@ -23,16 +23,22 @@ if (Bump.hash() !== now.hash) err('קבצים השתנו והגרסה לא עו�
 /* ─── כל קובץ שנטען קיים, ונשמר לעבודה בלי אינטרנט ─── */
 const assets = Bump.assets(), linked = (html.match(/(?:src|href)="(\.\/[^"]+)"/g) || []).map(x => x.replace(/^.*?"|"$/g, '').replace(/\?.*$/, ''));
 assets.concat(linked).forEach(f => { if (!fs.existsSync(path.join(ROOT, f))) err(`הקובץ ${f} לא קיים`); });
-linked.forEach(f => { if (!assets.includes(f)) err(`${f} נטען בדף אבל לא ברשימה של sw.js`); });
+// התמונות נשמרות בנפרד, לפי הרשימה ב-js/friends.js
+linked.forEach(f => { if (!assets.includes(f) && !require('../js/friends.js').files().includes(f)) err(`${f} נטען בדף אבל לא ברשימה של sw.js`); });
 const scripts = (html.match(/<script src="\.\/js\/[^"?]+/g) || []).map(x => x.replace(/^.*\//, ''));
 same('קבצי js בדף', list('js').filter(f => f.endsWith('.js')), scripts);
 same('קבצי css בדף', list('css'), linked.filter(f => f.startsWith('./css/')).map(f => f.slice(6)));
 if (/(?:src|href)="(?:https?:)?\/\//.test(html)) err('הדף טוען משהו מאתר אחר');
-JSON.parse(read('manifest.webmanifest')).icons.forEach(i => { if (!assets.includes(i.src)) err(`אייקון ${i.src} לא ברשימה של sw.js`); });
+// האייקונים הגדולים נחוצים רק להתקנה, אז לא שומרים אותם לעבודה בלי אינטרנט
+JSON.parse(read('manifest.webmanifest')).icons.forEach(i => { if (!fs.existsSync(path.join(ROOT, i.src))) err(`אייקון ${i.src} לא קיים`); });
+list('css').forEach(f => (read('css/' + f).match(/url\([^)]+\)/g) || []).map(u => u.slice(4, -1).replace(/["']/g, '')).filter(u => !/^(data:|#)/.test(u))
+  .forEach(u => { if (!fs.existsSync(path.join(ROOT, 'css', u))) err(`${f}: התמונה ${u} לא קיימת`); }));
 
 /* ─── תמונות והקלטות: מה שברשימה הוא בדיוק מה שיש בתיקייה ─── */
 const ART = require('../js/art-index.js'), VOICE = require('../js/voice-index.js');
 same('תמונות', ART.map(c => c + '.webp'), list('img/e').filter(f => f.endsWith('.webp')));
+const FRIENDS = require('../js/friends.js').files().map(f => f.replace('./img/', ''));
+same('חברים ועולמות', FRIENDS, [].concat(...['friends', 'worlds'].map(d => list('img/' + d).map(f => d + '/' + f))));
 const packs = VOICE.packs.map(p => (Array.isArray(p) ? p[0] : p.f || p)).map(p => String(p).replace(/^.*\//, ''));
 same('הקלטות', packs.map(p => (/\.mp3$/.test(p) ? p : p + '.mp3')), list('audio').filter(f => f.endsWith('.mp3')));
 
@@ -62,4 +68,4 @@ list('css').forEach(f => {
 });
 
 if (fails) { console.error(`✗ ${fails} שגיאות`); process.exit(1); }
-console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${ART.length} תמונות, ${packs.length} חבילות קול`);
+console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${ART.length + FRIENDS.length} תמונות, ${packs.length} חבילות קול`);

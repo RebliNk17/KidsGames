@@ -152,9 +152,11 @@ const ThinkingMore = (() => {
     return Q({ type: 'matrix', key: `mx:${fs.join()}:${cs.join()}:${r}${c}`, optStyle: 'cshape', prompt: 'מה חסר בלוח?', speech: 'מה חסר?', hint: 'תסתכל על הצבע. תסתכל על הצורה.', answer: a, options: shuffle(opts), visual: { t: 'matrix', fs, cs, r, c } });
   }
 
+  /* השאלה אומרת של מי החוט. "לאן החוט מגיע?" לבד לא ברור: יש שלושה או ארבעה חוטים */
+  const OWNER = { '🐶': 'הכלב', '🐱': 'החתול', '🐰': 'הארנב', '🐵': 'הקוף', '🐭': 'העכבר', '🐻': 'הדוב' };
   function qTangle(n) {
-    const from = take(['🐶', '🐱', '🐰', '🐵', '🐭', '🐻'], n), to = take(['🍎', '🍌', '🧀', '🥕', '🍯', '🦴', '🐟'], n), perm = scramble(range(0, n - 1)), ask = ri(0, n - 1);
-    return Q({ type: 'tangle', key: `tg:${from.join('')}${to.join('')}${perm.join('')}${ask}`, prompt: 'לאן החוט מגיע?', speech: 'לאן החוט מגיע?', hint: 'תעבור עם האצבע על החוט, לאט.', answer: to[perm[ask]], options: shuffle(to), visual: { t: 'tangle', from, to, perm, ask, seed: ri(1, 999) } });
+    const from = take(Object.keys(OWNER), n), to = take(['🍎', '🍌', '🧀', '🥕', '🍯', '🦴', '🐟'], n), perm = scramble(range(0, n - 1)), ask = ri(0, n - 1);
+    return Q({ type: 'tangle', key: `tg:${from.join('')}${to.join('')}${perm.join('')}${ask}`, prompt: `לאן מגיע החוט של ${OWNER[from[ask]]}?`, speech: `לאן מגיע החוט של ${OWNER[from[ask]]}?`, hint: 'תעבור עם האצבע על החוט, לאט.', answer: to[perm[ask]], options: shuffle(to), visual: { t: 'tangle', from, to, perm, ask, seed: ri(1, 999) } });
   }
 
   function qCups(cups, swaps) {

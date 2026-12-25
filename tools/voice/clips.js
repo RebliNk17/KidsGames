@@ -31,12 +31,14 @@ const times = pairs([2, 3, 4, 5, 10], count(2, 10), (a, b) => b < 10 && (a === 2
 
 module.exports = [
   /* צלילים אמיתיים, לא דיבור: כל אחד הוא קובץ בפני עצמו (ראה --effects ב-build.py).
-   * fx = חיות וחפצים שהמשחקים משמיעים בתוך משפט, play = הצלילים של המשחק עצמו (js/sounds.js) */
+   * fx = חיות וחפצים שהמשחקים משמיעים בתוך משפט, play = הצלילים של המשחק עצמו (js/sounds.js),
+   * friends = קולות של דמויות שאין להן צליל ב-fx (js/friends.js) */
   { pack: 'fx', effects: true, texts: words(`
     dog, cat, cow, sheep, frog, duck, rooster, bird, bee, owl, horse, lion, elephant, monkey, snake, hen, wolf,
     train, car, clock, bell, drum, firetruck, rain, phone, plane, helicopter, motorcycle, ship, tractor,
     bikebell, knock, camera, baby, guitar, piano, trumpet, violin`).map(x => `{${x}}`) },
   { pack: 'play', effects: true, texts: words('good1, good2, good3, oops, star, level, cheer, prize, boing, pop, party, toytrain').map(x => `{${x}}`) },
+  { pack: 'friends', effects: true, texts: ['{parrot}', '{fox}'] },
 
   { pack: 'numbers', texts: words(`
     אפס, אחת, שתיים, שלוש, ארבע, חמש, שש, שבע, שמונה, תשע, עשר,
@@ -501,6 +503,12 @@ module.exports = [
     תעשה כמוני!
     הנה עוד פעם.
     לאן החוט מגיע?
+    לאן מגיע החוט של הכלב?
+    לאן מגיע החוט של החתול?
+    לאן מגיע החוט של הארנב?
+    לאן מגיע החוט של הקוף?
+    לאן מגיע החוט של העכבר?
+    לאן מגיע החוט של הדוב?
     תעבור עם האצבע על החוט, לאט.
     איפה הכדור?
     הוא נשאר מתחת לכוס.

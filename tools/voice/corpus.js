@@ -29,12 +29,13 @@ function engineLines() {
   return out;
 }
 
-/* מה שנאמר במסך הבית ובמפה (SAY ב-app.js, ושמות המשחקים) */
+/* מה שנאמר במסך הבית ובמפה (SAY ב-app.js, ושמות המשחקים), והקולות של החברים במסך הראשון */
 function appLines() {
   const src = require('fs').readFileSync(require.resolve(JS + 'app.js'), 'utf8');
-  const GAMES = new Function('NewGames', 'ThinkingGame', 'LettersGame', 'MathGame', src.match(/const GAMES = \{[\s\S]*?\n  \};/)[0] + ' return GAMES;')({});
+  const Friends = require(JS + 'friends.js');
+  const GAMES = new Function('Friends', src.match(/const GAMES = \{[\s\S]*?\n  \};/)[0] + ' return GAMES;')(Friends);
   const SAY = new Function('GAMES', src.match(/const SAY = \{[\s\S]*?\n  \};/)[0] + ' return SAY;')(GAMES);
-  return [SAY.WHAT, `${SAY.BACK} ${SAY.WHAT}`].concat(Object.keys(GAMES).map(SAY.GAME));
+  return [SAY.WHAT, `${SAY.BACK} ${SAY.WHAT}`].concat(Object.keys(GAMES).map(SAY.GAME), Object.keys(Friends.CRY).map(k => Friends.CRY[k]));
 }
 
 /* שדות say ו-says בתוך תרגיל: מה שנאמר כשנוגעים בכרטיס או בחלק */

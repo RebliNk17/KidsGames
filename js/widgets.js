@@ -1122,6 +1122,7 @@ const Widgets = (() => {
   /* תרגיל כמו 3 + 4 = ? */
   function expr(box, q, reveal) {
     box.innerHTML = '';
+    box.classList.toggle('long', !!q.tokens && q.tokens.length > 7); // 10 + 10 + 10 + 10 = ? נכנס בשורה אחת
     (q.tokens || []).forEach(t => {
       let cls = 'tok', text = String(t);
       if (t === '?') {

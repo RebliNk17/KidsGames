@@ -13,46 +13,46 @@
 
 /* ═══════════════════ צבעים לפי משחק ═══════════════════
    c1/c2 הצבע הראשי, cd הצללת הכפתורים, cink טקסט צבעוני, soft/tint/line/edge גוונים בהירים,
-   sky/h הרקע המצויר */
+   sky1/sky2 השמיים שנראים עד שתמונת העולם נטענת */
 body {
   --c1: #4aa8ff; --c2: #2f7cf6; --cd: #1d5fd0; --cink: #1f5bb8;
   --soft: #e8f3ff; --tint: #eaf4ff; --line: #a9d2ff; --edge: #b8d6f8; --hair: #d5e8ff;
-  --sky1: #63c1ff; --sky2: #d9f3ff; --h1: #a5dd8a; --h2: #84cd6c; --h3: #63b854;
-  --trunk: #a0724a; --leaf: #58ad4c; --flower: #fff3b0;
+  --sky1: #5aacfb; --sky2: #f7f0d0;
 }
 body[data-theme="count"] {
   --c1: #ff9736; --c2: #ff7a1a; --cd: #d95c05; --cink: #b84e04;
   --soft: #fff1e0; --tint: #fff5e9; --line: #ffcf9b; --edge: #f7cfa3; --hair: #ffe5c8;
-  --sky1: #6fcbff; --sky2: #fff0cf; --h1: #ffd98a; --h2: #ffc766; --h3: #f9b24a; --leaf: #7cbf4f; --flower: #ff7a5c;
+  --sky1: #8cbff2; --sky2: #f3d9b0;
 }
 body[data-theme="sounds"] {
   --c1: #ff6fae; --c2: #f0468f; --cd: #c22b6d; --cink: #b32566;
   --soft: #ffeaf3; --tint: #fff0f6; --line: #ffc0da; --edge: #f8bcd6; --hair: #ffdcea;
-  --sky1: #8fc4ff; --sky2: #ffe3f1; --h1: #c9e79a; --h2: #a9d97c; --h3: #86c65f; --leaf: #6fbf5a; --flower: #ff8fbf;
+  --sky1: #8ea0f5; --sky2: #fdc2cd;
 }
 body[data-theme="thinking"] {
   --c1: #45bf7f; --c2: #1fa565; --cd: #0f7d48; --cink: #11713f;
   --soft: #e6f8ee; --tint: #eefaf3; --line: #a9e3c4; --edge: #b0e0c6; --hair: #d3f1e0;
-  --sky1: #74cdf5; --sky2: #e4fbe9; --h1: #9bdc9a; --h2: #6fc878; --h3: #4cb062; --leaf: #3c9d55;
+  --sky1: #7fcbfd; --sky2: #d7e9d9;
 }
 body[data-theme="grade1"] {
   --c1: #ff7257; --c2: #f04a2f; --cd: #bd2f18; --cink: #b1331b;
   --soft: #ffebe6; --tint: #fff1ed; --line: #ffc3b5; --edge: #f7bfb1; --hair: #ffddd4;
-  --sky1: #5db8ff; --sky2: #e4f5ff; --h1: #b4e08c; --h2: #92d070; --h3: #6fbc54; --flower: #ff7257;
+  --sky1: #73b4fc; --sky2: #d7e1d0;
 }
 body[data-theme="nikud"] {
   --c1: #9468f2; --c2: #7440e0; --cd: #5426b0; --cink: #5a2fb0;
   --soft: #f1eaff; --tint: #f4efff; --line: #cdb8fb; --edge: #ccbaf3; --hair: #e4d9ff;
-  --sky1: #7d8cf0; --sky2: #f3dcff; --h1: #a8d6a0; --h2: #86c48a; --h3: #64ad77; --leaf: #4f9e6b; --flower: #ffd6f3;
+  --sky1: #6a5baf; --sky2: #fdbd9e;
 }
 body[data-theme="letters"] {
   --c1: #17b8a6; --c2: #0a9ab0; --cd: #0a7686; --cink: #0b6b7a;
   --soft: #e2f8f5; --tint: #ebfaf8; --line: #a3e3da; --edge: #a9dcd6; --hair: #cdf1ec;
-  --sky1: #5cc3e8; --sky2: #dffaf5; --h1: #a2dfb0; --h2: #7acb95; --h3: #55b17c;
+  --sky1: #3386a5; --sky2: #dfe1cb;
 }
 body[data-theme="math"] {
   --c1: #4b8dff; --c2: #2a68ee; --cd: #1a48b8; --cink: #2150b4;
   --soft: #e8f0ff; --tint: #eff5ff; --line: #b3cdff; --edge: #b9cdf6; --hair: #dae7ff;
+  --sky1: #56a0f3; --sky2: #cfe0f2;
 }
 
 /* ═══════════════════ בסיס ═══════════════════ */
@@ -102,7 +102,8 @@ button {
   -webkit-user-drag: none;
 }
 
-/* ═══════════════════ הרקע המצויר ═══════════════════ */
+/* ═══════════════════ הרקע: העולם של כל משחק ═══════════════════
+   במשחק ובמפה התמונה גבוהה מהמסך, כדי שהעצים והאופק ייראו מתחת לתשובות והדמות תעמוד על הדשא */
 #scene {
   position: fixed;
   top: 0; right: 0; bottom: 0; left: 0;
@@ -112,40 +113,45 @@ button {
   background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 72%);
 }
 
-.sun {
+.world { position: absolute; top: 0; left: 0; right: 0; height: 100%; background-position: center 62%; background-size: cover; background-repeat: no-repeat; }
+body[data-screen="screen-game"] .world, body[data-screen="screen-map"] .world { height: 120%; }
+body[data-theme="home"] .world     { background-image: url('../img/worlds/home.webp'); }
+body[data-theme="count"] .world    { background-image: url('../img/worlds/count.webp'); }
+body[data-theme="sounds"] .world   { background-image: url('../img/worlds/sounds.webp'); }
+body[data-theme="thinking"] .world { background-image: url('../img/worlds/thinking.webp'); }
+body[data-theme="nikud"] .world    { background-image: url('../img/worlds/nikud.webp'); }
+body[data-theme="grade1"] .world   { background-image: url('../img/worlds/grade1.webp'); }
+body[data-theme="letters"] .world  { background-image: url('../img/worlds/letters.webp'); }
+body[data-theme="math"] .world     { background-image: url('../img/worlds/math.webp'); }
+
+/* ═══════════════════ החברים ═══════════════════
+   ראה js/friends.js. font-size של התיבה הוא הגודל של הדמות, ו-data-mood בוחר תנוחה */
+.friend { position: relative; display: block; width: 1em; height: 1em; line-height: 1; pointer-events: none; }
+.friend::before { /* צל על הדשא */
+  content: '';
   position: absolute;
-  top: 46px;
-  left: -34px;
-  width: 128px;
-  height: 128px;
+  left: 16%; right: 16%; bottom: -3%;
+  height: 10%;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff6c9 0%, #ffe06a 55%, #ffd23f 100%);
-  box-shadow: 0 0 0 18px rgba(255, 236, 150, 0.35), 0 0 0 42px rgba(255, 236, 150, 0.18);
-  animation: sunPulse 6s ease-in-out infinite;
+  background: radial-gradient(closest-side, rgba(20, 30, 40, 0.42), rgba(20, 30, 40, 0));
+}
+.friend .pose { position: absolute; top: 0; left: 0; width: 1em; height: 1em; opacity: 0; -webkit-user-drag: none; }
+.friend .pose.plain { display: grid; place-items: center; font-size: 0.86em; }
+.friend[data-mood="hi"] .hi, .friend[data-mood="hmm"] .hmm, .friend[data-mood="yay"] .yay { opacity: 1; }
+.friend.talking .pose { animation: talk 0.45s ease-in-out infinite; }
+.friend.happy .pose { animation: mascotJump 0.7s ease; }
+
+@keyframes talk {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-6%) rotate(2deg); }
 }
 
-@keyframes sunPulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.06); }
+@keyframes mascotJump {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-26px) rotate(-8deg); }
+  70% { transform: translateY(0); }
+  85% { transform: translateY(-10px); }
 }
-
-.cloud { position: absolute; fill: #ffffff; opacity: 0.85; animation: drift linear infinite; }
-.cloud.c1 { width: 150px; top: 9%; animation-duration: 70s; animation-delay: -20s; }
-.cloud.c2 { width: 100px; top: 24%; animation-duration: 95s; animation-delay: -60s; opacity: 0.7; }
-.cloud.c3 { width: 190px; top: 40%; animation-duration: 120s; animation-delay: -100s; opacity: 0.55; }
-
-@keyframes drift {
-  from { transform: translateX(-220px); }
-  to   { transform: translateX(110vw); }
-}
-
-.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 38vh; min-height: 220px; display: block; }
-.hills .h1 { fill: var(--h1); }
-.hills .h2 { fill: var(--h2); }
-.hills .h3 { fill: var(--h3); }
-.tree rect { fill: var(--trunk); }
-.tree circle { fill: var(--leaf); }
-.flowers circle { fill: var(--flower); }
 
 /* ═══════════════════ מסכים ═══════════════════ */
 .screen {
@@ -166,7 +172,7 @@ button {
 }
 
 /* ═══════════════════ מסך הבית ═══════════════════ */
-.home-header { text-align: center; margin-top: 74px; }
+.home-header { text-align: center; margin-top: 58px; }
 
 .home-title {
   font-size: 31.2px;
@@ -223,20 +229,37 @@ button {
   white-space: nowrap;
 }
 
+.switch-pic { width: 30px; height: 30px; margin: -8px 0 -8px 2px; vertical-align: middle; object-fit: contain; pointer-events: none; }
+
 .chip-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(40, 60, 120, 0.2); }
 .total-stars:empty { display: none; }
 
-.cards {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  margin-top: 12px;
-  padding-bottom: 20px;
+/* u = גובה שורה שלמה: הכרטיס, ומעליו המקום שהדמות יוצאת אליו. who = גובה הדמות.
+   הגדלים לפי גובה המסך, כדי שכל המשחקים ייראו בלי לגלול. אצל הקטן יש פחות משחקים, אז הכול גדול */
+.cards { --u: 138px; --who: 130px; width: 100%; margin-top: 2px; padding-bottom: 16px; }
+body[data-child="3"] .cards { --u: 188px; --who: 176px; }
+@media (min-height: 840px) {
+  .cards { --u: 172px; --who: 160px; }
+  body[data-child="3"] .cards { --u: 226px; --who: 188px; }
+}
+@media (max-width: 379px) { body[data-child="3"] .cards { --who: 158px; } }
+@media (max-height: 695px) {
+  .cards { --u: 123px; --who: 116px; }
+  body[data-child="3"] .cards { --u: 164px; --who: 154px; }
+}
+@media (max-height: 625px) {
+  .cards { --u: 104px; --who: 102px; }
+  body[data-child="3"] .cards { --u: 139px; --who: 134px; }
+}
+@media (min-width: 700px) and (min-height: 900px) {
+  .cards { --u: 196px; --who: 184px; }
+  body[data-child="3"] .cards { --u: 262px; --who: 246px; }
 }
 
 .game-card {
   position: relative;
+  height: calc(var(--u) * 0.76);
+  margin-top: calc(var(--u) * 0.24);
   border-radius: 28px;
   background: linear-gradient(135deg, var(--c1), var(--c2));
   box-shadow: 0 7px 0 var(--cd), 0 14px 22px rgba(30, 50, 100, 0.25);
@@ -259,8 +282,7 @@ button {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 14px 14px 6px;
+  padding: 0 0 0 6px;
   text-align: right;
   color: #fff;
   border-radius: 28px;
@@ -268,30 +290,46 @@ button {
 
 .card-main:active { transform: translateY(4px) scale(0.99); }
 
-.card-icon {
-  width: 84px;
-  min-width: 84px;
-  height: 84px;
-  border-radius: 24px;
-  background: #ffffff38;
-  display: grid;
-  place-items: center;
-  font-size: 56px;
-  line-height: 1;
-  box-shadow: inset 0 0 0 3px #ffffff47;
+/* הדמות עומדת בתחתית הכרטיס, והראש יוצא מעליו */
+.card-friend { flex: none; align-self: flex-end; font-size: var(--who); margin: 0 2px 6px 0; }
+.card-friend .pose { animation: breathe 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.game-card:nth-child(even) .card-friend .pose { animation-delay: -1.6s; }
+.card-main:active .card-friend .hi { opacity: 0; }
+.card-main:active .card-friend .yay { opacity: 1; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.025, 1.04); }
+}
+
+.card-badge {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: var(--cd);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+  direction: ltr;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
 }
 
 .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .card-name { font-size: 23.4px; font-size: clamp(21px, 6vw, 28px); font-weight: 700; line-height: 1.1; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
-.card-info { font-size: 15px; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-info { font-size: 15px; opacity: 0.95; white-space: nowrap; }
 
 .card-bar { display: block; height: 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.17); overflow: hidden; }
 .card-bar i { display: block; height: 100%; min-width: 12px; border-radius: 8px; background: linear-gradient(180deg, #fff3b0, #ffd23f); }
 
 /* כפתור המפה והמדבקות של המשחק */
 .card-map {
-  width: 66px;
-  min-width: 66px;
+  width: 58px;
+  min-width: 58px;
   border-radius: 28px;
   background: #ffffff2e;
   font-size: 34px;
@@ -356,34 +394,67 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 /* ═══════════════════ מסך בחירת ילד ═══════════════════ */
 .who-cards {
   display: flex;
-  gap: 18px;
+  gap: 16px;
   width: 100%;
-  margin-top: 40px;
+  margin-top: 56px;
   justify-content: center;
 }
 
+/* h = גובה הכרטיס, pic = גובה הציור שעומד עליו ויוצא קצת מעליו, f = גובה של כל אחד מהחברים שעל הדשא */
+#screen-who { --h: 236px; --pic: 194px; --f: 104px; }
+@media (min-height: 840px) { #screen-who { --h: 286px; --pic: 240px; } }
+@media (max-height: 695px) { #screen-who { --h: 214px; --pic: 174px; } }
+@media (max-height: 625px) { #screen-who { --h: 184px; --pic: 150px; --f: 88px; } .who-cards { margin-top: 42px; } }
+@media (min-width: 700px) and (min-height: 900px) { #screen-who { --h: 340px; --pic: 290px; --f: 150px; } }
+
 .who-card {
+  position: relative;
   flex: 1;
-  max-width: 250px;
-  min-height: 250px;
+  max-width: 290px;
+  height: 236px;
+  height: var(--h);
   border-radius: 34px;
   color: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   box-shadow: 0 8px 0 rgba(30, 50, 100, 0.3), 0 16px 26px rgba(30, 50, 100, 0.25);
   transition: transform 0.12s ease;
 }
 
 .who-card:active { transform: translateY(5px) scale(0.99); }
-.who-card.who-3 { background: linear-gradient(135deg, #ffb457, #ff7a1a); }
-.who-card.who-6 { background: linear-gradient(135deg, #a680fa, #7440e0); }
+.who-card.who-3 { background: linear-gradient(135deg, #ffc46b, #ff7a1a); }
+.who-card.who-6 { background: linear-gradient(135deg, #b18dff, #7440e0); }
 
-.who-icon { font-size: 96px; line-height: 1; animation: wiggle 2.4s ease-in-out infinite; }
-.who-age { font-size: 58.5px; font-size: clamp(52px, 15vw, 78px); font-weight: 700; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); direction: ltr; }
-.who-label { font-size: 20px; }
+.who-pic {
+  position: absolute;
+  left: 0;
+  bottom: 74px;
+  bottom: calc(var(--h) * 0.31);
+  width: 100%;
+  height: 194px;
+  height: var(--pic);
+  object-fit: contain;
+  object-position: 50% 100%;
+  font-size: 90px; /* האמוג'י שבא במקומו, אם הציור לא נטען */
+  pointer-events: none;
+  animation: breathe 3.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.who-6 .who-pic { animation-delay: -1.6s; }
+.who-age {
+  position: absolute;
+  left: 0; right: 0; bottom: 8px;
+  font-size: 62px;
+  font-size: calc(var(--h) * 0.26);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+  direction: ltr;
+}
+
+/* שאר החברים: תמונה קבוצתית על הדשא, שניים מאחור ושלושה מלפנים */
+.who-friends { width: 100%; margin-top: auto; padding-bottom: 4px; display: flex; justify-content: center; align-items: flex-end; }
+@media (max-height: 500px) { .who-friends { display: none; } } /* מסך שוכב: אין להם מקום */
+.who-friend { position: relative; z-index: 1; flex: none; padding: 0; margin: 0 -19px; margin: 0 calc(var(--f) * -0.19); font-size: 104px; font-size: var(--f); line-height: 1; }
+.who-friend:nth-child(even) { z-index: 0; bottom: 48px; bottom: calc(var(--f) * 0.5); }
 
 /* ═══════════════════ מפת הרמות והמדבקות ═══════════════════ */
 .map-top {
@@ -476,7 +547,8 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 
 .stkr.boing { animation: unlockBounce 0.4s ease; }
 
-.map-me { position: absolute; font-size: 66px; line-height: 1; margin: -40px 0 0 -33px; z-index: 2; pointer-events: none; animation: mapHop 1.4s ease-in-out infinite; }
+.map-me { position: absolute; font-size: 104px; margin: -62px 0 0 -52px; z-index: 2; }
+.map-me .pose { animation: mapHop 1.4s ease-in-out infinite; }
 @keyframes mapHop {
   0%, 100% { transform: translateY(0) rotate(-4deg); }
   50%      { transform: translateY(-12px) rotate(4deg); }
@@ -526,7 +598,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   width: 100%;
   display: flex;
   justify-content: center;
-  background: #ffffffc9;
+  background: #ffffffe8;
   border-radius: 16px;
   padding: 3px 8px;
   font-size: 19.5px;
@@ -547,7 +619,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .question-area {
   position: relative;
   width: 100%;
-  background: #fffffff2;
+  background: #fff;
   border-radius: 28px;
   margin-top: 12px;
   padding: 16px 12px;
@@ -781,7 +853,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   transition: filter 0.3s, opacity 0.3s;
 }
 
-.options.locked { filter: grayscale(0.45) brightness(0.92); opacity: 0.75; }
+.options.locked { filter: grayscale(0.35) contrast(0.5) brightness(1.27); } /* דהוי: הלבן נשאר לבן, והתוכן חיוור */
 
 .opt {
   background: linear-gradient(180deg, #ffffff, var(--tint));
@@ -871,7 +943,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
    יושבת מתחת לתשובות - לא מסתירה כלום, כדי שאפשר יהיה לקרוא ולחשוב */
 .think-lock {
   position: absolute;
-  top: calc(100% + 10px);
+  bottom: 2px;
   left: 0;
   right: 0;
   display: flex;
@@ -902,10 +974,29 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   stroke-dashoffset: 0;
 }
 
-.think-face {
-  font-size: 30px;
-  animation: thinkTilt 1.2s ease-in-out infinite;
+/* כשיש מקום (roomy) הטבעת היא בועת המחשבה של הדמות שבפינה. במסך צפוף היא נשארת מתחת לתשובות,
+   ואם גם לדמות אין מקום (alone) - עם דמות קטנה לידה. ראה tuckMascot ב-app.js */
+.think-face { display: none; font-size: 46px; margin: -6px 0; animation: thinkTilt 1.2s ease-in-out infinite; }
+.alone .think-face { display: block; }
+.over .options-wrap { padding-bottom: 8px; }
+.over .think-lock { top: 0; bottom: 0; }
+.over .think-text, .over .think-face { display: none; }
+.roomy .think-lock {
+  position: fixed;
+  right: auto;
+  left: calc(6px + var(--m) * 1.02);
+  bottom: calc(6px + var(--m) * 0.42);
+  padding: 7px 8px 7px 14px;
+  gap: 8px;
+  background: #fff;
+  border-radius: 34px;
+  box-shadow: 0 4px 0 rgba(40, 60, 120, 0.14), 0 8px 18px rgba(40, 60, 120, 0.22);
 }
+.roomy .think-lock::before, .roomy .think-lock::after { content: ''; position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(40, 60, 120, 0.2); }
+.roomy .think-lock::before { width: 15px; height: 15px; left: -8px; bottom: -3px; }
+.roomy .think-lock::after { width: 9px; height: 9px; left: -17px; bottom: -12px; }
+.roomy .think-ring { width: 44px; height: 44px; min-width: 44px; filter: none; }
+.roomy .think-text { background: none; color: var(--cink); box-shadow: none; padding: 0; font-size: 17px; }
 
 @keyframes thinkTilt {
   0%, 100% { transform: rotate(-10deg); }
@@ -922,35 +1013,20 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   box-shadow: 0 3px 8px rgba(40,60,120,0.3);
 }
 
-/* ═══════════════════ שועל ומסרים ═══════════════════ */
+/* ═══════════════════ הדמות של המשחק, ומסרים ═══════════════════
+   m = הגודל שהדמות מקבלת, לפי המקום שנשאר מתחת לתשובות (tuckMascot ב-app.js) */
 .mascot {
   position: fixed;
-  bottom: 10px;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  left: 10px;
-  font-size: 52px;
+  bottom: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 6px;
+  font-size: 80px;
+  font-size: var(--m, 80px);
   z-index: 4;
-  filter: drop-shadow(0 4px 4px rgba(0,0,0,0.25));
-  transition: transform 0.2s, opacity 0.25s;
+  transition: opacity 0.25s;
   pointer-events: none; /* לא חוסמת נגיעה בתשובה שמתחתיה */
 }
-
-.mascot.talking { animation: talk 0.45s ease-in-out infinite; }
-.mascot.away { opacity: 0; } /* כשאין לה מקום: ראה tuckMascot ב-app.js */
-
-@keyframes talk {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50%      { transform: translateY(-9px) rotate(3deg); }
-}
-
-.mascot.happy { animation: mascotJump 0.7s ease; }
-
-@keyframes mascotJump {
-  0%, 100% { transform: translateY(0); }
-  35% { transform: translateY(-26px) rotate(-8deg); }
-  70% { transform: translateY(0); }
-  85% { transform: translateY(-10px); }
-}
+.mascot.away { opacity: 0; } /* כשאין לה מקום */
 
 .toast {
   position: fixed;
@@ -1015,8 +1091,17 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   animation: pulseSoft 1.2s ease-in-out infinite;
 }
 
+/* הדמות מציצה מאחורי החלון. כשהחלון צריך את כל המסך, היא מתכווצת עד שנעלמת */
+.explain-wrap { width: 100%; max-width: 480px; max-height: 100%; display: flex; flex-direction: column; align-items: center; }
+.peeker { flex: 0 1000 112px; min-height: 0; overflow: hidden; margin-bottom: -4px; padding: 0 10px; }
+.peeker .friend { font-size: 170px; animation: peek 0.55s 0.2s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes peek {
+  from { transform: translateY(70%); }
+  to   { transform: none; }
+}
+
 /* התוכן נגלל, והכפתורים תמיד נראים */
-.explain-modal { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.explain-modal { position: relative; flex: 0 1 auto; min-height: 0; max-height: none; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .explain-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 16px 2px; }
 .explain-modal .explain-buttons { flex: none; padding: 10px 14px 16px; }
 

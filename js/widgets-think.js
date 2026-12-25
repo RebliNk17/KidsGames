@@ -76,7 +76,8 @@
     const w = el('div', 'tangle');
     const row = (items, cls) => { const r = el('div', 'tg-row ' + cls); items.forEach((e, i) => { const s = el('span', 'tg-e', e); if (cls === 'top' && i === v.ask) s.classList.add('ask'); if (cls === 'bot' && i === v.perm[v.ask]) s.dataset.goal = 1; r.appendChild(s); }); return r; };
     const lines = range(0, n - 1).sort((a, b) => (a === v.ask) - (b === v.ask));
-    const art = svg(`0 0 ${W} ${H}`, lines.map(i => `<path class="yarn-edge" d="${d(i)}"/><path class="yarn y${i}" d="${d(i)}" stroke="${YARN[i % YARN.length]}"/>`).join(''), 'yarns');
+    const art = svg(`0 0 ${W} ${H}`, lines.map(i => `<path class="yarn-edge" d="${d(i)}"/><path class="yarn y${i}" d="${d(i)}" stroke="${YARN[i % YARN.length]}"/>`).join('')
+      + `<circle class="yarn-start" cx="${x(v.ask)}" cy="10" r="8.5" fill="${YARN[v.ask % YARN.length]}"/>`, 'yarns');
     w.append(row(v.from, 'top'), art, row(v.to, 'bot'));
     if (o.reveal) mark(w, v);
     return w;

@@ -237,6 +237,7 @@ function createEngine(config) {
   /* ─── נעילת זמן חשיבה ─── */
   function lock(ms) {
     locked = true;
+    mood('hmm');
     clearTimeout(lockTimer);
     $('options').classList.add('locked');
     const tl = $('think-lock');
@@ -252,6 +253,7 @@ function createEngine(config) {
 
   function unlock() {
     locked = false;
+    mood('hi');
     $('options').classList.remove('locked');
     $('think-lock').classList.add('hidden');
     Sounds.unlock();
@@ -277,7 +279,11 @@ function createEngine(config) {
     toast('רגע... קודם חושבים 🤔');
   }
 
+  /* הדמות של המשחק: hi עומדת, hmm חושבת עם הילד בזמן הנעילה, yay חוגגת (ראה friends.js) */
+  function mood(m) { $('mascot').dataset.mood = m; }
+
   function mascotHappy() {
+    mood('yay');
     const m = $('mascot');
     m.classList.remove('happy');
     void m.offsetWidth;
@@ -434,6 +440,7 @@ function createEngine(config) {
     showAid();
     revealMode = true;
     locked = false;
+    mood('hi');
     clearTimeout(lockTimer);
     $('think-lock').classList.add('hidden');
     $('options').classList.remove('locked');
@@ -655,7 +662,7 @@ function createEngine(config) {
     $('btn-explain-start').textContent = 'מתחילים!';
     // מבחן חוזר נבחר מרצון מהאלבום - חייבת להיות דרך לצאת בלי לעשות אותו
     $('btn-explain-cancel').classList.toggle('hidden', !retro);
-    $('overlay-explain').classList.remove('hidden');
+    openDialog('hmm');
     speakSoon(introText, retro ? 350 : 800);
   }
 
@@ -723,8 +730,14 @@ function createEngine(config) {
 
     $('btn-explain-start').textContent = res.passed ? 'ממשיכים!' : 'מתאמנים עוד!';
     $('btn-explain-cancel').classList.add('hidden');
-    $('overlay-explain').classList.remove('hidden');
+    openDialog(res.passed ? 'yay' : 'hi');
     speakSoon(text, res.passed ? 900 : 350);
+  }
+
+  /* פתיחת החלון. m = התנוחה של הדמות שמציצה מעליו */
+  function openDialog(m) {
+    $('explain-friend').dataset.mood = m;
+    $('overlay-explain').classList.remove('hidden');
   }
 
   /* הדיבור של חלון שנפתח מתחיל קצת אחריו, ומתבטל אם החלון נסגר קודם */
@@ -767,8 +780,9 @@ function createEngine(config) {
     $('explain-text').textContent = Voice.plain(text);
     explainText = (ctx === 'intro' && levelId > 1 ? 'רמה חדשה! ' : '') + text;
 
-    $('overlay-explain').classList.remove('hidden');
-    speakSoon(explainText, ctx === 'intro' && levelId > 1 ? 800 : 350); // עליית רמה: אחרי התרועה
+    const fresh = ctx === 'intro' && levelId > 1;
+    openDialog(fresh ? 'yay' : 'hi');
+    speakSoon(explainText, fresh ? 800 : 350); // עליית רמה: אחרי התרועה
   }
 
   function replayExplain() {
