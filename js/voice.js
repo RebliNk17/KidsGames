@@ -7,6 +7,9 @@
  * את החלוקה עם הכי מעט חתיכות. אם אפילו מילה אחת לא מוקלטת - ok=false, ו-Speech
  * מקריא את כל המשפט בקול הדפדפן. אף פעם לא מערבבים שני קולות באותו משפט.
  *
+ * חוץ מהקול יש גם צלילים אמיתיים: {dog|הב הב} בתוך משפט משמיע כלב נובח (חבילת fx), והצלילים
+ * של המשחק עצמו (חבילת play: תשובה נכונה, כוכב, עליית רמה) מנוגנים דרך sfx מ-js/sounds.js.
+ *
  * סוגריים מסולסלים בתוך טקסט ({ba}, {אות ב}) מצביעים על הקלטה מסוימת - ראה tokenText.
  * סוגריים מרובעים ([כלב!]) הם תוספת: היא נאמרת רק אם היא מוקלטת, ואם לא - מוותרים
  * עליה, כדי שמילה אחת חסרה לא תעביר את כל המשפט לקול הדפדפן - ראה fit. */
@@ -74,6 +77,20 @@ const Voice = (() => {
   let maxLen = 1;
   Object.keys(CLIPS).forEach(k => { maxLen = Math.max(maxLen, k.split(' ').length); });
 
+  const has = key => Object.prototype.hasOwnProperty.call(CLIPS, key);
+
+  /* "מה זה? חמש!" - ההקלטה "זה חמש" נאמרה ברצף אחד, ולא מתאימה לסימן שאלה באמצע. הפסקה שיש
+     בטקסט ואין בהקלטה עולה יותר מעוד חתיכה, ולהפך - קצת, כדי להכריע בין שתי אפשרויות שוות */
+  function clash(tk, i, len, breaks) {
+    let bad = 0;
+    for (let p = 1; p < len; p++) {
+      const want = tk[i + p - 1].pause, said = !!breaks && breaks.indexOf(p) >= 0;
+      if (want && !said) bad += want > 200 ? 3 : 1.5;
+      else if (!want && said) bad += 0.5;
+    }
+    return bad;
+  }
+
   /* החלוקה עם הכי מעט חתיכות (תכנון דינמי מהסוף להתחלה) */
   function plan(text) {
     const tk = tokens(text);
@@ -85,9 +102,9 @@ const Voice = (() => {
       for (let L = 1; L <= maxLen && i + L <= n; L++) {
         key = L === 1 ? tk[i].t : key + ' ' + tk[i + L - 1].t;
         const rest = best[i + L];
-        if (rest && Object.prototype.hasOwnProperty.call(CLIPS, key) && (!best[i] || rest.cost + 1 < best[i].cost)) {
-          best[i] = { cost: rest.cost + 1, len: L, key };
-        }
+        if (!rest || !has(key)) continue;
+        const cost = rest.cost + 1 + clash(tk, i, L, CLIPS[key][4]);
+        if (!best[i] || cost < best[i].cost) best[i] = { cost, len: L, key };
       }
     }
     if (!n || !best[0]) return { ok: false, clips: [], tokens: tk };
@@ -113,6 +130,8 @@ const Voice = (() => {
 
   /* ─── טעינה ופענוח ─── */
   const packs = {};       // מספר קובץ ← Promise<ArrayBuffer>
+  const packName = key => IDX.packs[CLIPS[key][0]];
+  const isSound = key => /^(fx|play)-/.test(packName(key)); // צליל ולא דיבור: אותו לא מאטים
   const decoded = new Map();
   const DECODED_MAX = 90;
 
@@ -203,8 +222,9 @@ const Voice = (() => {
     if (c.onstop) c.onstop();
   }
 
-  /* מנגן את התוכנית. מחזיר Promise שנכשל אם אי אפשר לנגן (ואז Speech עובר לקול הדפדפן) */
-  function play(p, { rate = 1, onstart, onend, onstop } = {}) {
+  /* מנגן את התוכנית. מחזיר Promise שנכשל אם אי אפשר לנגן (ואז Speech עובר לקול הדפדפן).
+     lead - כמה אלפיות שנייה לחכות לפני המילה הראשונה (כדי שצליל של המשחק לא יסתיר אותה) */
+  function play(p, { rate = 1, lead = 0, onstart, onend, onstop } = {}) {
     const ctx = Sounds.ensure();
     if (!ctx) return Promise.reject(new Error('no audio'));
     stop();
@@ -216,16 +236,17 @@ const Voice = (() => {
       timeout
     ]).then(([bufs]) => {
       if (current !== me) return; // בינתיים התחיל דיבור אחר
-      let t = ctx.currentTime + 0.03;
-      const t0 = t;
+      const t0 = ctx.currentTime + 0.03;
+      let t = t0 + lead / 1000;
       bufs.forEach((b, i) => {
-        const buf = rate < 0.88 ? stretch(ctx, b, rate) : b;
+        const slow = rate < 0.88 && !isSound(p.clips[i].key);
+        const buf = slow ? stretch(ctx, b, rate) : b;
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.connect(ctx.destination);
         src.start(t);
         me.sources.push(src);
-        t += (rate < 0.88 ? b.duration / rate : b.duration) + p.clips[i].gap / 1000;
+        t += (slow ? b.duration / rate : b.duration) + p.clips[i].gap / 1000;
       });
       if (onstart) onstart();
       me.timer = setTimeout(() => {
@@ -240,17 +261,73 @@ const Voice = (() => {
     });
   }
 
-  /* להביא מראש את קובצי הקול לפי שמות (אחרי הנגיעה הראשונה, ברקע) */
-  function preload(names) {
-    IDX.packs.forEach((f, i) => {
-      if (!names || names.some(n => f.indexOf(n) === 0)) loadPack(i).catch(() => { });
-    });
+  /* ─── להביא מראש ───
+     כל ההקלטות ביחד הן כ-15MB, אז מביאים קודם את הקבצים של המשפטים שעומדים להישמע (ראה
+     preloadVoice ב-engine.js), שניים בכל פעם. השאר מגיע ברקע דרך ה-service worker. */
+  function packsOf(texts) {
+    const times = {}, n = {};
+    texts.forEach(t => { times[t] = (times[t] || 0) + 1; });
+    Object.keys(times).forEach(t => fit(t).plan.clips.forEach(c => { const i = CLIPS[c.key][0]; n[i] = (n[i] || 0) + times[t]; }));
+    return Object.keys(n).map(Number).sort((a, b) => n[b] - n[a]);
+  }
+
+  let queue = [], busy = 0;
+  function pump() {
+    while (busy < 2 && queue.length) {
+      busy++;
+      const next = () => { busy--; pump(); };
+      loadPack(queue.shift()).then(next, next);
+    }
+  }
+  function preload(texts) {
+    const first = packsOf(texts);
+    queue = first.concat(queue.filter(i => first.indexOf(i) < 0)).filter(i => !packs[i]);
+    pump();
   }
 
   const files = () => IDX.packs.map(f => './audio/' + f);
 
+  /* ─── הצלילים של המשחק ───
+     מפוענחים מראש ונשארים בזיכרון, כדי להישמע ברגע הלחיצה. sfx מחזיר false כשהצליל עוד לא
+     מוכן (או כשאין רשת), ואז js/sounds.js מייצר צליל במקומו */
+  const ready = {};
+  const GAME_SOUNDS = Object.keys(CLIPS).filter(k => packName(k).indexOf('play-') === 0);
+  let long = [];            // צלילים ארוכים שאולי עוד מתנגנים (מנגינה, מחיאות כפיים)
+  function hushSfx() {
+    long.forEach(({ src, g }) => {
+      const t = src.context.currentTime;
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0.0001, t + 0.35);
+      try { src.stop(t + 0.4); } catch (e) { }
+    });
+    long = [];
+  }
+  function warm() {
+    const ctx = Sounds.ensure();
+    if (!ctx) return;
+    GAME_SOUNDS.filter(k => !ready[k]).forEach(k => {
+      decode(ctx, k).then(b => { ready[k] = b; decoded.delete(k); }, () => { });
+    });
+  }
+  function sfx(name, { vol = 1, at = 0 } = {}) {
+    const b = ready[`{${name}}`], ctx = b && Sounds.ensure();
+    if (!ctx || ctx.state !== 'running') return false;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b;
+    g.gain.value = vol;
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start(ctx.currentTime + at);
+    if (b.duration > 2) {
+      const it = { src, g };
+      long.push(it);
+      src.onended = () => { long = long.filter(x => x !== it); };
+    }
+    return true;
+  }
+
   return {
-    plan, fit, play, stop, preload, files, tokens, keyOf, plain, numWords, durationOf, LETTER_NAMES,
+    plan, fit, play, stop, preload, packsOf, warm, sfx, hushSfx, files, tokens, keyOf, plain, numWords, durationOf, LETTER_NAMES,
     get playing() { return !!current; },
     has: text => plan(text).ok,
     CLIPS

@@ -8,7 +8,8 @@ const NewGames = (() => {
     windowSize: 4,
     thinkMs: 1500,
     retryMs: 2500,
-    recentMax: 6
+    recentMax: 6,
+    streaks: false
   };
 
   /* לכיתה א': עשרה כוכבים לרמה, ומבחן קטן אחרי כל חמש רמות */

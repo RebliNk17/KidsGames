@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SR = 44100
 OUT_SR, OUT_RATE = 24000, '48k'
 TARGET_DB, PEAK = -19.0, 0.89     # עוצמה אחידה לכל הקטעים
+MAX_PACK = 360_000                # חבילה גדולה מזה מתחלקת לכמה קבצים, כדי שכל משחק יביא רק את מה שהוא צריך עכשיו
 
 
 def load(path):
@@ -159,7 +160,7 @@ def level(y):
     return y * (PEAK / peak) if peak > PEAK else y
 
 
-LONG = {'party': 5.2, 'cheer': 2.6, 'level': 2.6}      # שאר הצלילים נחתכים אחרי 2.2 שניות
+LONG = {'party': 5.2, 'cheer': 2.6, 'level': 2.6, 'monkey': 2.55}      # שאר הצלילים נחתכים אחרי 2.2 שניות
 
 
 def effect(path, name):
@@ -187,10 +188,13 @@ def encode(y):
 
 
 def wanted():
-    """המפתחות של כל מה שכתוב ב-clips.js"""
-    js = ("const V = require('./js/voice.js'); console.log(JSON.stringify("
-          "[].concat(...require('./tools/voice/clips.js').map(g => g.texts.map(V.keyOf)))))")
-    return set(json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, check=True, text=True).stdout))
+    """כל מה שכתוב ב-clips.js, לפי הסדר: {מפתח: (קובץ, אחרי אילו מילים יש הפסקה באמצע)}"""
+    js = ("const V = require('./js/voice.js'); console.log(JSON.stringify([].concat(...require('./tools/voice/clips.js').map(g => g.texts.map(t => {"
+          "const tk = V.tokens(t); return [V.keyOf(t), g.pack, tk.map((x, i) => (x.pause && i < tk.length - 1 ? i + 1 : 0)).filter(Boolean)]; })))))")
+    out = {}
+    for k, pack, breaks in json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, check=True, text=True).stdout):
+        out.setdefault(k, (pack, breaks))
+    return out
 
 
 def effects():
@@ -263,35 +267,45 @@ def main():
     keys = [k for k in clips if k in want]
     with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
         data = dict(zip(keys, ex.map(lambda k: encode(clips[k][1]), keys)))
-    packs = {}
+    have = {k: (data[k], round(1000 * len(clips[k][1]) / SR)) for k in keys}
     old = old_index()
-    for k, (p, off, size, ms) in old['clips'].items():
+    for k, (p, off, size, ms, *_) in old['clips'].items():
         if k not in clips and k in want:          # כבר באתר, ואין לו הקלטה חדשה
-            fn = old['packs'][p]
-            with open(os.path.join(ROOT, 'audio', fn), 'rb') as fh:
+            with open(os.path.join(ROOT, 'audio', old['packs'][p]), 'rb') as fh:
                 fh.seek(off)
-                packs.setdefault(fn.rsplit('-', 1)[0], []).append((k, fh.read(size), ms))
-    for k in keys:
-        packs.setdefault(clips[k][0], []).append((k, data[k], round(1000 * len(clips[k][1]) / SR)))
+                have[k] = (fh.read(size), ms)
 
     os.makedirs(os.path.join(ROOT, 'audio'), exist_ok=True)
     names, index = [], {}
-    for pack in sorted(packs):
-        blob = b''
-        for k, d, ms in sorted(packs[pack]):
-            index[k] = [len(names), len(blob), len(d), ms]
-            blob += d
-        fn = f'{pack}-{hashlib.sha256(blob).hexdigest()[:8]}.mp3'
-        with open(os.path.join(ROOT, 'audio', fn), 'wb') as fh:
-            fh.write(blob)
-        names.append(fn)
-        print(f'  audio/{fn}  {len(packs[pack])} קטעים, {len(blob) // 1024}KB')
+    for pack in sorted({p for p, _ in want.values()}):
+        mine = [k for k in want if want[k][0] == pack and k in have]      # הסדר של clips.js: מהקל לקשה
+        total = sum(len(have[k][0]) for k in mine)
+        parts = max(1, -(-total // MAX_PACK))
+        groups, size = [[]], 0
+        for k in mine:
+            if size >= total * len(groups) / parts and len(groups) < parts:
+                groups.append([])
+            groups[-1].append(k)
+            size += len(have[k][0])
+        for i, g in enumerate(groups):
+            if not g:
+                continue
+            blob = b''
+            for k in g:
+                d, ms = have[k]
+                index[k] = [len(names), len(blob), len(d), ms] + ([want[k][1]] if want[k][1] else [])
+                blob += d
+            fn = f'{pack}{f"-{i + 1}" if parts > 1 else ""}-{hashlib.sha256(blob).hexdigest()[:8]}.mp3'
+            with open(os.path.join(ROOT, 'audio', fn), 'wb') as fh:
+                fh.write(blob)
+            names.append(fn)
+            print(f'  audio/{fn}  {len(g)} קטעים, {len(blob) // 1024}KB')
     for fn in old['packs']:
         if fn not in names and os.path.exists(os.path.join(ROOT, 'audio', fn)):
             os.remove(os.path.join(ROOT, 'audio', fn))
     with open(os.path.join(ROOT, 'js', 'voice-index.js'), 'w', encoding='utf-8') as fh:
         fh.write('/* נוצר אוטומטית על ידי tools/voice/build.py - לא לערוך ביד.\n'
-                 ' * clips: מה מוקלט ← [קובץ, מאיזה בית, כמה בתים, כמה אלפיות שנייה] */\n')
+                 ' * clips: מה מוקלט ← [קובץ, מאיזה בית, כמה בתים, כמה אלפיות שנייה, אחרי אילו מילים יש בו הפסקה] */\n')
         body = ',\n'.join(f'{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, separators=(",", ":"))}' for k, v in index.items())
         fh.write(f'const VOICE_INDEX = {{"packs":{json.dumps(names)},"clips":{{\n{body}\n}}}};\n\n'
                  "if (typeof module !== 'undefined') module.exports = VOICE_INDEX;\n")

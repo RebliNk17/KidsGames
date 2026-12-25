@@ -35,7 +35,7 @@ module.exports = [
   { pack: 'fx', effects: true, texts: words(`
     dog, cat, cow, sheep, frog, duck, rooster, bird, bee, owl, horse, lion, elephant, monkey, snake, hen, wolf,
     train, car, clock, bell, drum, firetruck, rain, phone, plane, helicopter, motorcycle, ship, tractor,
-    bikebell, knock, camera, scissors, ball, baby, guitar, piano, trumpet, violin`).map(x => `{${x}}`) },
+    bikebell, knock, camera, baby, guitar, piano, trumpet, violin`).map(x => `{${x}}`) },
   { pack: 'play', effects: true, texts: words('good1, good2, good3, oops, star, level, cheer, prize, boing, pop, party, toytrain').map(x => `{${x}}`) },
 
   { pack: 'numbers', texts: words(`

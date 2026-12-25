@@ -10,7 +10,7 @@
  * tests/site.test.js נכשל אם שכחו. */
 
 const VERSION = 11;
-const HASH = '48dc4ddc1773';                      // טביעת אצבע של הקבצים שברשימה למטה
+const HASH = '4ac051f50d38';                      // טביעת אצבע של הקבצים שברשימה למטה
 const CACHE = 'kidsgames-v' + VERSION;
 const MEDIA = 'kidsgames-media-1';
 const V = '?v=' + VERSION;

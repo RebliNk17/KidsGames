@@ -60,10 +60,10 @@ const Speech = (() => {
    * הקראת טקסט בעברית.
    * @param {string} text
    * @param {object} opts - rate (מתחת ל-0.88 גם ההקלטה מואטת), interrupt (ברירת מחדל:
-   *                        מבטל דיבור קודם), onend
+   *                        מבטל דיבור קודם), onend, lead (שקט לפני ההקלטה, באלפיות שנייה)
    */
   function speak(text, opts = {}) {
-    const { rate = 0.92, interrupt = true, onend = null } = opts;
+    const { rate = 0.92, interrupt = true, onend = null, lead = 0 } = opts;
     if (!enabled || !supported || !text) {
       if (onend) setTimeout(onend, 50);
       return;
@@ -79,6 +79,7 @@ const Speech = (() => {
 
     Voice.play(plan, {
       rate,
+      lead,
       onstart: () => talk(true),
       onend: () => { talk(false); if (onend) onend(); }
     }).catch(() => browserSpeak(text, rate, onend));

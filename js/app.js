@@ -22,6 +22,14 @@ const App = (() => {
     6: { icon: '🎒', label: 'גיל 6', games: ['nikud', 'grade1', 'letters', 'math'] }
   };
 
+  /* מה שנאמר מחוץ למשחקים. הכול מוקלט (tools/voice), אז שינוי כאן דורש הקלטה חדשה */
+  const SAY = {
+    BACK: 'איזה כיף שחזרת!',
+    WHAT: 'מה נשחק היום?',
+    GAME: key => GAMES[key].name + '!',
+    LEVEL: n => `רמה ${n}!`
+  };
+
   const GAME_SLICE = () => ({
     maxLevel: 1,       // הרמה הגבוהה שנפתחה (חלון הרמות נגזר ממנה)
     stars: 0,          // התקדמות לרמה הבאה
@@ -46,6 +54,7 @@ const App = (() => {
   let deferredInstall = null;
   let activeEngine = null;
   let mapGame = null;        // המשחק שהמפה שלו פתוחה
+  const greeted = {};        // למי כבר אמרנו "איזה כיף שחזרת" מאז שהדף נפתח
   let wiped = false;         // אחרי איפוס לא שומרים יותר (אחרת הטעינה מחדש מחזירה הכול)
 
   /* ─── שמירה, טעינה ומיגרציה ─── */
@@ -112,6 +121,7 @@ const App = (() => {
 
   function goHome() {
     if (activeEngine) activeEngine.stop();
+    else Speech.stop();
     activeEngine = null;
     mapGame = null;
     if (!child) { show('screen-who'); return; }
@@ -129,6 +139,14 @@ const App = (() => {
     Sounds.click();
     show('screen-home');
     refreshHome();
+    // בפעם הראשונה היום, למי שכבר שיחק: "איזה כיף שחזרת!"
+    const games = CHILDREN[age].games, back = !greeted[age] && games.some(k => state[k].answered > 0);
+    greeted[age] = true;
+    Speech.speak((back ? SAY.BACK + ' ' : '') + SAY.WHAT);
+    // ובינתיים מביאים את ההקלטות של הרמה הנוכחית בכל משחק שלו
+    setTimeout(() => {
+      try { Voice.preload([].concat(...games.map(k => GAMES[k].engine().voiceTexts(true)))); } catch (e) { console.error(e); }
+    }, 300);
   }
 
   function openGame(engine, opts) {
@@ -281,6 +299,7 @@ const App = (() => {
     $('map-title').textContent = g.name;
     show('screen-map', key);
     drawMap(key);
+    Speech.speak(SAY.GAME(key));
   }
 
   function drawMap(key) {
@@ -351,6 +370,7 @@ const App = (() => {
       if (current) { openGame(engine); return; }
       if (earned) {
         Sounds.sticker();
+        Speech.speak(SAY.LEVEL(L.id), { lead: 500 });
         toastHint(`רמה ${L.id}: ${L.name}`);
       } else Sounds.tick();
     });
@@ -600,11 +620,12 @@ const App = (() => {
     registerSW();
     MathGame.init();
 
-    // אחרי הנגיעה הראשונה: מעירים את השמע ומביאים את ההקלטות ברקע
-    document.addEventListener('click', () => {
-      Sounds.ensure();
-      setTimeout(() => Voice.preload(), 400);
-    }, { once: true });
+    // מה שכל המשחקים אומרים מגיע עוד לפני הנגיעה הראשונה. השמע עצמו מתעורר רק בנגיעה
+    setTimeout(() => {
+      const S = createEngine.SAY;
+      Voice.preload([SAY.BACK, SAY.WHAT, '1, 2, 3, 4, 5', S.REVEAL].concat(S.PRAISE, S.PRAISE, S.ENCOURAGE, S.REDO_PRAISE));
+    }, 700);
+    document.addEventListener('click', () => { Sounds.ensure(); Voice.warm(); }, { once: true });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { save(); Speech.stop(); }
@@ -619,6 +640,7 @@ const App = (() => {
     get child() { return child; },
     GAMES,
     CHILDREN,
+    SAY,
     chooseChild,
     openMap,
     openGame,

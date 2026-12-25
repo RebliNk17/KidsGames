@@ -1,11 +1,11 @@
-/* ═══════════════ צלילים ואותיות ראשונות - 32 רמות לגיל 3-4 ═══════════════
+/* ═══════════════ צלילים ואותיות ראשונות - 37 רמות לגיל 3-4 ═══════════════
  * לפני שקוראים, שומעים: קולות, חרוזים, חלקי מילה והצליל הראשון. ותוך כדי, לאט,
  * שלוש אותיות בכל פעם: מוצאים, זוכרים וכותבים אותן באצבע.
  *
  * עקרונות:
  * - הכול בקול. בתרגילי תמונות מקריאים את שמות התמונות בסדר שבו הן על המסך.
  * - אותיות ומילים שנשמעות אותו דבר (א/ע/ה, כ/ק/ח, ט/ת, ס/ש, ב/ו) לא מסיחות זו לזו.
- * - {ba} ו-{אות ב} הן הקלטות (ראה js/voice.js). */
+ * - {ba} ו-{אות ב} הן הקלטות, ו-{dog|הב הב} הוא כלב אמיתי שנובח (ראה js/voice.js). */
 
 const SoundsLevels = (() => {
   const { ri, pick, range, shuffle, scramble, take, decks, mix, levels, talk, qa } =
@@ -17,17 +17,39 @@ const SoundsLevels = (() => {
   const REVEAL = 'הנה התשובה! תלחץ עליה.';
   const SLOW = 'תגיד את המילה לאט. מה שומעים קודם?';
 
-  /* ─── קולות ─── */
-  const V = (e, n, s) => ({ e, n, s });
+  /* ─── קולות ───
+     e תמונה, n שם, s איך אומרים את הקול, fx ההקלטה של הקול האמיתי */
+  const V = (e, n, s, fx) => ({ e, n, s, fx });
+  /* הקול של אלה מוקלט גם בפי הקריינית ("הב הב") */
   const ANIMALS = [
-    V('🐶', 'כלב', 'הב הב'), V('🐱', 'חתול', 'מיאו'), V('🐮', 'פרה', 'מוּ'), V('🐑', 'כבשה', 'מֶה מֶה'),
-    V('🐸', 'צפרדע', 'קווה קווה'), V('🦆', 'ברווז', 'געגע'), V('🐓', 'תרנגול', 'קוקוריקו'),
-    V('🐦', 'ציפור', 'ציף ציף'), V('🐝', 'דבורה', 'בזזז'), V('🦉', 'ינשוף', 'הוּ הוּ')
+    V('🐶', 'כלב', 'הב הב', 'dog'), V('🐱', 'חתול', 'מיאו', 'cat'), V('🐮', 'פרה', 'מוּ', 'cow'), V('🐑', 'כבשה', 'מֶה מֶה', 'sheep'),
+    V('🐸', 'צפרדע', 'קווה קווה', 'frog'), V('🦆', 'ברווז', 'געגע', 'duck'), V('🐓', 'תרנגול', 'קוקוריקו', 'rooster'),
+    V('🐦', 'ציפור', 'ציף ציף', 'bird'), V('🐝', 'דבורה', 'בזזז', 'bee'), V('🦉', 'ינשוף', 'הוּ הוּ', 'owl')
   ];
   const NOISES = [
-    V('🚂', 'רכבת', 'טוּ טוּ'), V('🚗', 'מכונית', 'ביפ ביפ'), V('⏰', 'שעון', 'תיק תק'), V('🔔', 'פעמון', 'דינג דונג'),
-    V('🥁', 'תוף', 'בום בום'), V('🚒', 'כבאית', 'ניו ניו'), V('🌧️', 'גשם', 'טיף טף'), V('📱', 'טלפון', 'דרינג')
+    V('🚂', 'רכבת', 'טוּ טוּ', 'train'), V('🚗', 'מכונית', 'ביפ ביפ', 'car'), V('⏰', 'שעון', 'תיק תק', 'clock'), V('🔔', 'פעמון', 'דינג דונג', 'bell'),
+    V('🥁', 'תוף', 'בום בום', 'drum'), V('🚒', 'כבאית', 'ניו ניו', 'firetruck'), V('🌧️', 'גשם', 'טיף טף', 'rain'), V('📱', 'טלפון', 'דרינג', 'phone')
   ];
+  /* ואלה רק בקול אמיתי. s נאמר בקול הדפדפן, אם ההקלטות לא נטענו */
+  const WILD = [
+    V('🦁', 'אריה', 'ררררר', 'lion'), V('🐘', 'פיל', 'פררררו', 'elephant'), V('🐵', 'קוף', 'הוּ הוּ הָא הָא', 'monkey'), V('🐍', 'נחש', 'סססס', 'snake'),
+    V('🐺', 'זאב', 'אָאוּ', 'wolf'), V('🐴', 'סוס', 'אִיהָהָה', 'horse'), V('🐔', 'תרנגולת', 'קוּ קוּ קוּ', 'hen')
+  ];
+  const MUSIC = [
+    V('🎸', 'גיטרה', 'דרינג דרנג', 'guitar'), V('🎹', 'פסנתר', 'פלינג פלינג', 'piano'), V('🎺', 'חצוצרה', 'טרוּ טוּ טוּ', 'trumpet'),
+    V('🎻', 'כינור', 'זים זים', 'violin'), V('🥁', 'תוף', 'בום בום', 'drum'), V('🔔', 'פעמון', 'דינג דונג', 'bell')
+  ];
+  const RIDES = [
+    V('🏍️', 'אופנוע', 'ברררום', 'motorcycle'), V('🚁', 'מסוק', 'טק טק טק', 'helicopter'), V('✈️', 'מטוס', 'ווווּם', 'plane'), V('🚢', 'ספינה', 'טוּוּ', 'ship'),
+    V('🚜', 'טרקטור', 'טוק טוק טוק', 'tractor'), V('🚲', 'אופניים', 'דינג דינג', 'bikebell'), NOISES[0], NOISES[1], NOISES[5]
+  ];
+  const HOME = [V('🚪', 'דלת', 'טוק טוק', 'knock'), V('📷', 'מצלמה', 'קליק', 'camera'), V('👶', 'תינוק', 'הָא הָא הָא', 'baby'), NOISES[2], NOISES[7], NOISES[3], NOISES[6]];
+  const LIVING = ANIMALS.concat(WILD, HOME[2]);
+  const ALL = ANIMALS.concat(WILD, NOISES, MUSIC.slice(0, 4), RIDES.slice(0, 6), HOME.slice(0, 3));
+  const real = x => `{${x.fx}|${bare(x.s)}}`;
+  /* קולות שקל לבלבל ביניהם לא מופיעים יחד באותה שאלה */
+  const ALIKE = ['🐓🐔🦆🐸', '🐶🐺', '🦉🐦', '🏍️🚜✈️🚁', '🚢✈️🚂', '🔔🚲📱⏰', '🐘🎺', '🎸🎹'];
+  const alike = (a, b) => ALIKE.some(g => g.indexOf(a.e) >= 0 && g.indexOf(b.e) >= 0);
 
   /* ─── מילים ─── */
   const T = (e, n) => ({ e, n });
@@ -67,26 +89,55 @@ const SoundsLevels = (() => {
   /* n מסיחים: תמונה אחרת ושם אחר */
   const others = (pool, n, not) => take(pool.filter(x => !not.some(y => y.e === x.e || y.n === x.n)), n);
 
+  /* n קולות שאפשר להבדיל ביניהם בקלות */
+  function apart(pool, n, first) {
+    const out = first ? [first] : [];
+    shuffle(pool).forEach(x => { if (out.length < n && !out.some(y => y.e === x.e || alike(x, y))) out.push(x); });
+    return out;
+  }
+
   /* מי עושה הב הב? */
   function qWho(pool, count = 3) {
     const a = draw('who' + pool.length, pool);
     const opts = shuffle([a, ...others(pool, count - 1, [a])]);
     return Q({
       type: 'who', key: `who:${a.e}`, listen: true, optStyle: 'emoji', mix: true, prompt: `מי עושה ${bare(a.s)}?`, speech: `מי עושה ${a.s}?`,
-      hint: `${a.s}! מי עושה ${a.s}?`, revealSpeech: `${a.n}!`, sayRight: `${a.n}! ${a.s}!`,
+      hint: `${a.s}! מי עושה ${a.s}?`, revealSpeech: `${a.n}!`, sayRight: `${a.n}! ${real(a)}!`,
       answer: a.e, options: emojis(opts), visual: { t: 'ear' }
     });
   }
 
-  /* שניים או שלושה קולות: לוחצים לפי הסדר */
+  /* שומעים קול אמיתי: מי עושה ככה? */
+  function qHear(name, pool, count = 3) {
+    const a = draw('hear' + name, pool), all = name === 'all';
+    const ask = all ? 'איזה קול שמעת?' : LIVING.indexOf(a) >= 0 ? 'מי עושה ככה?' : 'מה עושה ככה?';
+    return Q({
+      type: 'hear', key: `hear:${a.e}`, listen: true, optStyle: 'emoji', mix: true, prompt: ask,
+      speech: all ? `תקשיב טוב! ${real(a)}. ${ask}` : `${ask} ${real(a)}.`,
+      hint: `תקשיב עוד פעם: ${real(a)}.`, revealSpeech: `${a.n}!`, sayRight: `${a.n}!`,
+      answer: a.e, options: emojis(shuffle(apart(pool, count, a))), visual: { t: 'ear' }
+    });
+  }
+
+  /* שניים או שלושה קולות: לוחצים לפי הסדר. פעם הקול האמיתי, ופעם הקריינית אומרת אותו */
   function qRecall(n) {
-    const pool = Math.random() < 0.6 ? ANIMALS : NOISES;
-    const items = take(pool, 3);
-    const seq = take(items, n);
+    const truly = Math.random() < 0.5;
+    const pool = truly ? pick([ANIMALS.concat(WILD), NOISES.concat(RIDES.slice(0, 6))]) : pick([ANIMALS, ANIMALS, NOISES]);
+    const items = apart(pool, 3), seq = take(items, n), say = x => (truly ? real(x) : x.s);
     return Q({
       kind: 'build', type: 'recall', key: `rec:${emojis(seq).join('')}`, listen: true, prompt: 'לפי הסדר ששמעת',
-      speech: `לחץ לפי הסדר: ${seq.map(x => x.s).join(', ')}.`, hint: 'לחץ על האוזן, ותקשיב שוב.', revealSpeech: '',
-      answer: emojis(seq).join(), options: [], order: { style: 'emoji', seq: emojis(seq), tiles: emojis(shuffle(items)), says: seq.map(x => x.s) }, visual: { t: 'ear' }
+      speech: `לחץ לפי הסדר: ${seq.map(say).join(', ')}.`, hint: 'לחץ על האוזן, ותקשיב שוב.', revealSpeech: '',
+      answer: emojis(seq).join(), options: [], order: { style: 'emoji', seq: emojis(seq), tiles: emojis(shuffle(items)), says: seq.map(say) }, visual: { t: 'ear' }
+    });
+  }
+
+  /* זיכרון: כל קלף משמיע את הקול שלו */
+  function qSoundMemory(pool, pairs) {
+    const set = apart(pool, pairs);
+    return Q({
+      kind: 'build', type: 'memory', key: `sm:${emojis(set).sort().join('')}`, prompt: `זיכרון: ${set.length} זוגות`, speech: 'תמצא את הזוגות!',
+      hint: 'תזכור מה ראית, ואיפה.', revealSpeech: '', answer: emojis(set).join(), options: [],
+      memory: { pairs: set.length, cards: shuffle(set.concat(set)).map(x => ({ k: x.e, s: 'emoji', v: x.e, say: real(x) })) }
     });
   }
 
@@ -228,14 +279,15 @@ const SoundsLevels = (() => {
   const say = g => GROUPS[g].map(NAME).join(', ');
 
   const LEVELS = levels([
-    ['קולות של חיות', '🐶', qa, () => qWho(ANIMALS)],
+    ['קולות של חיות', '🐶', qa, () => mix([[3, () => qHear('farm', ANIMALS)], [2, () => qWho(ANIMALS)]])],
     ['איפה יש?', '🍎', q => 'תקשיב טוב! ' + qa(q), () => qWhere(3)],
-    ['עוד קולות', '🚒', qa, () => mix([[3, () => qWho(NOISES)], [1, () => qWho(ANIMALS, 4)]])],
+    ['עוד קולות', '🚒', qa, () => mix([[3, () => qHear('noise', NOISES)], [2, () => qWho(NOISES)], [1, () => qWho(ANIMALS, 4)]])],
     ['אותיות ראשונות', '🦁', `אותיות חדשות: ${say(0)}.`, newLetters(0)],
     ['מתופפים מילים', '🥁', q => q.speech + ' תופף על כל חלק.', () => qDrum(1, 2)],
     ['זוכרים קולות', '🐸', q => 'תקשיב טוב! ' + qa(q), () => qRecall(2)],
     ['מילים דומות', '🍄', q => 'תקשיב טוב! ' + qa(q), () => mix([[3, qClose], [1, () => qWhere(4)]])],
     ['עוד שלוש אותיות', '🐠', `אותיות חדשות: ${say(1)}.`, newLetters(1)],
+    ['חיות הג\'ונגל', '🦁', qa, () => mix([[4, () => qHear('wild', WILD)], [1, () => qHear('zoo', ANIMALS.concat(WILD), 4)], [1, () => qSoundMemory(ANIMALS.concat(WILD), 3)]])],
 
     ['חרוזים', '🎵', qa, () => qRhyme(3)],
     ['כותבים באצבע', '👆', talk, () => mix([[3, () => qTrace(upTo(1))], [1, () => qLetter(upTo(1), upTo(1))]])],
@@ -244,31 +296,35 @@ const SoundsLevels = (() => {
     ['אותיות חדשות', '🦓', `אותיות חדשות: ${say(2)}.`, newLetters(2)],
     ['מתחיל אותו דבר', '🍌', qa, () => qSameStart(3)],
     ['אותיות בערבוב', '🎪', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => mix([[3, () => qLetter(upTo(2), upTo(2), 4)], [1, () => qTrace(GROUPS[2])], [1, () => qLetterMemory(upTo(2), 3)]])],
+    ['כלי נגינה', '🎸', qa, () => mix([[4, () => qHear('music', MUSIC)], [1, () => qSoundMemory(MUSIC, 3)]])],
     ['שלושה קולות', '🐦', q => 'תקשיב טוב! ' + qa(q), () => mix([[3, () => qRecall(3)], [1, () => qRecall(2)]])],
 
     ['עוד אותיות', '🍋', `אותיות חדשות: ${say(3)}.`, newLetters(3)],
     ['מתופפים מילים ארוכות', '🎺', q => q.speech + ' תופף על כל חלק.', () => mix([[3, () => qDrum(2, 3)], [1, () => qDrum(1, 3)]])],
     ['כותבים עוד', '✏️', talk, () => mix([[4, () => qTrace(GROUPS[2].concat(GROUPS[3]))], [1, () => qLetter(upTo(3), upTo(3), 4)]])],
     ['אותיות חדשות באמת', '🐴', `אותיות חדשות: ${say(4)}.`, newLetters(4)],
+    ['נוסעים!', '🏍️', qa, () => mix([[4, () => qHear('rides', RIDES)], [1, () => qSoundMemory(RIDES, 3)]])],
     ['חרוזים קשים', '🎶', talk, () => qRhyme(4)],
     ['עוד קצת אותיות', '🐘', `אותיות חדשות: ${say(5)}.`, newLetters(5)],
     ['אותיות וקולות', '🎠', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => mix([[3, () => qLetter(upTo(5), upTo(5), 4)], [1, () => qLetterMemory(upTo(5), 4)], [1, () => qTrace(GROUPS[4].concat(GROUPS[5]))]])],
     ['אותיות אחרונות', '🐵', `אותיות חדשות: ${say(6)}.`, newLetters(6)],
 
+    ['קולות בבית', '🏠', qa, () => mix([[4, () => qHear('home', HOME)], [1, () => qHear('all', ALL, 4)], [1, () => qSoundMemory(ALL, 4)]])],
     ['הרובוט חזר', '👾', talk, () => qRobot(4)],
     ['באיזו אות מתחיל?', '🦆', talk, () => qFirstLetter(LL.LETTERS.map(x => x.ch), 3)],
     ['כותבים הכול', '🖍️', talk, () => mix([[4, () => qTrace(LL.LETTERS.map(x => x.ch))], [1, () => qFirstLetter(LL.LETTERS.map(x => x.ch), 3)]])],
     ['כל האותיות', '🌈', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => qLetter(upTo(6), upTo(6), 4)],
     ['מה מתחיל באות?', '🐰', talk, () => qStartsWith(LL.LETTERS.map(x => x.ch))],
     ['זיכרון גדול', '🃏', 'תמצא את הזוגות! תזכור מה ראית, ואיפה.', () => mix([[2, () => qLetterMemory(upTo(6), 5)], [2, () => qSameStart(4)]])],
+    ['איזה קול שמעת?', '👂', qa, () => mix([[4, () => qHear('all', ALL, 4)], [2, () => qRecall(3)], [1, () => qSoundMemory(ALL, 5)]])],
     ['מקשיבים טוב', '🦜', q => 'תקשיב טוב! ' + qa(q), () => mix([[2, qClose], [2, () => qSameStart(4)], [1, () => qRecall(3)], [1, () => qRhyme(4)]])],
     ['אלוף הצלילים', '👑', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => mix([
       [1, () => qRobot(4)], [1, () => qRhyme(4)], [1, () => qSameStart(4)], [2, () => qFirstLetter(LL.LETTERS.map(x => x.ch), 4)], [1, () => qStartsWith(LL.LETTERS.map(x => x.ch))],
-      [1, () => qTrace(LL.LETTERS.map(x => x.ch))], [1, () => qLetterMemory(upTo(6), 5)], [1, () => qRecall(3)], [1, () => qDrum(1, 3)], [2, () => qLetter(upTo(6), upTo(6), 4)]
+      [1, () => qTrace(LL.LETTERS.map(x => x.ch))], [1, () => qLetterMemory(upTo(6), 5)], [1, () => qRecall(3)], [1, () => qHear('all', ALL, 4)], [1, () => qDrum(1, 3)], [2, () => qLetter(upTo(6), upTo(6), 4)]
     ])]
   ]);
 
-  return { LEVELS, ANIMALS, NOISES, PICS, CLOSE, RHYMES, ROBOT, GROUPS, DRUM };
+  return { LEVELS, ANIMALS, NOISES, WILD, MUSIC, RIDES, HOME, ALL, ALIKE, PICS, CLOSE, RHYMES, ROBOT, GROUPS, DRUM };
 })();
 
 if (typeof module !== 'undefined') module.exports = SoundsLevels;

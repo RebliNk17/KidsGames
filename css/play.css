@@ -91,6 +91,10 @@
 .wagon.revealed { background: #45c16b; color: #fff; animation: starFill 0.6s ease; }
 .train.long .wagon { min-width: 40px; height: 40px; line-height: 40px; font-size: 24px; }
 .train.long .loco { font-size: 44px; }
+.train.go { animation: trainGo 1.5s 0.25s ease-in-out both; }
+.train.go .loco { animation: locoPuff 0.25s 0.25s 5 alternate; }
+@keyframes trainGo { 0% { transform: none; } 18% { transform: translateX(7px); } 100% { transform: translateX(-12px); } }
+@keyframes locoPuff { to { transform: translateY(-3px) rotate(-3deg); } }
 
 /* שני צדדים */
 .sides { display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr; width: 100%; }

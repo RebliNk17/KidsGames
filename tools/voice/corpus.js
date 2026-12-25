@@ -29,6 +29,14 @@ function engineLines() {
   return out;
 }
 
+/* מה שנאמר במסך הבית ובמפה (SAY ב-app.js, ושמות המשחקים) */
+function appLines() {
+  const src = require('fs').readFileSync(require.resolve(JS + 'app.js'), 'utf8');
+  const GAMES = new Function('NewGames', 'ThinkingGame', 'LettersGame', 'MathGame', src.match(/const GAMES = \{[\s\S]*?\n  \};/)[0] + ' return GAMES;')({});
+  const SAY = new Function('GAMES', src.match(/const SAY = \{[\s\S]*?\n  \};/)[0] + ' return SAY;')(GAMES);
+  return [SAY.WHAT, `${SAY.BACK} ${SAY.WHAT}`].concat(Object.keys(GAMES).map(SAY.GAME));
+}
+
 /* שדות say ו-says בתוך תרגיל: מה שנאמר כשנוגעים בכרטיס או בחלק */
 function taps(o, add, depth = 0) {
   if (!o || typeof o !== 'object' || depth > 6) return;
@@ -67,6 +75,7 @@ function collect(n = 200) {
   engineLines().forEach(([k, t]) => add('engine', 0, k, t, 5));
   ['הנה רמז:', 'רמה חדשה!', 'מה השתנה?'].forEach(t => add('engine', 0, 'misc', t, 2));
   for (let i = 1; i <= 60; i++) add('engine', 0, 'misc', `רמה ${i}!`, 0.02);
+  appLines().forEach(t => add('app', 0, 'misc', t, 1));
   for (let i = 0; i <= 20; i++) add('engine', 0, 'tap', String(i), 3);
   return Array.from(map.values());
 }

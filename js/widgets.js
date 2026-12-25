@@ -394,7 +394,13 @@ const Widgets = (() => {
 
   /* מה משתנה בציור כשנענתה תשובה נכונה */
   const solve = {
-    train(root, q) { fill(root.querySelector('.wagon.missing'), q.answer); },
+    /* הקרון החסר התמלא, והרכבת צופרת ויוצאת לדרך */
+    train(root, q) {
+      fill(root.querySelector('.wagon.missing'), q.answer);
+      const t = root.querySelector('.train');
+      if (t) t.classList.add('go');
+      Sounds.train();
+    },
     gap(root) { const g = root.querySelector('.gap-l'); if (g) fill(g, g.dataset.full); },
     flash(root) { const c = root.querySelector('.flash-card'); if (c) { c.dataset.stay = 1; c.classList.add('open'); } },
     sides(root, q) { const s = root.querySelector('.side-sign'); if (s) s.textContent = q.answer === 'yes' ? '=' : '≠'; }
