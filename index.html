@@ -18,14 +18,17 @@
 
   <link rel="preload" href="./fonts/fredoka-hebrew-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/fredoka-hebrew-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- שתי הדמויות של המסך הראשון: מתחילים להביא אותן עוד לפני שהקוד נטען -->
+  <link rel="preload" href="./img/friends/child-3-hi-2.webp" as="image">
+  <link rel="preload" href="./img/friends/child-6-hi-2.webp" as="image">
 
   <!-- ה-?v= מבטיח שה-HTML תמיד מקבל את הקבצים מאותה גרסה בדיוק
        (בלי ערבוב עם מטמון ישן). לא משנים ביד: node tools/bump.js -->
-  <link rel="stylesheet" href="./css/style.css?v=13">
-  <link rel="stylesheet" href="./css/play.css?v=13">
-  <link rel="stylesheet" href="./css/math.css?v=13">
-  <link rel="stylesheet" href="./css/think.css?v=13">
-  <link rel="stylesheet" href="./css/short.css?v=13">
+  <link rel="stylesheet" href="./css/style.css?v=14">
+  <link rel="stylesheet" href="./css/play.css?v=14">
+  <link rel="stylesheet" href="./css/math.css?v=14">
+  <link rel="stylesheet" href="./css/think.css?v=14">
+  <link rel="stylesheet" href="./css/short.css?v=14">
 </head>
 <body data-theme="home">
 
@@ -40,11 +43,11 @@
     </header>
     <section class="who-cards">
       <button id="who-3" class="who-card who-3" aria-label="גיל 3">
-        <img class="who-pic" src="./img/friends/child-3.webp" alt="🧸" draggable="false">
+        <span class="who-pic"></span>
         <span class="who-age">3</span>
       </button>
       <button id="who-6" class="who-card who-6" aria-label="גיל 6">
-        <img class="who-pic" src="./img/friends/child-6.webp" alt="🎒" draggable="false">
+        <span class="who-pic"></span>
         <span class="who-age">6</span>
       </button>
     </section>
@@ -55,7 +58,7 @@
   <!-- ══════════ מסך הבית (המשחקים של הילד שנבחר). הכרטיסים נבנים ב-app.js ══════════ -->
   <main id="screen-home" class="screen hidden">
     <header class="home-top">
-      <button id="btn-switch" class="chip-btn"><img id="switch-icon" class="switch-pic" src="./img/friends/child-3.webp" alt="" draggable="false"> <span id="switch-text">גיל 3</span></button>
+      <button id="btn-switch" class="chip-btn"><span id="switch-icon" class="switch-pic"></span> <span id="switch-text">גיל 3</span></button>
       <div id="total-stars" class="total-stars"></div>
     </header>
     <h1 class="home-title small">במה נשחק היום?</h1>
@@ -188,31 +191,32 @@
     </div>
   </div>
 
-  <script src="./js/art-index.js?v=13"></script>
-  <script src="./js/art.js?v=13"></script>
-  <script src="./js/friends.js?v=13"></script>
-  <script src="./js/sounds.js?v=13"></script>
-  <script src="./js/voice-index.js?v=13"></script>
-  <script src="./js/voice.js?v=13"></script>
-  <script src="./js/speech.js?v=13"></script>
-  <script src="./js/confetti.js?v=13"></script>
-  <script src="./js/kit.js?v=13"></script>
-  <script src="./js/levels.js?v=13"></script>
-  <script src="./js/letters-levels.js?v=13"></script>
-  <script src="./js/thinking-levels.js?v=13"></script>
-  <script src="./js/thinking-more.js?v=13"></script>
-  <script src="./js/count-levels.js?v=13"></script>
-  <script src="./js/sounds-levels.js?v=13"></script>
-  <script src="./js/grade1-levels.js?v=13"></script>
-  <script src="./js/nikud-levels.js?v=13"></script>
-  <script src="./js/engine.js?v=13"></script>
-  <script src="./js/widgets.js?v=13"></script>
-  <script src="./js/widgets-math.js?v=13"></script>
-  <script src="./js/widgets-think.js?v=13"></script>
-  <script src="./js/game.js?v=13"></script>
-  <script src="./js/letters-game.js?v=13"></script>
-  <script src="./js/thinking-game.js?v=13"></script>
-  <script src="./js/new-games.js?v=13"></script>
-  <script src="./js/app.js?v=13"></script>
+  <script src="./js/art-index.js?v=14"></script>
+  <script src="./js/art.js?v=14"></script>
+  <script src="./js/friends-rig.js?v=14"></script>
+  <script src="./js/friends.js?v=14"></script>
+  <script src="./js/sounds.js?v=14"></script>
+  <script src="./js/voice-index.js?v=14"></script>
+  <script src="./js/voice.js?v=14"></script>
+  <script src="./js/speech.js?v=14"></script>
+  <script src="./js/confetti.js?v=14"></script>
+  <script src="./js/kit.js?v=14"></script>
+  <script src="./js/levels.js?v=14"></script>
+  <script src="./js/letters-levels.js?v=14"></script>
+  <script src="./js/thinking-levels.js?v=14"></script>
+  <script src="./js/thinking-more.js?v=14"></script>
+  <script src="./js/count-levels.js?v=14"></script>
+  <script src="./js/sounds-levels.js?v=14"></script>
+  <script src="./js/grade1-levels.js?v=14"></script>
+  <script src="./js/nikud-levels.js?v=14"></script>
+  <script src="./js/engine.js?v=14"></script>
+  <script src="./js/widgets.js?v=14"></script>
+  <script src="./js/widgets-math.js?v=14"></script>
+  <script src="./js/widgets-think.js?v=14"></script>
+  <script src="./js/game.js?v=14"></script>
+  <script src="./js/letters-game.js?v=14"></script>
+  <script src="./js/thinking-game.js?v=14"></script>
+  <script src="./js/new-games.js?v=14"></script>
+  <script src="./js/app.js?v=14"></script>
 </body>
 </html>
