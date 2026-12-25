@@ -78,5 +78,20 @@ names.forEach(line => {
   title.split(' ').filter(w => !/'$/.test(w) && !/[\u05B0-\u05BC]/.test(w)).forEach(w => err(`${title}: אין ניקוד במילה ${w}`));
 });
 
+/* ─── הבובות: כל חלק נמצא בתוך התמונה שלו, חלק שזז יודע סביב מה, ולכל סוג של חלק יש עיצוב ב-css ─── */
+const RIG = require('../js/friends-rig.js'), style = read('css/style.css');
+const STILL = ['body', 'strap'];
+Object.keys(RIG.poses).forEach(name => {
+  const [W, H, size, parts] = RIG.poses[name], kinds = parts.map(p => p[0]);
+  if (!FRIENDS.includes(`friends/${name}-${RIG.version}.webp`)) err(`${name}: יש חיתוך ואין תמונה`);
+  if (!kinds.includes('body')) err(`${name}: אין גוף`);
+  if (!name.endsWith('-yay') && !/^lids/.test(kinds[kinds.length - 1])) err(`${name}: העפעפיים צריכים להיות השכבה העליונה`);
+  parts.forEach(([kind, x, y, w, h, ax, ay, jx, jy, up, down]) => {
+    if (x < 0 || y < 0 || x + w > size || y + h > size || ax < 0 || ay < 0 || ax + w > W || ay + h > H) err(`${name}: ${kind} מחוץ לתמונה`);
+    if (!STILL.includes(kind) && !new RegExp(`\\.${name.split('-').pop()} \\.${kind.split(' ')[0]}\\b`).test(style)) err(`${name}: אין ב-css תנועה בשביל ${kind}`);
+    if (!STILL.includes(kind) && kind !== 'lids' && !(jx >= 0 && jy >= 0 && up !== down && Math.abs(up) < 20 && Math.abs(down) < 20)) err(`${name}: ל-${kind} אין מפרק או זוויות`);
+  });
+});
+
 if (fails) { console.error(`✗ ${fails} שגיאות`); process.exit(1); }
 console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${ART.length + FRIENDS.length} תמונות, ${packs.length} חבילות קול`);

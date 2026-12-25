@@ -133,8 +133,9 @@ const App = (() => {
     refreshHome();
   }
 
-  /* מי שלא מצויר על כרטיסי הילדים עומד על הדשא של המסך הראשון. נוגעים בו - והוא קופץ ומשמיע קול */
+  /* שתי הדמויות הגדולות על הכרטיסים, ומי שלא מצויר שם עומד על הדשא. נוגעים בו - והוא קופץ ומשמיע קול */
   function gatherFriends() {
+    Object.keys(CHILDREN).forEach(age => Friends.fill($('who-' + age).querySelector('.who-pic'), 'child-' + age, 'hi', ['hi']));
     Object.keys(Friends.CRY).forEach(key => {
       const b = el('button', 'who-friend');
       b.appendChild(Friends.fill(el('span'), key, 'hi', ['hi', 'yay']));
@@ -151,7 +152,7 @@ const App = (() => {
   function chooseChild(age) {
     child = age;
     document.body.dataset.child = String(age);
-    $('switch-icon').src = `./img/friends/child-${age}.webp`;
+    Friends.fill($('switch-icon'), 'child-' + age, 'hi', ['hi']);
     $('switch-text').textContent = CHILDREN[age].label;
     Sounds.ensure();
     Sounds.click();
@@ -665,8 +666,7 @@ const App = (() => {
     Sounds.setEnabled(state.soundOn);
     Speech.setEnabled(state.speechOn);
     Speech.setTalkListener(talking => {
-      $('mascot').classList.toggle('talking', talking);
-      $('btn-say').classList.toggle('talking', talking);
+      ['mascot', 'explain-friend', 'btn-say'].forEach(id => $(id).classList.toggle('talking', talking));
     });
     watchMascot();
 
