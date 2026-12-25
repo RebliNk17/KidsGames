@@ -67,5 +67,16 @@ list('css').forEach(f => {
   });
 });
 
+/* ─── שמות המשחקים: השם המנוקד הוא השם שנאמר בקול (בכתיב מנוקד חסרות לפעמים י' או ו'), ובכל מילה יש ניקוד ─── */
+const app = read('js/app.js');
+const names = app.match(/name: (?:'[^']+'|"[^"]+"), title: (?:'[^']+'|"[^"]+")/g) || [];
+if (names.length !== (app.match(/engine: \(\) =>/g) || []).length) err('js/app.js: יש משחק בלי שם מנוקד (title)');
+names.forEach(line => {
+  const [name, title] = line.match(/'[^']+'|"[^"]+"/g).map(x => x.slice(1, -1).replace(/\\u00a0/g, ' '));
+  const letters = x => x.replace(/[\u0591-\u05C7יו]/g, '');
+  if (letters(title) !== letters(name)) err(`השם המנוקד שונה מהשם שנאמר: ${title} / ${name}`);
+  title.split(' ').filter(w => !/'$/.test(w) && !/[\u05B0-\u05BC]/.test(w)).forEach(w => err(`${title}: אין ניקוד במילה ${w}`));
+});
+
 if (fails) { console.error(`✗ ${fails} שגיאות`); process.exit(1); }
 console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${ART.length + FRIENDS.length} תמונות, ${packs.length} חבילות קול`);

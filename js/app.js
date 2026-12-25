@@ -5,15 +5,16 @@ const App = (() => {
   const LETTERS_CURRICULUM = 2; // גרסת תוכנית האותיות. עולה כשרמות משתנות - ראה migrate
   const $ = id => document.getElementById(id);
 
-  /* כל המשחקים. key הוא גם שם הפרוסה ב-state, גם data-theme (הצבעים ב-style.css) */
+  /* כל המשחקים. key הוא גם שם הפרוסה ב-state, גם data-theme (הצבעים ב-style.css).
+     title הוא השם שהילד קורא, עם ניקוד. name הוא מה שנאמר (כך הוא מוקלט) ומה שמופיע להורים בהגדרות */
   const GAMES = {
-    count: { name: 'חשבון ראשון', icon: Friends.ICONS.count, badge: '1 2 3', engine: () => NewGames.count },
-    sounds: { name: 'צלילים ואותיות', icon: Friends.ICONS.sounds, badge: 'א ב ג', engine: () => NewGames.sounds },
-    thinking: { name: 'משחקי חשיבה', icon: Friends.ICONS.thinking, badge: '🧩', engine: () => ThinkingGame },
-    nikud: { name: 'ניקוד וקריאה', icon: Friends.ICONS.nikud, badge: 'בָּ', engine: () => NewGames.nikud },
-    grade1: { name: "חשבון לכיתה\u00a0א'", icon: Friends.ICONS.grade1, badge: '5+3', engine: () => NewGames.grade1 },
-    letters: { name: 'אותיות ומילים', icon: Friends.ICONS.letters, badge: 'אבג', engine: () => LettersGame },
-    math: { name: 'משחק החשבון', icon: Friends.ICONS.math, badge: '7−2', engine: () => MathGame }
+    count: { name: 'חשבון ראשון', title: 'חֶשְׁבּוֹן רִאשׁוֹן', icon: Friends.ICONS.count, badge: '1 2 3', engine: () => NewGames.count },
+    sounds: { name: 'צלילים ואותיות', title: 'צְלִילִים וְאוֹתִיּוֹת', icon: Friends.ICONS.sounds, badge: 'א ב ג', engine: () => NewGames.sounds },
+    thinking: { name: 'משחקי חשיבה', title: 'מִשְׂחֲקֵי חֲשִׁיבָה', icon: Friends.ICONS.thinking, badge: '🧩', engine: () => ThinkingGame },
+    nikud: { name: 'ניקוד וקריאה', title: 'נִקּוּד וּקְרִיאָה', icon: Friends.ICONS.nikud, badge: 'בָּ', engine: () => NewGames.nikud },
+    grade1: { name: "חשבון לכיתה\u00a0א'", title: "חֶשְׁבּוֹן לְכִתָּה\u00a0א'", icon: Friends.ICONS.grade1, badge: '5+3', engine: () => NewGames.grade1 },
+    letters: { name: 'אותיות ומילים', title: 'אוֹתִיּוֹת וּמִלִּים', icon: Friends.ICONS.letters, badge: 'אבג', engine: () => LettersGame },
+    math: { name: 'משחק החשבון', title: 'מִשְׂחַק הַחֶשְׁבּוֹן', icon: Friends.ICONS.math, badge: '7−2', engine: () => MathGame }
   };
 
   /* שני ילדים. בוחרים ילד במסך הראשון; ההתקדמות של כל משחק נשמרת בנפרד ממילא */
@@ -311,7 +312,7 @@ const App = (() => {
     const friend = Friends.fill(el('span', 'card-friend'), key, 'hi', ['hi', 'yay']);
     friend.appendChild(el('span', 'card-badge', g.badge));
     const body = el('span', 'card-body');
-    body.appendChild(el('span', 'card-name', g.name));
+    body.appendChild(el('span', 'card-name', g.title));
     body.appendChild(el('span', 'card-info', `רמה ${slice.maxLevel} מתוך ${total}`));
     const bar = el('span', 'card-bar'), fill = el('i');
     // המד מתקדם גם בתוך הרמה, כדי שכל כוכב ייראה
@@ -349,7 +350,7 @@ const App = (() => {
     mapGame = key;
     Sounds.click();
     const g = GAMES[key];
-    $('map-title').textContent = g.name;
+    $('map-title').textContent = g.title;
     show('screen-map', key);
     drawMap(key);
     Speech.speak(SAY.GAME(key));

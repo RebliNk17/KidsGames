@@ -291,7 +291,7 @@ body[data-child="3"] .cards { --u: 188px; --who: 176px; }
 .card-main:active { transform: translateY(4px) scale(0.99); }
 
 /* הדמות עומדת בתחתית הכרטיס, והראש יוצא מעליו */
-.card-friend { flex: none; align-self: flex-end; font-size: var(--who); margin: 0 2px 6px 0; }
+.card-friend { flex: none; align-self: flex-end; font-size: var(--who); margin: 0 2px 6px -8px; }
 .card-friend .pose { animation: breathe 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .game-card:nth-child(even) .card-friend .pose { animation-delay: -1.6s; }
 .card-main:active .card-friend .hi { opacity: 0; }
@@ -320,7 +320,16 @@ body[data-child="3"] .cards { --u: 188px; --who: 176px; }
 }
 
 .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.card-name { font-size: 23.4px; font-size: clamp(21px, 6vw, 28px); font-weight: 700; line-height: 1.1; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
+/* השם מנוקד, לילד שלומד לקרוא: הכי גדול שנכנס בשורה אחת, לא עבה (שהנקודות לא ייסתמו), ועם מקום לסימנים שמתחת */
+.card-name { font-size: calc((100vw - 88px - var(--who)) / 6.15); font-weight: 500; line-height: 1.38; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); }
+@media (min-width: 440px) { .card-name { font-size: 32px; } }
+body[data-child="3"] .card-name { font-size: 27px; font-size: clamp(22px, 7vw, 32px); line-height: 1.32; }
+@media (max-height: 625px) { /* כרטיסים נמוכים */
+  .card-body { gap: 3px; }
+  .card-name { line-height: 1.22; }
+  body[data-child="3"] .card-name { line-height: 1.26; }
+}
+@media (min-width: 440px) and (max-height: 625px) { .card-name, body[data-child="3"] .card-name { font-size: 27px; } }
 .card-info { font-size: 15px; opacity: 0.95; white-space: nowrap; }
 
 .card-bar { display: block; height: 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.17); overflow: hidden; }
@@ -328,8 +337,8 @@ body[data-child="3"] .cards { --u: 188px; --who: 176px; }
 
 /* כפתור המפה והמדבקות של המשחק */
 .card-map {
-  width: 58px;
-  min-width: 58px;
+  width: 54px;
+  min-width: 54px;
   border-radius: 28px;
   background: #ffffff2e;
   font-size: 34px;
@@ -475,8 +484,11 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   flex: 1;
   margin: 0;
   text-align: center;
-  font-size: 21.8px;
-  font-size: clamp(20px, 5.6vw, 28px);
+  font-size: 24.5px;
+  font-size: clamp(20px, 6.3vw, 32px);
+  font-weight: 500;
+  line-height: 1.35;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
   color: #fff;
 }
 
