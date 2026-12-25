@@ -7,13 +7,13 @@ const App = (() => {
 
   /* כל המשחקים. key הוא גם שם הפרוסה ב-state, גם data-theme (הצבעים ב-style.css) */
   const GAMES = {
-    count: { name: 'חשבון ראשון', icon: '🐸', badge: '1 2 3', engine: () => NewGames.count },
-    sounds: { name: 'צלילים ואותיות', icon: '🦜', badge: 'א ב ג', engine: () => NewGames.sounds },
-    thinking: { name: 'משחקי חשיבה', icon: '🐻', badge: '🧩', engine: () => ThinkingGame },
-    nikud: { name: 'ניקוד וקריאה', icon: '🦁', badge: 'בָּ', engine: () => NewGames.nikud },
-    grade1: { name: "חשבון לכיתה א'", icon: '🐵', badge: '5+3', engine: () => NewGames.grade1 },
-    letters: { name: 'אותיות ומילים', icon: '🦉', badge: 'אבג', engine: () => LettersGame },
-    math: { name: 'משחק החשבון', icon: '🦊', badge: '7−2', engine: () => MathGame }
+    count: { name: 'חשבון ראשון', icon: Friends.ICONS.count, badge: '1 2 3', engine: () => NewGames.count },
+    sounds: { name: 'צלילים ואותיות', icon: Friends.ICONS.sounds, badge: 'א ב ג', engine: () => NewGames.sounds },
+    thinking: { name: 'משחקי חשיבה', icon: Friends.ICONS.thinking, badge: '🧩', engine: () => ThinkingGame },
+    nikud: { name: 'ניקוד וקריאה', icon: Friends.ICONS.nikud, badge: 'בָּ', engine: () => NewGames.nikud },
+    grade1: { name: "חשבון לכיתה\u00a0א'", icon: Friends.ICONS.grade1, badge: '5+3', engine: () => NewGames.grade1 },
+    letters: { name: 'אותיות ומילים', icon: Friends.ICONS.letters, badge: 'אבג', engine: () => LettersGame },
+    math: { name: 'משחק החשבון', icon: Friends.ICONS.math, badge: '7−2', engine: () => MathGame }
   };
 
   /* שני ילדים. בוחרים ילד במסך הראשון; ההתקדמות של כל משחק נשמרת בנפרד ממילא */
@@ -117,6 +117,9 @@ const App = (() => {
     SCREENS.forEach(id => $(id).classList.toggle('hidden', id !== screenId));
     document.body.dataset.screen = screenId;
     document.body.dataset.theme = theme || 'home';
+    // שורת המצב של הטלפון בצבע השמיים של העולם
+    const bar = document.querySelector('meta[name="theme-color"]');
+    if (bar) bar.content = getComputedStyle(document.body).getPropertyValue('--sky1').trim();
   }
 
   function goHome() {
@@ -129,11 +132,25 @@ const App = (() => {
     refreshHome();
   }
 
+  /* מי שלא מצויר על כרטיסי הילדים עומד על הדשא של המסך הראשון. נוגעים בו - והוא קופץ ומשמיע קול */
+  function gatherFriends() {
+    Object.keys(Friends.CRY).forEach(key => {
+      const b = el('button', 'who-friend');
+      b.appendChild(Friends.fill(el('span'), key, 'hi', ['hi', 'yay']));
+      b.addEventListener('click', () => {
+        Sounds.ensure();
+        Friends.cheer(b.firstChild);
+        Speech.speak(Friends.CRY[key]);
+      });
+      $('who-friends').appendChild(b);
+    });
+  }
+
   /* בחירת ילד: מסך הבית מציג רק את המשחקים שלו */
   function chooseChild(age) {
     child = age;
     document.body.dataset.child = String(age);
-    $('switch-icon').textContent = CHILDREN[age].icon;
+    $('switch-icon').src = `./img/friends/child-${age}.webp`;
     $('switch-text').textContent = CHILDREN[age].label;
     Sounds.ensure();
     Sounds.click();
@@ -143,8 +160,9 @@ const App = (() => {
     const games = CHILDREN[age].games, back = !greeted[age] && games.some(k => state[k].answered > 0);
     greeted[age] = true;
     Speech.speak((back ? SAY.BACK + ' ' : '') + SAY.WHAT);
-    // ובינתיים מביאים את ההקלטות של הרמה הנוכחית בכל משחק שלו
+    // ובינתיים מביאים את התמונות של המשחקים שלו, ואת ההקלטות של הרמה הנוכחית בכל משחק
     setTimeout(() => {
+      Friends.preload(games);
       try { Voice.preload([].concat(...games.map(k => GAMES[k].engine().voiceTexts(true)))); } catch (e) { console.error(e); }
     }, 300);
   }
@@ -156,7 +174,9 @@ const App = (() => {
     if (state.fullscreenOn && fsSupported() && !fsElement()) enterFullscreen();
     activeEngine = engine;
     mapGame = null;
-    $('mascot').textContent = GAMES[engine.key].icon;
+    Friends.fill($('mascot'), engine.key, 'hmm');
+    Friends.fill($('think-face'), engine.key, 'hmm', ['hmm']);
+    Friends.fill($('explain-friend'), engine.key);
     $('screen-game').dataset.game = engine.key;
     show('screen-game', engine.key);
     $('screen-game').scrollTop = 0;
@@ -204,18 +224,33 @@ const App = (() => {
     } catch (e) { }
   }
 
-  /* הדמות שבפינה נעלמת כשהתרגיל מגיע עד אליה (מסך נמוך), כדי שלא תסתיר תשובה */
+  /* הדמות עומדת בפינה, גדולה ככל שמתאפשר בלי להסתיר תשובה, והטבעת של זמן החשיבה היא בועת
+     המחשבה שלה (roomy). אין מקום לשתיהן? הטבעת חוזרת אל מתחת לתשובות, והדמות מתכווצת או נעלמת.
+     offsetTop ולא getBoundingClientRect: אנימציות של כניסה לא מזיזות אותו */
+  const BUBBLE = 206; // רוחב בועת המחשבה
   function tuckMascot() {
-    const m = $('mascot'), r = m.getBoundingClientRect();
-    const hides = Array.from(document.querySelectorAll('#question-area, #options > *')).some(x => {
-      const c = x.getBoundingClientRect();
-      return c.width && c.left < r.right - 6 && c.right > r.left && c.bottom > r.top + 6 && c.top < r.bottom;
+    const game = $('screen-game');
+    if (game.classList.contains('hidden')) return;
+    const boxes = Array.from(document.querySelectorAll('#question-area, #options > *')).map(x => {
+      let left = game.offsetLeft, top = game.offsetTop - game.scrollTop;
+      for (let p = x; p && p !== game; p = p.offsetParent) { left += p.offsetLeft; top += p.offsetTop; }
+      return { left, top, right: left + x.offsetWidth, bottom: top + x.offsetHeight };
     });
-    m.classList.toggle('away', hides);
+    const H = window.innerHeight;
+    // האם פינה ברוחב w ובגובה h פנויה
+    const free = (w, h) => !boxes.some(c => c.right > c.left && c.left < w && c.bottom > H - h);
+    const size = [150, 128, 106, 88].find(m => m <= H * 0.2 && free(m + BUBBLE, m + 18));
+    const small = size || [84, 68, 54].find(m => free(m, m + 10));
+    game.classList.toggle('roomy', !!size);
+    game.classList.toggle('alone', !small);
+    // גם לטבעת אין מקום מתחת לתשובות: היא יושבת עליהן, ממילא הן נעולות באותו זמן
+    game.classList.toggle('over', !size && Math.max(...boxes.map(c => c.bottom)) + game.scrollTop > H - 54);
+    $('mascot').classList.toggle('away', !small);
+    if (small) game.style.setProperty('--m', small + 'px');
   }
   function watchMascot() {
     let t = null;
-    const soon = () => { clearTimeout(t); t = setTimeout(tuckMascot, 120); };
+    const soon = () => { tuckMascot(); clearTimeout(t); t = setTimeout(tuckMascot, 150); };
     const eye = new MutationObserver(soon);
     ['question-area', 'options'].forEach(id => eye.observe($(id), { childList: true, subtree: true }));
     window.addEventListener('resize', soon);
@@ -267,24 +302,24 @@ const App = (() => {
 
   function cardFor(key) {
     const g = GAMES[key], slice = state[key], engine = g.engine();
-    const total = engine.LEVELS.length, L = engine.LEVELS[slice.maxLevel - 1];
+    const total = engine.LEVELS.length;
     const card = el('div', 'game-card');
     card.dataset.game = key;
 
     const main = el('button', 'card-main');
     main.id = 'card-' + key;
-    const icon = el('span', 'card-icon', g.icon);
-    icon.appendChild(el('span', 'card-badge', g.badge));
+    const friend = Friends.fill(el('span', 'card-friend'), key, 'hi', ['hi', 'yay']);
+    friend.appendChild(el('span', 'card-badge', g.badge));
     const body = el('span', 'card-body');
     body.appendChild(el('span', 'card-name', g.name));
-    body.appendChild(el('span', 'card-info', `רמה ${slice.maxLevel} מתוך ${total} · ${L.name}`));
+    body.appendChild(el('span', 'card-info', `רמה ${slice.maxLevel} מתוך ${total}`));
     const bar = el('span', 'card-bar'), fill = el('i');
     // המד מתקדם גם בתוך הרמה, כדי שכל כוכב ייראה
     const part = (slice.maxLevel - 1 + Math.min(1, slice.stars / engine.STARS_PER_LEVEL)) / total;
     fill.style.width = Math.max(3, Math.round(part * 100)) + '%';
     bar.appendChild(fill);
     body.appendChild(bar);
-    main.append(icon, body);
+    main.append(friend, body);
     main.addEventListener('click', () => openGame(engine));
 
     const map = el('button', 'card-map', '🗺️');
@@ -362,8 +397,8 @@ const App = (() => {
       box.appendChild(b);
       if (i === here) {
         // הדמות עומדת ליד התחנה, בצד שיש בו יותר מקום
-        const me = el('div', 'map-me', GAMES[key].icon);
-        me.style.left = p.x + (p.x > w / 2 ? -88 : 88) + 'px';
+        const me = Friends.fill(el('div', 'map-me'), key, 'hi', ['hi']);
+        me.style.left = p.x + (p.x > w / 2 ? -100 : 100) + 'px';
         me.style.top = p.y + 'px';
         box.appendChild(me);
       }
@@ -590,7 +625,7 @@ const App = (() => {
     // כשהדף כבר עלה ונרגע: לבקש ממנו להביא ברקע את כל התמונות וההקלטות, למשחק בלי אינטרנט
     const fetchMedia = () => setTimeout(() => {
       if (sw.controller && !(navigator.connection && navigator.connection.saveData)) {
-        sw.controller.postMessage({ type: 'media', urls: Art.files().concat(Voice.files()) });
+        sw.controller.postMessage({ type: 'media', urls: Friends.files().concat(Art.files(), Voice.files()) });
       }
     }, 6000);
     fetchMedia();
@@ -615,6 +650,7 @@ const App = (() => {
     $('btn-explain-cancel').addEventListener('click', () => { Sounds.click(); if (activeEngine) activeEngine.cancelExplain(); });
     show('screen-who');
 
+    try { gatherFriends(); } catch (e) { console.error(e); }
     try { Art.start(); } catch (e) { console.error(e); } // בלי תמונות יש פשוט אמוג'י רגיל
     // רמה שמורה שכבר לא קיימת (אם תוכנית הרמות תתקצר) חוזרת לגבולות
     Object.keys(GAMES).forEach(k => {
@@ -643,7 +679,8 @@ const App = (() => {
     // מה שכל המשחקים אומרים מגיע עוד לפני הנגיעה הראשונה. השמע עצמו מתעורר רק בנגיעה
     setTimeout(() => {
       const S = createEngine.SAY;
-      Voice.preload([SAY.BACK, SAY.WHAT, '1, 2, 3, 4, 5', S.REVEAL].concat(S.PRAISE, S.PRAISE, S.ENCOURAGE, S.REDO_PRAISE));
+      Voice.preload([SAY.BACK, SAY.WHAT, '1, 2, 3, 4, 5', S.REVEAL].concat(S.PRAISE, S.PRAISE, S.ENCOURAGE, S.REDO_PRAISE,
+        Object.keys(Friends.CRY).map(k => Friends.CRY[k])));
     }, 700);
     document.addEventListener('click', () => { Sounds.ensure(); Voice.warm(); }, { once: true });
 

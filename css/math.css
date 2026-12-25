@@ -152,7 +152,7 @@
 .explain-demo .shop-e { font-size: 54px; }
 
 /* ─── מאזניים ─── */
-.balance { position: relative; width: 310px; height: 172px; direction: ltr; }
+.balance { position: relative; width: 310px; height: 174px; direction: ltr; }
 .bal-beam { position: absolute; left: 62px; right: 62px; top: 62px; height: 10px; border-radius: 6px; background: linear-gradient(180deg, #ffb75c, #e88a1f); transform: rotate(-9deg); transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); z-index: 2; }
 .bal-pan { position: absolute; top: 5px; width: 132px; margin-left: -66px; display: flex; flex-direction: column; align-items: center; transform: rotate(9deg); transform-origin: 50% 0; transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .bal-pan.l { left: 0; } .bal-pan.r { left: 100%; }
@@ -198,6 +198,9 @@
 .plate .obj { font-size: 23px !important; animation: none; }
 .plates.e10 .obj { font-size: 17px !important; }
 .plates.k4 .plate, .plates.k5 .plate { width: 92px; min-height: 92px; }
+.q-expr.long { font-size: 26px; gap: 5px; }
+.q-expr.long .tok { min-width: 0; }
+.q-expr.long .tok.q-mark, .q-expr.long .tok.revealed { min-width: 1.5em; }
 
 /* ─── סיפורים וחידות ─── */
 .tale { display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: wrap; }

@@ -341,8 +341,9 @@ const NikudLevels = (() => {
   function qStart(set) {
     const pool = SETS[set].filter(w => w.syl.length > 1 && !/\u05B0/.test(w.first));
     const w = draw('start' + set, pool);
-    const snd = x => x.first.replace(/\u05B7/g, '\u05B8').replace(/\u05B5/g, '\u05B6').replace(/[^\u05D0-\u05EA\u05B4-\u05BC]/g, '').slice(0, 4);
-    const opts = shuffle([w, ...uniq(SETS.all.filter(x => snd(x) !== snd(w) && x.t[0] !== w.t[0] && !'אעהח'.includes(x.t[0])), 2, [w])]);
+    // לפי הצליל ולא לפי האות: קיפוד וכיסא מתחילים אותו דבר
+    const opens = x => (/^ש[\u05B0-\u05BC]*\u05C2/.test(x.t) ? 'ס' : { 'ק': 'כ', 'ט': 'ת' }[x.t[0]] || x.t[0]);
+    const opts = shuffle([w, ...uniq(SETS.all.filter(x => opens(x) !== opens(w) && !'אעהח'.includes(x.t[0])), 2, [w])]);
     return Q({
       type: 'start', key: `st:${w.t}`, optStyle: 'emoji', keepOrder: true, prompt: 'תקרא את ההברה. מה מתחיל ככה?',
       speech: `תקרא את ההברה. מה מתחיל ככה? ${namesOf(opts)}.`, hint: 'תגיד את המילה לאט. מה שומעים קודם?', revealSpeech: `${w.n}!`, sayRight: `${w.n}!`,

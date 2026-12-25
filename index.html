@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#4aa8ff">
 
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/favicon.png" type="image/png" sizes="64x64">
   <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,35 +21,16 @@
 
   <!-- ה-?v= מבטיח שה-HTML תמיד מקבל את הקבצים מאותה גרסה בדיוק
        (בלי ערבוב עם מטמון ישן). לא משנים ביד: node tools/bump.js -->
-  <link rel="stylesheet" href="./css/style.css?v=11">
-  <link rel="stylesheet" href="./css/play.css?v=11">
-  <link rel="stylesheet" href="./css/math.css?v=11">
-  <link rel="stylesheet" href="./css/think.css?v=11">
-  <link rel="stylesheet" href="./css/short.css?v=11">
+  <link rel="stylesheet" href="./css/style.css?v=12">
+  <link rel="stylesheet" href="./css/play.css?v=12">
+  <link rel="stylesheet" href="./css/math.css?v=12">
+  <link rel="stylesheet" href="./css/think.css?v=12">
+  <link rel="stylesheet" href="./css/short.css?v=12">
 </head>
 <body data-theme="home">
 
-  <!-- רקע מצויר: שמיים, שמש, עננים וגבעות. הצבעים מתחלפים לפי המשחק (data-theme) -->
-  <div id="scene" aria-hidden="true">
-    <div class="sun"></div>
-    <svg class="cloud c1" viewBox="0 0 120 60"><path d="M20 52a16 16 0 0 1 2-32 25 25 0 0 1 46-6 18 18 0 0 1 28 14 12 12 0 0 1 4 24z"></path></svg>
-    <svg class="cloud c2" viewBox="0 0 120 60"><path d="M20 52a16 16 0 0 1 2-32 25 25 0 0 1 46-6 18 18 0 0 1 28 14 12 12 0 0 1 4 24z"></path></svg>
-    <svg class="cloud c3" viewBox="0 0 120 60"><path d="M20 52a16 16 0 0 1 2-32 25 25 0 0 1 46-6 18 18 0 0 1 28 14 12 12 0 0 1 4 24z"></path></svg>
-    <svg class="hills" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
-      <path class="h1" d="M0 170C150 80 320 90 480 160S800 60 960 130 1140 150 1200 120V320H0z"></path>
-      <path class="h2" d="M0 215C200 130 380 245 600 195S960 120 1200 205V320H0z"></path>
-      <g class="tree"><rect x="425" y="170" width="10" height="38" rx="4"></rect><circle cx="430" cy="150" r="28"></circle><circle cx="412" cy="166" r="19"></circle><circle cx="449" cy="166" r="19"></circle></g>
-      <g class="tree"><rect x="745" y="140" width="9" height="34" rx="4"></rect><circle cx="749" cy="122" r="24"></circle><circle cx="734" cy="136" r="16"></circle><circle cx="765" cy="136" r="16"></circle></g>
-      <g class="tree"><rect x="150" y="150" width="10" height="38" rx="4"></rect><circle cx="155" cy="130" r="28"></circle><circle cx="137" cy="146" r="19"></circle><circle cx="174" cy="146" r="19"></circle></g>
-      <g class="tree"><rect x="1035" y="140" width="10" height="38" rx="4"></rect><circle cx="1040" cy="120" r="28"></circle><circle cx="1022" cy="136" r="19"></circle><circle cx="1059" cy="136" r="19"></circle></g>
-      <path class="h3" d="M0 268C260 205 460 290 700 250S1060 225 1200 262V320H0z"></path>
-      <g class="flowers">
-        <circle cx="470" cy="290" r="5"></circle><circle cx="520" cy="300" r="4"></circle><circle cx="590" cy="288" r="5"></circle>
-        <circle cx="655" cy="299" r="4"></circle><circle cx="720" cy="284" r="5"></circle><circle cx="780" cy="296" r="4"></circle>
-        <circle cx="300" cy="285" r="5"></circle><circle cx="180" cy="280" r="4"></circle><circle cx="940" cy="280" r="5"></circle><circle cx="1080" cy="285" r="4"></circle>
-      </g>
-    </svg>
-  </div>
+  <!-- הרקע: לכל משחק עולם משלו. מתחלף לפי data-theme, ראה css/style.css -->
+  <div id="scene" aria-hidden="true"><div class="world"></div></div>
 
   <!-- ══════════ מסך בחירת ילד ══════════ -->
   <main id="screen-who" class="screen">
@@ -58,23 +39,23 @@
       <p class="home-sub">מי משחק היום?</p>
     </header>
     <section class="who-cards">
-      <button id="who-3" class="who-card who-3">
-        <span class="who-icon">🧸</span>
+      <button id="who-3" class="who-card who-3" aria-label="גיל 3">
+        <img class="who-pic" src="./img/friends/child-3.webp" alt="🧸" draggable="false">
         <span class="who-age">3</span>
-        <span class="who-label">גיל 3</span>
       </button>
-      <button id="who-6" class="who-card who-6">
-        <span class="who-icon">🎒</span>
+      <button id="who-6" class="who-card who-6" aria-label="גיל 6">
+        <img class="who-pic" src="./img/friends/child-6.webp" alt="🎒" draggable="false">
         <span class="who-age">6</span>
-        <span class="who-label">גיל 6</span>
       </button>
     </section>
+    <!-- החברים שעומדים על הדשא. נבנים ב-app.js, ומי שנוגעים בו קופץ ומשמיע קול -->
+    <div id="who-friends" class="who-friends"></div>
   </main>
 
   <!-- ══════════ מסך הבית (המשחקים של הילד שנבחר). הכרטיסים נבנים ב-app.js ══════════ -->
   <main id="screen-home" class="screen hidden">
     <header class="home-top">
-      <button id="btn-switch" class="chip-btn"><span id="switch-icon">🧸</span> <span id="switch-text">גיל 3</span></button>
+      <button id="btn-switch" class="chip-btn"><img id="switch-icon" class="switch-pic" src="./img/friends/child-3.webp" alt="" draggable="false"> <span id="switch-text">גיל 3</span></button>
       <div id="total-stars" class="total-stars"></div>
     </header>
     <h1 class="home-title small">במה נשחק היום?</h1>
@@ -136,18 +117,20 @@
           <circle class="ring-bg" cx="50" cy="50" r="44"></circle>
           <circle id="ring-fg" class="ring-fg" cx="50" cy="50" r="44"></circle>
         </svg>
-        <span class="think-face">🤔</span>
+        <span id="think-face" class="think-face"></span>
         <span class="think-text">רגע חושבים...</span>
       </div>
     </section>
 
-    <div id="mascot" class="mascot">🦊</div>
+    <div id="mascot" class="mascot" aria-hidden="true"></div>
   </main>
 
   <div id="toast" class="toast hidden"></div>
 
   <!-- ══════════ חלון הסבר / רמה חדשה ══════════ -->
   <div id="overlay-explain" class="overlay hidden">
+   <div class="explain-wrap">
+    <div class="peeker"><div id="explain-friend" aria-hidden="true"></div></div>
     <div class="modal explain-modal">
       <div class="explain-body">
         <div id="explain-banner" class="explain-banner hidden">🎉 רמה חדשה! 🎉</div>
@@ -164,6 +147,7 @@
         <button id="btn-explain-start" class="btn big go play">מתחילים!</button>
       </div>
     </div>
+   </div>
   </div>
 
   <!-- ══════════ הגדרות (להורים) ══════════ -->
@@ -204,30 +188,31 @@
     </div>
   </div>
 
-  <script src="./js/art-index.js?v=11"></script>
-  <script src="./js/art.js?v=11"></script>
-  <script src="./js/sounds.js?v=11"></script>
-  <script src="./js/voice-index.js?v=11"></script>
-  <script src="./js/voice.js?v=11"></script>
-  <script src="./js/speech.js?v=11"></script>
-  <script src="./js/confetti.js?v=11"></script>
-  <script src="./js/kit.js?v=11"></script>
-  <script src="./js/levels.js?v=11"></script>
-  <script src="./js/letters-levels.js?v=11"></script>
-  <script src="./js/thinking-levels.js?v=11"></script>
-  <script src="./js/thinking-more.js?v=11"></script>
-  <script src="./js/count-levels.js?v=11"></script>
-  <script src="./js/sounds-levels.js?v=11"></script>
-  <script src="./js/grade1-levels.js?v=11"></script>
-  <script src="./js/nikud-levels.js?v=11"></script>
-  <script src="./js/engine.js?v=11"></script>
-  <script src="./js/widgets.js?v=11"></script>
-  <script src="./js/widgets-math.js?v=11"></script>
-  <script src="./js/widgets-think.js?v=11"></script>
-  <script src="./js/game.js?v=11"></script>
-  <script src="./js/letters-game.js?v=11"></script>
-  <script src="./js/thinking-game.js?v=11"></script>
-  <script src="./js/new-games.js?v=11"></script>
-  <script src="./js/app.js?v=11"></script>
+  <script src="./js/art-index.js?v=12"></script>
+  <script src="./js/art.js?v=12"></script>
+  <script src="./js/friends.js?v=12"></script>
+  <script src="./js/sounds.js?v=12"></script>
+  <script src="./js/voice-index.js?v=12"></script>
+  <script src="./js/voice.js?v=12"></script>
+  <script src="./js/speech.js?v=12"></script>
+  <script src="./js/confetti.js?v=12"></script>
+  <script src="./js/kit.js?v=12"></script>
+  <script src="./js/levels.js?v=12"></script>
+  <script src="./js/letters-levels.js?v=12"></script>
+  <script src="./js/thinking-levels.js?v=12"></script>
+  <script src="./js/thinking-more.js?v=12"></script>
+  <script src="./js/count-levels.js?v=12"></script>
+  <script src="./js/sounds-levels.js?v=12"></script>
+  <script src="./js/grade1-levels.js?v=12"></script>
+  <script src="./js/nikud-levels.js?v=12"></script>
+  <script src="./js/engine.js?v=12"></script>
+  <script src="./js/widgets.js?v=12"></script>
+  <script src="./js/widgets-math.js?v=12"></script>
+  <script src="./js/widgets-think.js?v=12"></script>
+  <script src="./js/game.js?v=12"></script>
+  <script src="./js/letters-game.js?v=12"></script>
+  <script src="./js/thinking-game.js?v=12"></script>
+  <script src="./js/new-games.js?v=12"></script>
+  <script src="./js/app.js?v=12"></script>
 </body>
 </html>

@@ -44,19 +44,23 @@
 /* ─── חוטים ─── */
 .tangle { width: 100%; max-width: 320px; direction: ltr; }
 .tg-row { display: flex; }
-.tg-e { flex: 1; font-size: 44px; line-height: 1.15; text-align: center; opacity: 0.55; }
-.tg-row.bot .tg-e { opacity: 1; }
-.tg-e.ask { opacity: 1; animation: mascotJump 0.7s ease 3; }
-.tg-row.top .tg-e.ask { font-size: 52px; line-height: 1; }
+.tg-e { flex: 1; font-size: 44px; line-height: 1.15; text-align: center; }
+.tg-e.ask { animation: mascotJump 0.7s ease 3; }
+/* מי ששואלים עליו עומד בתוך עיגול צהוב, והחוט שלו מתחיל בכדור. האחרים דהויים */
+.tg-row.top .tg-e { opacity: 0.38; }
+.tg-row.top { margin: 5px 0; }
+.tg-row.top .tg-e.ask { position: relative; z-index: 0; opacity: 1; }
+.tg-row.top .tg-e.ask::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: #fff3c4; box-shadow: inset 0 0 0 4px #ffb03a; animation: pulseSoft 1.4s ease-in-out infinite; }
 .tangle .yarns { width: 100%; height: auto; display: block; }
 .yarns path { fill: none; stroke-linecap: round; }
 .yarn-edge { stroke: #ffffff; stroke-width: 13; }
 .yarn { stroke-width: 7.5; }
+.yarn-start { stroke: #ffffff; stroke-width: 3; }
 .tangle.told .yarn:not(.hot) { opacity: 0.25; }
 .tangle.told .yarn.hot { stroke-width: 11; stroke-dasharray: 900; animation: drawYarn 1.1s ease-in-out; }
 @keyframes drawYarn { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
 .explain-demo .tangle { max-width: 230px; }
-.explain-demo .tg-e { font-size: 34px; }
+.explain-demo .tg-e { font-size: 34px; } .explain-demo .tg-row.top .tg-e.ask::before { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
 
 /* ─── מי כבד יותר ─── */
 .seesaws { display: flex; gap: 18px; justify-content: center; direction: ltr; width: 100%; }

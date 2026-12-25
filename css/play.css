@@ -364,7 +364,7 @@
 .gap-l { position: relative; display: inline-block; background: #fff0c2; border-radius: 14px; box-shadow: 0 0 0 3px #ffb03a; padding: 0 5px; margin: 0 3px; }
 .gap-l:not(.revealed)::after { content: '?'; position: absolute; left: 50%; bottom: -30px; margin-left: -13px; width: 26px; height: 26px; border-radius: 50%; background: #ffb03a; color: #fff; font-size: 19px; line-height: 26px; letter-spacing: 0; }
 .gap-l.revealed { background: #c8f7c5; box-shadow: 0 0 0 3px #45c16b; animation: starFill 0.5s ease; }
-.word-pic .gap-l { margin-bottom: 14px; }
+.word-pic .gap-l { margin-bottom: 24px; } /* מקום לסימן השאלה שמתחת לאות */
 .nik-text { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .nik-sentence { margin: 0; font-size: 36px; font-size: clamp(30px, 9vw, 42px); font-weight: 700; line-height: 1.7; color: #33295c; letter-spacing: 0.04em; direction: rtl; }
 .q-prompt { line-height: 1.5; }
@@ -404,8 +404,6 @@
 .set-child { margin: 14px 0 2px; font-size: 16px; font-weight: 700; color: var(--cink); text-align: right; }
 .lvl-val { font-size: 22px; font-weight: 700; min-width: 34px; color: var(--c1); display: inline-block; text-align: center; }
 .set-row.stats { flex-direction: column; gap: 2px; }
-.card-icon { position: relative; }
-.card-badge { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #fff; color: var(--cd); font-size: 16px; font-weight: 700; line-height: 1.5; padding: 0 9px; border-radius: 12px; white-space: nowrap; direction: ltr; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18); }
 
 /* כרטיס שאלה בלי ציור */
 .question-area.slim { min-height: 76px; }
@@ -415,4 +413,11 @@
   .question-area { min-height: 236px; }
   .question-area.slim { min-height: 84px; }
   .w-opt { min-height: 104px; }
+}
+
+/* טלפון גבוה: הכרטיסים מתקרבים אל האגודל */
+@media (min-height: 840px) {
+  .question-area { min-height: 276px; }
+  .w-opt { min-height: 122px; }
+  .options-wrap { margin-top: 20px; }
 }

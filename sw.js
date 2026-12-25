@@ -2,15 +2,16 @@
  *
  * שני מטמונים:
  *   CACHE   הדף, הקוד, העיצוב והגופנים של גרסה אחת. בכל עדכון הוא מתחלף כולו.
- *   MEDIA   התמונות (img/e) וההקלטות (audio). הוא נשאר בין גרסאות, כדי לא להוריד הכול שוב.
+ *   MEDIA   התמונות (img) וההקלטות (audio). הוא נשאר בין גרסאות, כדי לא להוריד הכול שוב.
+ *           לכן תמונה חדשה צריכה גם שם חדש.
  *
  * אחרי כל שינוי באתר מריצים:  node tools/bump.js
  * הוא מעלה את VERSION כאן ואת ה-?v= ב-index.html ביחד, ומעדכן את HASH. ככה ה-HTML מקבל תמיד
  * קבצים מאותה גרסה בדיוק, ודפדפן עם מטמון ישן לא מערבב קוד ישן עם HTML חדש.
  * tests/site.test.js נכשל אם שכחו. */
 
-const VERSION = 11;
-const HASH = '37795392bcf3';                      // טביעת אצבע של הקבצים שברשימה למטה
+const VERSION = 12;
+const HASH = 'e88152e9d3a1';                      // טביעת אצבע של הקבצים שברשימה למטה
 const CACHE = 'kidsgames-v' + VERSION;
 const MEDIA = 'kidsgames-media-1';
 const V = '?v=' + VERSION;
@@ -25,6 +26,7 @@ const ASSETS = [
   './css/short.css' + V,
   './js/art-index.js' + V,
   './js/art.js' + V,
+  './js/friends.js' + V,
   './js/sounds.js' + V,
   './js/voice-index.js' + V,
   './js/voice.js' + V,
@@ -53,10 +55,8 @@ const ASSETS = [
   './fonts/fredoka-latin-500-normal.woff2',
   './fonts/fredoka-latin-700-normal.woff2',
   './manifest.webmanifest',
-  './icons/favicon.svg',
+  './icons/favicon.png',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
 
@@ -101,7 +101,7 @@ self.addEventListener('fetch', ev => {
   const req = ev.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (req.mode === 'navigate') ev.respondWith(page(req));
-  else if (/\/(img\/e|audio)\//.test(url.pathname)) ev.respondWith(media(req));
+  else if (/\/(img|audio)\//.test(url.pathname)) ev.respondWith(media(req));
   else ev.respondWith(asset(req));
 });
 
