@@ -1,4 +1,5 @@
 /* ═══════════════ משחק החשיבה - רנדור, אינטראקציות וחיבור למנוע ═══════════════
+ * כאן מצוירות רמות 1 עד 20. תרגילים עם q.w (רמות 21 והלאה) מצוירים ב-Widgets.
  * שאלות בחירה (kind: 'pick') - המנוע מצייר את הכפתורים ואנחנו רק את התוכן.
  * שאלות פעולה (kind: 'build') - כאן: זיכרון, מה נעלם, סדר לפי גודל, מה קורה קודם.
  * הכול אמוג'י ו-CSS: צלליות (filter), היפוך (scaleX), כוסות, שולחן וקופסה. */
@@ -257,10 +258,7 @@ const ThinkingGame = (() => {
             api.stepSound(found);
             open = [];
             busy = false;
-            if (found === pairs) {
-              Speech.speak('מצאת את כל הזוגות!');
-              setTimeout(() => api.done(prog), 500);
-            }
+            if (found === pairs) api.done(prog, 500);
           }, 350);
         } else {
           Sounds.tick();
@@ -377,7 +375,7 @@ const ThinkingGame = (() => {
       if (guideOn) highlight();
       if (k === spec.expected.length) {
         spec.onDone();
-        setTimeout(() => api.done(row), 300);
+        api.done(row, 300);
       }
     }));
   }
@@ -390,7 +388,7 @@ const ThinkingGame = (() => {
       expected: q.order.expected,
       slotClass: sz => 'slot-' + sz,
       slotFor: sz => emojiNode(e, 'sz-' + sz),
-      onDone: () => Speech.speak(q.dir === 'asc' ? 'מהקטן לגדול. מסודר!' : 'מהגדול לקטן. מסודר!')
+      onDone: () => {}
     });
   }
 
@@ -442,24 +440,24 @@ const ThinkingGame = (() => {
       S.cells.forEach((e, i) => row.appendChild(card(e, i === S.oddIdx ? 'שונה!' : '', S.say, i === S.oddIdx ? 'demo-odd' : '')));
     }
     if (S.type === 'shadowDemo') {
-      row.appendChild(card(el('span', 'silhouette', S.e), 'הצל', `זה הצל של ה${S.n}!`));
-      row.appendChild(card(S.e, S.n, `${S.n}! הצל שלו שחור, אבל הצורה אותה צורה.`));
+      row.appendChild(card(el('span', 'silhouette', S.e), 'הצל', S.n + '!'));
+      row.appendChild(card(S.e, S.n, S.n + '!'));
     }
     if (S.type === 'memoryDemo') {
       S.items.forEach(e => {
-        const c = card([e, e], 'זוג!', `${nameOf(e)} ו${nameOf(e)} - זוג!`);
+        const c = card([e, e], 'זוג!', `${nameOf(e)}, ${nameOf(e)}!`);
         row.appendChild(c);
       });
     }
     if (S.type === 'vanishDemo') {
       S.items.forEach((e, i) => {
         const gone = i === S.goneIdx;
-        row.appendChild(card(gone ? '❓' : e, gone ? 'נעלם!' : '', gone ? `כאן היה ${nameOf(e)}, והוא נעלם!` : nameOf(e), gone ? 'demo-odd' : ''));
+        row.appendChild(card(gone ? '❓' : e, gone ? 'נעלם!' : '', nameOf(e) + '!', gone ? 'demo-odd' : ''));
       });
     }
     if (S.type === 'orderDemo') {
       [['s', 'קטן'], ['m', 'בינוני'], ['l', 'גדול']].forEach(([sz, cap]) => {
-        row.appendChild(card(emojiNode(S.e, 'sz-' + sz), cap, `${nameOf(S.e)} ${cap}`));
+        row.appendChild(card(emojiNode(S.e, 'sz-' + sz), cap, cap + '!'));
       });
       row.classList.add('align-end');
     }
@@ -469,7 +467,7 @@ const ThinkingGame = (() => {
     if (S.type === 'pairDemo') {
       S.pairs.forEach(ae => {
         const p = TL.PAIRS.find(x => x.a.e === ae);
-        if (p) row.appendChild(card([p.a.e, el('span', 'demo-plus', '+'), p.b.e], `${p.a.n} ו${p.b.n}`, p.why + '!', 'wide'));
+        if (p) row.appendChild(card([p.a.e, el('span', 'demo-plus', '+'), p.b.e], `${p.a.n} ו${p.b.n}`, `${p.a.n}, ${p.b.n}!`, 'wide'));
       });
     }
     if (S.type === 'oppDemo') {
@@ -477,7 +475,7 @@ const ThinkingGame = (() => {
         const pair = TL.OPPOSITES.find(p => p.some(s => s.adj === adj));
         if (!pair) return;
         const a = pair.find(s => s.adj === adj), b = pair.find(s => s !== a);
-        row.appendChild(card([sideNode(a), el('span', 'demo-plus', '↔'), sideNode(b)], `${a.adj} / ${b.adj}`, `${a.adj}. וההפך: ${b.adj}!`, 'wide'));
+        row.appendChild(card([sideNode(a), el('span', 'demo-swap'), sideNode(b)], `${a.adj} / ${b.adj}`, `${a.adj}, ${b.adj}!`, 'wide'));
       });
     }
     if (S.type === 'patternDemo') {
@@ -493,7 +491,7 @@ const ThinkingGame = (() => {
         prow.appendChild(cell);
       });
       const names = seq.map(nameOf);
-      row.appendChild(card(prow, 'הסדרה חוזרת על עצמה', names.slice(0, -1).join(', ') + ', ואחר כך: ' + names[names.length - 1] + '!', 'wide'));
+      row.appendChild(card(prow, 'הסדרה חוזרת על עצמה', names.join(', ') + '!', 'wide'));
     }
     if (S.type === 'riddleDemo') {
       row.appendChild(card('🤔', S.text, `${S.text} ${S.answer}!`, 'wide'));
@@ -503,7 +501,7 @@ const ThinkingGame = (() => {
       const prop = TL.PROPS.find(p => p.key === S.prop);
       S.positions.forEach(pos => {
         const phrase = TL.POS_PHRASE[pos](prop.n);
-        row.appendChild(card(sceneNode(S.prop, S.e, pos), phrase, `ה${nameOf(S.e)} ${phrase}`, 'demo-scene'));
+        row.appendChild(card(sceneNode(S.prop, S.e, pos), phrase, `${nameOf(S.e)}, ${phrase}!`, 'demo-scene'));
       });
     }
     if (S.type === 'storyDemo') {
@@ -519,18 +517,16 @@ const ThinkingGame = (() => {
     }
     if (S.type === 'compareDemo') {
       const [a, b] = S.counts;
-      const it = TL.COUNT_ITEMS.find(c => c.e === S.e);
-      row.appendChild(card(qtyNode(S.e, a), 'פחות', `כאן יש ${TL.countPhrase(a, it)} - פחות.`));
-      row.appendChild(card(qtyNode(S.e, b), 'יותר', `כאן יש ${TL.countPhrase(b, it)} - יותר!`, 'demo-odd'));
+      row.appendChild(card(qtyNode(S.e, a), 'פחות', `${a}. פחות!`));
+      row.appendChild(card(qtyNode(S.e, b), 'יותר', `${b}. יותר!`, 'demo-odd'));
     }
     if (S.type === 'numLineDemo') {
       const nrow = el('div', 'seq-row');
       for (let n = S.from; n <= S.to; n++) nrow.appendChild(el('div', 'seq-box' + (n === S.mark ? ' revealed' : ''), String(n)));
       row.appendChild(card(nrow, `לפני ${S.mark} בא ${S.mark - 1}, אחרי ${S.mark} בא ${S.mark + 1}`,
-        `המספרים בסדר: ${Array.from({ length: S.to - S.from + 1 }, (_, i) => S.from + i).join(', ')}. לפני ${S.mark} בא ${S.mark - 1}, ואחרי ${S.mark} בא ${S.mark + 1}!`, 'wide'));
+        Array.from({ length: S.to - S.from + 1 }, (_, i) => S.from + i).join(', ') + '!', 'wide'));
     }
     if (S.type === 'hiddenDemo') {
-      const it = TL.COUNT_ITEMS.find(c => c.e === S.e);
       const scene = el('div', 'hidden-scene demo');
       scene.appendChild(objRow(S.e, S.total - S.k, 'obj-grid hs-out'));
       const bx = el('div', 'hs-box closed open');
@@ -540,38 +536,41 @@ const ThinkingGame = (() => {
       bx.appendChild(el('div', 'lid', '?'));
       scene.appendChild(bx);
       row.appendChild(card(scene, `${S.total} בסך הכול: ${S.total - S.k} בחוץ, ${S.k} בקופסה`,
-        `היו ${TL.countPhrase(S.total, it)}. ${S.total - S.k} נשארו בחוץ, אז ${S.k} מתחבאים בקופסה!`, 'wide'));
+        `${S.total - S.k} ועוד ${S.k} זה ${S.total}!`, 'wide'));
     }
     if (S.type === 'shareDemo') {
       const it = TL.COUNT_ITEMS.find(c => c.e === S.e);
       const v = { emoji: S.e, kids: TL.KIDS.slice(0, S.kids).map(k => k.e), each: S.each };
       row.appendChild(card(pilesNode(v), `${TL.countPhrase(S.kids * S.each, it)} לשני ילדים: ${S.each} לכל אחד`,
-        `${TL.countPhrase(S.kids * S.each, it)} לשני ילדים. כל ילד מקבל ${S.each}!`, 'wide'));
+        `${S.each}!`, 'wide'));
     }
     if (S.type === 'champDemo') {
-      ['🧠', '🙈', '🎼', '🤔', '📦'].forEach(e => row.appendChild(card(e, '', 'אלוף החשיבה! הכול בערבוב.')));
+      ['🧠', '🙈', '🎼', '🤔', '📦'].forEach(e => row.appendChild(card(e, '', 'הכול בערבוב!')));
     }
   }
 
-  TL.LEVELS.forEach(L => { L.demoRender = box => renderDemoSpec(L.demoSpec, box); });
+  TL.LEVELS.forEach(L => { if (L.demoSpec) L.demoRender = box => renderDemoSpec(L.demoSpec, box); });
 
   /* ─── חיבור למנוע ─── */
+  /* תרגיל של הרמות החדשות הולך ל-Widgets, וכל השאר לציורים שבקובץ הזה */
+  const W = Widgets.engine;
+  const by = (mine, theirs) => (q, ...rest) => (q.w ? theirs : mine)(q, ...rest);
+
   const engine = createEngine({
     key: 'thinking',
     levels: TL.LEVELS,
-    starsPerLevel: 5,   // רמות קצרות יותר לגיל 3-4
+    starsPerLevel: 8,
     windowSize: 4,
     thinkMs: 1500,      // נעילת חשיבה קצרה: רק כדי שלא ילחצו לפני שהשאלה נשמעה
     retryMs: 2500,
     recentMax: 6,
-    renderQuestion,
-    revealAnswer,
-    build: { render: renderBuild },
-    optionClass: q => OPT_CLASS[q.optStyle] || '',
-    optionColumns,
-    optionContent,
-    defaultRevealSpeech: () => 'התשובה הנכונה מהבהבת! לחץ עליה.',
-    champSpeech: 'סיימת את כל רמות החשיבה! אתה אלוף חשיבה אמיתי! ממשיכים לשחק ולחשוב.'
+    renderQuestion: by(renderQuestion, W.renderQuestion),
+    revealAnswer: by(revealAnswer, W.revealAnswer),
+    revealAid: W.revealAid,
+    build: { render: by(renderBuild, W.build.render) },
+    optionClass: by(q => OPT_CLASS[q.optStyle] || '', W.optionClass),
+    optionColumns: by(optionColumns, W.optionColumns),
+    optionContent: by(optionContent, W.optionContent)
   });
 
   return engine;

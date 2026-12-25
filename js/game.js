@@ -80,7 +80,7 @@ const MathGame = (() => {
     }
 
     if (v.type === 'groups') {
-      const row = el('div', 'groups-row');
+      const row = el('div', 'groups-row' + (v.groups.reduce((s, g) => s + g.count, 0) > 9 ? ' many' : ''));
       v.groups.forEach((g, gi) => {
         if (gi > 0 && v.op === '+') row.appendChild(el('span', 'group-op', '+'));
         const box = el('div', 'group-box');
@@ -144,27 +144,25 @@ const MathGame = (() => {
     }
   }
 
-  /* ─── ספירת חפצים בלחיצה (ייחודי לחשבון) ─── */
-  let countN = 0;
-
+  /* ─── ספירת חפצים בלחיצה (משותף לכל המשחקים: כל .obj בתוך הציור של השאלה) ───
+     .cgroup - קבוצה שנספרת לבד, מ-1 (למשל כל צד ב"יש אותו מספר בשני הצדדים?") */
   function setupCounting() {
-    document.getElementById('q-visual').addEventListener('pointerdown', ev => {
-      const o = ev.target.closest('.obj');
+    const visual = document.getElementById('q-visual');
+    visual.addEventListener('pointerdown', ev => {
+      const o = ev.target.closest && ev.target.closest('.obj');
       if (!o || o.classList.contains('flyaway') || o.classList.contains('ghost')) return;
       if (o.classList.contains('counted')) {
         o.style.transform = 'scale(1.25)';
-        setTimeout(() => o.style.transform = '', 150);
+        setTimeout(() => { o.style.transform = ''; }, 150);
         return;
       }
-      countN++;
+      const group = o.closest('.cgroup') || visual;
+      const n = group.querySelectorAll('.obj.counted').length + 1;
       o.classList.add('counted');
-      o.dataset.n = String(countN);
-      Sounds.count(countN);
-      Speech.speak(String(countN), { rate: 1.1 });
+      o.dataset.n = String(n);
+      Sounds.count(n);
+      Speech.speak(String(n), { rate: 1.1 });
     });
-    // מונה חדש לכל שאלה: מתאפס כשהוויזואל מתרנדר מחדש
-    new MutationObserver(() => { countN = 0; })
-      .observe(document.getElementById('q-visual'), { childList: true });
   }
 
   /* ─── חיבור למנוע ─── */
@@ -188,8 +186,7 @@ const MathGame = (() => {
       }
       return String(val);
     },
-    defaultRevealSpeech: qq => `התשובה הנכונה היא ${qq.answer}. לחץ עליה ונמשיך!`,
-    champSpeech: 'סיימת את כל הרמות בחשבון! אתה אלוף חשבון אמיתי! ממשיכים להתאמן כמו גדולים.'
+    defaultRevealSpeech: qq => `${qq.answer}! לחץ על ${qq.answer}.`
   });
 
   engine.init = setupCounting;

@@ -1,0 +1,113 @@
+/* ═══════════════ מסכים נמוכים ═══════════════
+ * הכול קצת יותר קטן, כדי שכל תרגיל ייכנס למסך בלי לגלול.
+ * הקובץ נטען אחרון, כדי שהגדלים כאן ינצחו את הגדלים הרגילים שבשאר קובצי ה-css. */
+
+@media (max-height: 690px) {
+  .question-area { min-height: 164px; padding: 12px 10px; margin-top: 8px; gap: 8px; }
+  .options-wrap { margin-top: 12px; padding-bottom: 58px; }
+  .options { gap: 10px; }
+  .w-opt { min-height: 78px; }
+  .rocket-scene { height: 128px; }
+  .rocket { font-size: 70px; bottom: 24px; }
+  .rocket-count { font-size: 56px; top: 12px; }
+  .num-keys { gap: 9px; }
+  .num-key { width: 62px; height: 60px; border-radius: 19px; font-size: 34px; }
+  .balloons { gap: 2px 10px; }
+  .balloon { width: 66px; height: 78px; font-size: 34px; line-height: 70px; }
+  .ear-btn { width: 104px; height: 104px; font-size: 60px; }
+  .ear-waves { top: 26px; }
+  .give-who { font-size: 78px; }
+  .match-item { min-height: 76px; }
+  .simon-pad { height: 104px; }
+  .peek { height: 140px; }
+  .mx-cell { width: 64px; height: 64px; }
+  .mx-cell .cshape { width: 46px; height: 46px; }
+  .room { max-width: 244px; }
+  .arrows { grid-template-rows: 62px 62px; }
+  .tangle { max-width: 264px; }
+  .done-btn { min-height: 66px; }
+  .plate { width: 84px; min-height: 84px; }
+  .demo-card { padding-top: 5px; padding-bottom: 5px; gap: 0; }
+  .demo-main { line-height: 1.25; }
+}
+
+@media (max-height: 660px) {
+  .pad-key { height: 54px; font-size: 29px; }
+  .pad { gap: 7px; }
+  .clock.big { width: 148px; height: 148px; }
+  .o-clock { width: 96px; height: 96px; }
+}
+
+/* מסך צר: כרטיסי ההסבר נכנסים שניים בשורה */
+@media (max-width: 370px) {
+  .demo-card { padding: 8px 10px; }
+  .demo-card.wide { padding: 9px 8px; }
+  .demo-card .pattern-item { width: 31px; height: 31px; }
+  .demo-card .build-slots { font-size: 30px; gap: 6px; }
+}
+
+/* טלפון קטן, או דפדפן עם שורת כתובת */
+@media (max-height: 600px) {
+  .screen { padding-top: 8px; }
+  .game-top { gap: 5px; }
+  .btn-round { width: 42px; height: 42px; min-width: 42px; font-size: 22px; }
+  .btn-round.say { width: 46px; height: 46px; min-width: 46px; }
+  .level-badge { padding: 7px 10px; font-size: 16px; }
+  .star-meter { font-size: 15px; padding: 1px 8px; }
+  .question-area { min-height: 132px; padding: 8px; margin-top: 7px; gap: 5px; border-radius: 22px; }
+  .question-area.slim { min-height: 46px; }
+  .q-prompt { font-size: 19px; }
+  .q-visual { gap: 5px; }
+  .options-wrap { margin-top: 9px; }
+  .options { gap: 8px; }
+  .opt { padding: 10px 6px; border-radius: 19px; }
+  .w-opt { min-height: 66px; padding: 6px; }
+  .o-num { font-size: 42px; }
+  .o-emoji { font-size: 48px; }
+  .w-opt.s-qty { min-height: 96px; }
+  .w-opt.s-towerOpt { min-height: 140px; }
+  .w-opt.s-yesno { min-height: 84px; }
+  .pad { gap: 6px; }
+  .pad-key { height: 47px; font-size: 27px; }
+  .pad-out { height: 50px; font-size: 34px; }
+  .ear-btn { width: 88px; height: 88px; font-size: 50px; }
+  .ear-waves { top: 18px; }
+  .give-who { font-size: 66px; }
+  .give-ask { font-size: 36px; padding: 4px 14px; }
+  .give-plate { min-height: 64px; }
+  .give-item { font-size: 40px; }
+  .match-col { gap: 8px; }
+  .match-item { min-height: 62px; border-radius: 18px; }
+  .match-item .qty { font-size: 20px; }
+  .done-btn { min-height: 56px; font-size: 23px; }
+  .plate, .plates.k4 .plate, .plates.k5 .plate { width: 84px; min-height: 84px; }
+  .plate .obj { font-size: 20px !important; }
+  .plates.e10 .obj { font-size: 14px !important; }
+  .gr-cell { height: 15px; }
+  .gr-axis span { height: 15px; line-height: 15px; font-size: 12px; }
+  .gr-axis .zero { height: 34px; }
+  .gr-col .gr-e { font-size: 31px; }
+  .mx-cell { width: 54px; height: 54px; }
+  .mx-cell .cshape { width: 38px; height: 38px; }
+  .mx-hole { font-size: 32px; }
+  .tangle { max-width: 206px; }
+  .tg-e { font-size: 34px; }
+  .tg-row.top .tg-e.ask { font-size: 40px; }
+  .pz-small { font-size: 50px; padding: 4px 12px; }
+  .pz { width: 226px; }
+  .pz-cell { height: 110px; }
+  .pz-e { font-size: 197px; }
+  .pz.c3 { width: 246px; }
+  .pz.c3 .pz-cell { height: 120px; }
+  .pz.c3 .pz-e { font-size: 220px; }
+  .arrows { grid-template-rows: 52px 52px; gap: 7px; }
+  .room { max-width: 236px; }
+  .explain-body { padding-top: 10px; }
+  .explain-head { margin-bottom: 5px; }
+  .explain-head .explain-icon { font-size: 38px; }
+  .explain-head .explain-name { font-size: 20px; }
+  .explain-banner { font-size: 18px; padding: 6px; margin-bottom: 6px; }
+  .explain-demo { padding: 8px 6px; margin-bottom: 6px; }
+  .explain-text { font-size: 15px; line-height: 1.4; }
+  .explain-modal .explain-buttons { padding: 7px 12px 12px; }
+}

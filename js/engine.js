@@ -15,12 +15,12 @@
  *   optionColumns  (q) - ערך grid-template-columns
  *   build          {render(q, els, api)} - אינטראקציית בנייה (לא כפתורי בחירה), אופציונלי
  *   defaultRevealSpeech (q) - מה מקריאים כשחושפים את התשובה (אם אין q.revealSpeech)
- *   champSpeech    מה אומרים כשמסיימים את כל הרמות
  *   testEvery      מבחן אחרי כל כמה רמות (0/חסר = בלי מבחנים)
  *   testLength     כמה שאלות במבחן (ברירת מחדל 10)
  *   testPass       כמה תשובות נכונות בניסיון ראשון כדי לעבור (ברירת מחדל 7)
- *   testIntro      (lo, hi, len, pass) - הטקסט המוקרא בפתיחת מבחן
- *   testResult     ({score, total, passed}) - הטקסט המוקרא בסיום מבחן
+ *   redoAfter      אחרי כמה הצלחות חוזר תרגיל שנכשלו בו (ברירת מחדל 3)
+ *   repeatChance   הסיכוי שיחזור תרגיל שכבר נפתר (ברירת מחדל 1/8)
+ *   streaks        false = לא להגיד "חמש ברצף!" (לקטנים זה מתבלבל עם התשובה)
  * }
  *
  * סולם העזרה אחרי טעות (לא במבחן): טעות ראשונה - עידוד, ואם לתרגיל יש q.strategy
@@ -33,6 +33,20 @@
  *
  * מניעת חזרות: לכל תרגיל יש מפתח (q.key, ואם אין - טקסט ההקראה). המנוע זוכר
  * את המפתחות של התרגילים האחרונים ומבקש מהמחולל תרגיל אחר אם יצא אחד מהם.
+ * חוץ מזה, אותו סוג תרגיל לא מופיע יותר מפעמיים ברצף (כשיש בחלון עוד סוגים).
+ *
+ * תרגיל שטעו בו חוזר: בטעות הראשונה התרגיל עצמו (אותם מספרים, אותן תמונות) נכנס
+ * לתור השמור st.redo, ואחרי REDO_AFTER תשובות נכונות בניסיון ראשון הוא מופיע שוב,
+ * עם התווית "ננסה שוב". הצליח - הוא יוצא מהתור. טעה שוב - הוא מחכה עוד קצת וחוזר.
+ * לפני שעולים רמה עוברים על מה שנשאר בתור (פעם אחת לכל תרגיל, בלי לתקוע את הילד).
+ * התור נשמר יחד עם ההתקדמות, אז גם יציאה מהמשחק לא מוחקת אותו. שלושה תרגילים
+ * ומעלה בתור = קשה לו עכשיו, והתרגילים החדשים נבחרים בעיקר מהרמות הקלות בחלון.
+ *
+ * חזרה מכוונת: מדי פעם (repeatChance) חוזר תרגיל שכבר נפתר נכון, מהרמות שבחלון.
+ *
+ * שדות רשות בתרגיל: q.listen - תרגיל שמיעה, הנעילה נמשכת עד סוף ההקראה;
+ * q.sayRight - מה אומרים אחרי תשובה נכונה (למשל המילה שקראו); q.keepOrder - לא
+ * לערבב מחדש את התשובות כשהתרגיל חוזר (בגלל שההקראה מונה אותן לפי הסדר).
  *
  * מבחן: כשמסיימים רמה שמספרה מתחלק ב-testEvery, במקום לעלות רמה מיד יש מבחן
  * קצר על הרמות של הבלוק (למשל 1-5). בכל שאלה ניסיון אחד בלבד. עוברים - מדליה
@@ -48,22 +62,35 @@ function createEngine(config) {
   const LEVELS = config.levels;
 
   /* ─── כוונון ─── */
-  const STARS_PER_LEVEL = config.starsPerLevel || 7;
+  const STARS_PER_LEVEL = config.starsPerLevel || 10;
   const WINDOW_SIZE = config.windowSize || 5;
   const THINK_MS = config.thinkMs || 3000;
   const RETRY_MS = config.retryMs || 4000;
   const RECENT_MAX = config.recentMax || 8;      // כמה תרגילים אחרונים לא חוזרים
   const GEN_TRIES = 12;                            // כמה פעמים לנסות תרגיל שלא הופיע לאחרונה
+  const TYPE_TRIES = 8;                            // כמה פעמים לנסות סוג תרגיל אחר
+  const REDO_AFTER = config.redoAfter || 3;        // אחרי כמה הצלחות תרגיל שנכשלו בו חוזר
+  const REDO_MAX = 12;                             // כמה תרגילים כאלה נשמרים
+  const FLUSH_MAX = 3;                             // כמה מהם עוברים לפני עליית רמה
+  const REPEAT_CHANCE = config.repeatChance === undefined ? 1 / 8 : config.repeatChance;
+  const SOLVED_MAX = 30;
   const TEST_EVERY = config.testEvery || 0;
   const TEST_LEN = config.testLength || 10;
   const TEST_PASS = config.testPass || 7;
   const RING_LEN = 276.5;
+  const LEAD = 350;                                // הדיבור מתחיל אחרי תחילת הצליל, כדי שלא יסתירו זה את זה
 
-  const PRAISE = ['כל הכבוד!', 'מעולה!', 'איזה יופי!', 'נכון מאוד!', 'אלוף!', 'מדהים!', 'וואו, נכון!'];
-  const ENCOURAGE = ['אופס, בוא ננסה שוב!', 'לא נורא, נסה עוד פעם!', 'כמעט! עוד ניסיון!'];
+  const SAY = createEngine.SAY;
+  const anyOf = arr => arr[Math.floor(Math.random() * arr.length)];
 
   /* ─── מצב פנימי ─── */
   let q = null;
+  let pristine = null;      // עותק נקי של התרגיל, מלפני שהוצג (הרנדור עלול לשנות את q)
+  let redoEntry = null;     // הרשומה בתור, כשהתרגיל הנוכחי הוא כזה שחוזר אחרי טעות
+  let flush = null;         // מפתחות התרגילים שעוברים עליהם לפני עליית רמה
+  let solved = [];          // תרגילים שנפתרו בניסיון ראשון, לחזרה מכוונת
+  let lastTypes = [];       // שני סוגי התרגילים האחרונים
+  let streak = 0;           // כמה תשובות נכונות ברצף, בניסיון ראשון
   let attempts = 0;
   let locked = true;
   let resolving = false;
@@ -114,7 +141,9 @@ function createEngine(config) {
 
   function pickLevel() {
     const win = windowLevels();
-    const weights = win.map((_, i) => i + 1 + (i === win.length - 1 ? 2 : 0));
+    let weights = win.map((_, i) => i + 1 + (i === win.length - 1 ? 2 : 0));
+    // הצטברו טעויות? קודם קצת הצלחות ברמות הקלות יותר
+    if ((S().redo || []).length >= 3) weights = weights.reverse();
     const total = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
     for (let i = 0; i < win.length; i++) {
@@ -124,8 +153,10 @@ function createEngine(config) {
     return win[win.length - 1];
   }
 
-  /* ─── מניעת חזרה על אותו תרגיל ─── */
+  /* ─── בחירת התרגיל הבא ─── */
   const keyOf = qq => qq.key || qq.speech || '';
+  const typeOf = qq => qq.type || `${qq.kind}${qq.levelId}`;
+  const clone = qq => JSON.parse(JSON.stringify(qq));
 
   function genFresh(lvl, seen) {
     let cand = null;
@@ -133,12 +164,74 @@ function createEngine(config) {
       cand = LEVELS[lvl - 1].gen();
       if (!seen.includes(keyOf(cand))) break;
     }
+    cand.levelId = lvl;
+    return cand;
+  }
+
+  /* תרגיל חדש מהחלון, ובלי שלושה מאותו סוג ברצף */
+  function nextFresh() {
+    let cand = null;
+    for (let i = 0; i < TYPE_TRIES; i++) {
+      cand = genFresh(pickLevel(), recent);
+      const t = typeOf(cand);
+      if (lastTypes.length < 2 || lastTypes.some(x => x !== t)) break;
+    }
     return cand;
   }
 
   function remember(qq) {
     recent.push(keyOf(qq));
     if (recent.length > RECENT_MAX) recent.shift();
+    lastTypes.push(typeOf(qq));
+    if (lastTypes.length > 2) lastTypes.shift();
+  }
+
+  /* ─── תרגילים שחוזרים אחרי טעות ─── */
+  const redoList = () => S().redo || (S().redo = []);
+
+  function noteMistake() {
+    const list = redoList();
+    if (redoEntry) {
+      redoEntry.n++;
+      redoEntry.wait = REDO_AFTER + Math.min(redoEntry.n - 1, 3);
+      return;
+    }
+    if (!pristine || list.some(r => keyOf(r.q) === keyOf(pristine))) return;
+    redoEntry = { q: pristine, wait: REDO_AFTER, n: 1 };
+    list.push(redoEntry);
+    if (list.length > REDO_MAX) list.shift();
+  }
+
+  /* הצלחה בניסיון ראשון: מקרבת את כל מי שמחכה, ומוציאה מהתור את התרגיל שהצליח */
+  function noteSuccess() {
+    const st = S();
+    st.redo = redoList().filter(r => r !== redoEntry);
+    st.redo.forEach(r => { r.wait = Math.max(0, r.wait - 1); });
+    if (pristine && !redoEntry) {
+      solved = solved.filter(x => keyOf(x) !== keyOf(pristine));
+      solved.push(pristine);
+      if (solved.length > SOLVED_MAX) solved.shift();
+    }
+  }
+
+  /* מערבבים מחדש רק כשזה בטוח: תשובות שההקראה מונה לפי הסדר נשארות במקומן */
+  function reviveQuestion(saved) {
+    const qq = clone(saved);
+    const nums = Array.isArray(qq.options) && qq.options.length && qq.options.every(o => typeof o === 'number');
+    if ((nums || qq.mix) && !qq.keepOrder) qq.options = shuffle(qq.options);
+    return qq;
+  }
+
+  function dueRedo() {
+    if (q && q.redo) return null; // לא שניים ברצף: ביניהם תמיד תרגיל רגיל
+    return redoList().find(r => r.wait <= 0) || null;
+  }
+
+  function repeatSolved() {
+    if (Math.random() >= REPEAT_CHANCE) return null;
+    const win = windowLevels();
+    const pool = solved.filter(x => win.includes(x.levelId) && !recent.includes(keyOf(x)));
+    return pool.length ? reviveQuestion(anyOf(pool)) : null;
   }
 
   /* ─── נעילת זמן חשיבה ─── */
@@ -177,6 +270,7 @@ function createEngine(config) {
   }
 
   function lockedFeedback(elm) {
+    if (resolving) return; // כבר ענה נכון, והתרגיל הבא בדרך
     elm.classList.add('wobble');
     setTimeout(() => elm.classList.remove('wobble'), 380);
     Sounds.tick();
@@ -233,22 +327,26 @@ function createEngine(config) {
     config.revealAnswer(q, els());
 
     st.answered++;
-    if (firstTry) st.firstTry++;
+    if (firstTry) { st.firstTry++; noteSuccess(); }
+    streak = firstTry ? streak + 1 : 0;
+
+    const say = [q.sayRight, praise(firstTry)].filter(Boolean).join(' ');
+    if (say) Speech.speak(say, { lead: LEAD });
+    const wait = Math.max(test ? 1700 : 1900, say ? Math.min(6500, LEAD + Speech.estimate(say) + 400) : 0);
 
     /* במבחן: נקודה רק על תשובה נכונה בניסיון ראשון, ובלי כוכבים */
     if (test) {
       if (firstTry) {
         test.score++;
         markTestSlot(test.idx, true);
-        if (Math.random() < 0.5) Speech.speak(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
       }
       App.save();
-      nextTimer = setTimeout(() => { test.idx++; nextQuestion(); }, 1700);
+      nextTimer = setTimeout(() => { test.idx++; nextQuestion(); }, wait);
       return;
     }
 
     if (firstTry) {
-      st.stars++;
+      if (st.stars < STARS_PER_LEVEL) st.stars++;
       st.totalStars++;
       const slot = $('star-meter').children[st.stars - 1];
       if (slot) {
@@ -259,20 +357,32 @@ function createEngine(config) {
           });
         }, 350);
       }
-      if (Math.random() < 0.5) Speech.speak(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
-    } else if (Math.random() < 0.35) {
-      Speech.speak('נכון! ממשיכים!');
     }
     App.save();
+    nextTimer = setTimeout(afterAnswer, wait);
+  }
 
-    nextTimer = setTimeout(() => {
-      if (st.stars >= STARS_PER_LEVEL) levelUp();
-      else nextQuestion();
-    }, 1900);
+  /* שבח, ולא תמיד: אחרי תרגיל שחזר, אחרי 5 ו-10 ברצף, ומדי פעם. כשיש לתרגיל מה להגיד
+     (q.sayRight, מה שהוא מלמד) השבח בא אחריו, ולעיתים רחוקות יותר */
+  function praise(firstTry) {
+    if (!firstTry) return '';
+    if (q.redo) return anyOf(SAY.REDO_PRAISE);
+    if (!test && config.streaks !== false && streak && streak % 5 === 0) return SAY.STREAK[streak % 10 ? 0 : 1];
+    return Math.random() < (q.sayRight ? 0.25 : 0.5) ? anyOf(SAY.PRAISE) : '';
+  }
+
+  /* מד הכוכבים מלא? לפני שעולים רמה חוזרים על מה שנשאר בתור הטעויות */
+  function afterAnswer() {
+    if (!flush && S().stars >= STARS_PER_LEVEL) {
+      flush = redoList().slice(0, FLUSH_MAX).map(r => keyOf(r.q));
+      if (flush.length) toast('עוד קצת ועולים רמה! 🌟', 2200);
+    }
+    nextQuestion();
   }
 
   function onWrong(btn) {
     attempts++;
+    if (attempts === 1) { noteMistake(); App.save(); }
     Sounds.wrong();
     btn.classList.add('bad');
     setTimeout(() => { btn.classList.remove('bad'); btn.classList.add('spent'); }, 550);
@@ -302,20 +412,16 @@ function createEngine(config) {
     if (q.aidAfter && attempts >= q.aidAfter) showAid();
     let text;
     if (attempts === 1) {
-      text = ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)];
+      text = anyOf(SAY.ENCOURAGE);
       if (q.strategy) text += ' ' + q.strategy;
     } else {
       text = 'הנה רמז: ' + q.hint;
     }
-    Speech.speak(text);
+    Speech.speak(text, { lead: LEAD });
     return text;
   }
 
-  /* הערכה גסה של אורך ההקראה (קול הדפדפן בעברית: בערך 15 תווים בשנייה) */
-  function speechMs(text) {
-    if (!App.state.speechOn || !Speech.supported) return 0;
-    return Math.min(9000, 800 + text.length * 65);
-  }
+  const speechMs = text => Math.min(9000, LEAD + Speech.estimate(text));
 
   /* הצגת העזר הוויזואלי הדחוי - פעם אחת לתרגיל, ואף פעם לא במבחן */
   function showAid() {
@@ -335,16 +441,17 @@ function createEngine(config) {
       if (b.dataset.value === String(q.answer)) b.classList.add('reveal');
       else b.classList.add('spent');
     });
-    Speech.speak(q.revealSpeech || config.defaultRevealSpeech(q));
+    Speech.speak(q.revealSpeech || (config.defaultRevealSpeech ? config.defaultRevealSpeech(q) : SAY.REVEAL), { lead: LEAD });
   }
 
   /* ─── תשובות: מסלול בנייה (למשל הרכבת מילה מאותיות) ─── */
   const buildApi = {
-    isLocked: () => locked,
+    isLocked: () => locked || resolving,
     isTest: () => !!test,
     lockedFeedback,
     miss(elm, { lockMs = 2000 } = {}) {
       attempts++;
+      if (attempts === 1) { noteMistake(); App.save(); }
       Sounds.wrong();
       if (elm) {
         elm.classList.add('bad');
@@ -353,7 +460,7 @@ function createEngine(config) {
       if (test) {
         // במבחן: הטעות נרשמת, והמפעיל מדגיש את הצעד הבא כדי שיסיים את המילה
         markTestSlot(test.idx, false);
-        Speech.speak('לא נורא! האות הבאה מהבהבת - תמשיך לבנות.');
+        Speech.speak(SAY.TEST_MISS, { lead: LEAD });
         lock(900);
         return attempts;
       }
@@ -362,14 +469,22 @@ function createEngine(config) {
       return attempts; // המפעיל מחליט אם להדגיש את הצעד הבא
     },
     stepSound(n) { Sounds.count(n); },
-    done(anchorEl) { onCorrect(anchorEl); },
+    /* התרגיל נפתר. delay: כמה לחכות (עד שהאנימציה נגמרת) לפני הקונפטי. מרגע הקריאה
+       אי אפשר ללחוץ יותר על התרגיל, כך שלחיצה כפולה לא נספרת פעמיים */
+    done(anchorEl, delay = 0) {
+      if (resolving) return;
+      resolving = true;
+      clearTimeout(lockTimer);
+      if (delay) nextTimer = setTimeout(() => onCorrect(anchorEl), delay);
+      else onCorrect(anchorEl);
+    },
     question: () => q
   };
 
   /* ─── זרימת תרגילים ─── */
   function nextQuestion() {
+    redoEntry = null;
     attempts = 0;
-    resolving = false;
     revealMode = false;
     aidShown = false;
 
@@ -377,22 +492,41 @@ function createEngine(config) {
       if (test.idx >= test.queue.length) { finishTest(); return; }
       q = test.queue[test.idx];
     } else {
-      let lvl;
-      if (freshLeft > 0) { lvl = S().maxLevel; freshLeft--; }
-      else lvl = pickLevel();
-      q = genFresh(lvl, recent);
-      q.levelId = lvl;
+      let entry = null;
+      while (flush && flush.length && !entry) {
+        const key = flush.shift();
+        entry = redoList().find(r => keyOf(r.q) === key) || null;
+      }
+      if (flush && !entry) { flush = null; levelUp(); return; }
+      if (!entry && freshLeft === 0) entry = dueRedo();
+      if (entry) {
+        q = reviveQuestion(entry.q);
+        q.redo = true;
+        redoEntry = entry;
+      } else if (freshLeft > 0) {
+        freshLeft--;
+        q = genFresh(S().maxLevel, recent);
+      } else {
+        q = repeatSolved() || nextFresh();
+      }
     }
+    resolving = false; // רק כאן, כשיש שאלה חדשה: עד אז התרגיל הקודם עוד על המסך, ואסור ללחוץ עליו שוב
+    pristine = redoEntry ? redoEntry.q : clone(q);
     remember(q);
+    $('redo-tag').classList.toggle('hidden', !q.redo);
 
+    createEngine.round++;
     const area = $('question-area');
+    area.classList.remove('slim');
     area.style.animation = 'none';
     void area.offsetHeight;
     area.style.animation = '';
 
+    $('screen-game').scrollTop = 0;
     config.renderQuestion(q, els(), false);
 
     const box = $('options');
+    box.className = 'options';
     if (q.kind === 'build' && config.build) {
       box.innerHTML = '';
       box.style.gridTemplateColumns = '';
@@ -403,7 +537,8 @@ function createEngine(config) {
 
     updateTopbar();
     Speech.speak(q.speech);
-    lock(THINK_MS);
+    // q.listen: true - עד סוף ההקראה. מספר - ועוד כל כך הרבה מילישניות (תיפופים, הבזק...)
+    lock(q.listen ? Math.max(THINK_MS, Math.min(12000, Speech.estimate(q.speech) + 250 + (Number(q.listen) > 1 ? q.listen : 0))) : THINK_MS);
   }
 
   function updateTopbar() {
@@ -440,7 +575,7 @@ function createEngine(config) {
     if (TEST_EVERY && st.maxLevel % TEST_EVERY === 0) {
       st.pendingTest = true;
       App.save();
-      nextTimer = setTimeout(() => showTestIntro(st.maxLevel), 900);
+      nextTimer = setTimeout(() => showTestIntro(st.maxLevel), 1500);
       return;
     }
     advanceLevel();
@@ -454,12 +589,14 @@ function createEngine(config) {
       App.save();
       updateTopbar();
       App.refreshHome();
-      nextTimer = setTimeout(() => showExplain(st.maxLevel, 'intro'), 900);
+      preloadVoice();
+      nextTimer = setTimeout(() => showExplain(st.maxLevel, 'intro'), 1500);
     } else {
       st.stars = 0;
+      flush = null;
       App.save();
       updateTopbar();
-      Speech.speak(config.champSpeech);
+      Speech.speak(SAY.CHAMP);
       toast('🏆 אלוף על! 🏆', 2600);
       nextTimer = setTimeout(nextQuestion, 3000);
     }
@@ -484,17 +621,9 @@ function createEngine(config) {
       const lvl = order.pop();
       const cand = genFresh(lvl, seen);
       seen.push(keyOf(cand));
-      cand.levelId = lvl;
       queue.push(cand);
     }
     return queue;
-  }
-
-  function testIntroSpeech() {
-    const { blockEnd, retro } = pendingIntro;
-    const ids = testBlock(blockEnd);
-    return (retro ? 'המדליה הזאת עוד מחכה לך! ' : '') +
-      config.testIntro(ids[0], ids[ids.length - 1], TEST_LEN, TEST_PASS);
   }
 
   function showTestIntro(blockEnd, retro = false) {
@@ -506,7 +635,7 @@ function createEngine(config) {
     banner.classList.remove('hidden');
     $('explain-icon').textContent = '📝';
     $('explain-name').textContent = `מבחן על רמות ${ids[0]} עד ${ids[ids.length - 1]}`;
-    introText = testIntroSpeech();
+    introText = SAY.TEST_INTRO(TEST_LEN);
     $('explain-text').textContent = introText;
 
     // הרמות שבמבחן - כרטיסים לחיצים שמזכירים מה למדנו
@@ -518,16 +647,16 @@ function createEngine(config) {
       const c = el('button', 'demo-card');
       c.appendChild(el('span', 'demo-main', L.icon));
       c.appendChild(el('span', 'demo-sub', L.name));
-      c.addEventListener('click', () => { Sounds.click(); Speech.speak(`רמה ${id}: ${L.name}`); });
+      c.addEventListener('click', () => { Sounds.click(); Speech.speak(`רמה ${id}!`); });
       row.appendChild(c);
     });
     demoBox.appendChild(row);
 
-    $('btn-explain-start').textContent = '▶ מתחילים!';
+    $('btn-explain-start').textContent = 'מתחילים!';
     // מבחן חוזר נבחר מרצון מהאלבום - חייבת להיות דרך לצאת בלי לעשות אותו
     $('btn-explain-cancel').classList.toggle('hidden', !retro);
     $('overlay-explain').classList.remove('hidden');
-    setTimeout(() => Speech.speak(introText), 350);
+    speakSoon(introText, retro ? 350 : 800);
   }
 
   function beginTest() {
@@ -563,7 +692,7 @@ function createEngine(config) {
     st.medals = st.medals || [];
     if (passed) {
       if (!st.medals.includes(blockEnd)) st.medals.push(blockEnd);
-      Sounds.levelup();
+      Sounds.party();
       Confetti.rain();
       mascotHappy();
     } else if (!retro) {
@@ -583,7 +712,7 @@ function createEngine(config) {
     banner.classList.remove('hidden');
     $('explain-icon').textContent = res.passed ? '🏆' : '🤗';
     $('explain-name').textContent = `${res.score} מתוך ${res.total} נכון!`;
-    const text = config.testResult(res);
+    const text = res.passed ? SAY.TEST_PASSED : SAY.TEST_FAILED;
     $('explain-text').textContent = text;
 
     const demoBox = $('explain-demo');
@@ -592,18 +721,21 @@ function createEngine(config) {
     for (let i = 0; i < res.total; i++) row.appendChild(el('span', 'test-slot done', res.results[i] ? '✅' : '❌'));
     demoBox.appendChild(row);
 
-    $('btn-explain-start').textContent = res.passed ? '▶ ממשיכים!' : '▶ מתאמנים עוד!';
+    $('btn-explain-start').textContent = res.passed ? 'ממשיכים!' : 'מתאמנים עוד!';
     $('btn-explain-cancel').classList.add('hidden');
     $('overlay-explain').classList.remove('hidden');
-    setTimeout(() => Speech.speak(text), 350);
+    speakSoon(text, res.passed ? 900 : 350);
+  }
+
+  /* הדיבור של חלון שנפתח מתחיל קצת אחריו, ומתבטל אם החלון נסגר קודם */
+  let dialogTimer = null;
+  function speakSoon(text, ms) {
+    clearTimeout(dialogTimer);
+    dialogTimer = setTimeout(() => Speech.speak(text), ms);
   }
 
   /* ─── חלון הסבר ─── */
-  function explainSpeechText(levelId) {
-    const L = LEVELS[levelId - 1];
-    const isNew = explainCtx === 'intro' && levelId > 1;
-    return (isNew ? 'רמה חדשה! ' : '') + L.name + '. ' + L.explain;
-  }
+  let explainText = ''; // מה שנאמר בחלון הפתוח (כפתור ההשמעה חוזר על אותו דבר בדיוק)
 
   function showExplain(levelId, ctx) {
     explainCtx = ctx;
@@ -613,37 +745,43 @@ function createEngine(config) {
     banner.classList.toggle('hidden', !(ctx === 'intro' && levelId > 1));
     $('explain-icon').textContent = L.icon;
     $('explain-name').textContent = `רמה ${levelId}: ${L.name}`;
-    $('explain-text').textContent = L.explain;
-    $('btn-explain-start').textContent = ctx === 'help' ? '▶ ממשיכים!' : '▶ מתחילים!';
+    $('btn-explain-start').textContent = ctx === 'help' ? 'ממשיכים!' : 'מתחילים!';
     $('btn-explain-cancel').classList.add('hidden');
 
     const demoBox = $('explain-demo');
     demoBox.innerHTML = '';
+    let dq = null;
     if (L.demoRender) {
       // דוגמה מיוחדת לרמה (למשל כרטיסי אותיות שאפשר ללחוץ ולשמוע)
       L.demoRender(demoBox);
     } else {
       const p = el('div', 'q-prompt'), v = el('div', 'q-visual'), x = el('div', 'q-expr ltr');
       demoBox.append(p, v, x);
-      const dq = L.demo();
+      dq = L.demo();
       dq.levelId = levelId;
       config.renderQuestion(dq, { promptEl: p, visualEl: v, exprEl: x }, true);
     }
 
+    // הסבר יכול להיבנות מהדוגמה שמוצגת כרגע, כדי שהמילים והציור יתאימו
+    const text = typeof L.explain === 'function' ? L.explain(dq) : L.explain;
+    $('explain-text').textContent = Voice.plain(text);
+    explainText = (ctx === 'intro' && levelId > 1 ? 'רמה חדשה! ' : '') + text;
+
     $('overlay-explain').classList.remove('hidden');
-    setTimeout(() => Speech.speak(explainSpeechText(levelId)), 350);
+    speakSoon(explainText, ctx === 'intro' && levelId > 1 ? 800 : 350); // עליית רמה: אחרי התרועה
   }
 
   function replayExplain() {
     if (explainCtx === 'test-intro') { Speech.speak(introText); return; }
-    if (explainCtx === 'test-result' && lastResult) { Speech.speak(config.testResult(lastResult)); return; }
-    const levelId = explainCtx === 'help' && q ? q.levelId : S().maxLevel;
-    Speech.speak(explainSpeechText(levelId));
+    if (explainCtx === 'test-result' && lastResult) { Speech.speak(lastResult.passed ? SAY.TEST_PASSED : SAY.TEST_FAILED); return; }
+    Speech.speak(explainText);
   }
 
   function closeExplain() {
     $('overlay-explain').classList.add('hidden');
+    clearTimeout(dialogTimer);
     Speech.stop();
+    Sounds.hush();
     const ctx = explainCtx;
     explainCtx = null;
     if (ctx === 'intro') {
@@ -651,6 +789,7 @@ function createEngine(config) {
       st.explainedUpTo = Math.max(st.explainedUpTo, st.maxLevel);
       App.save();
       freshLeft = 2;
+      flush = null;
       nextQuestion();
     } else if (ctx === 'test-intro') {
       beginTest();
@@ -663,11 +802,42 @@ function createEngine(config) {
     }
   }
 
+  /* ─── ההקלטות ───
+     מביאים מראש את הקבצים שהרמות שבחלון (והרמה הבאה) צריכות: מגרילים מכל רמה כמה תרגילים
+     ואוספים את מה שנאמר בהם. הרמה הנוכחית ראשונה */
+  const SPOKEN = ['speech', 'sayRight', 'strategy', 'hint', 'revealSpeech', 'doneSpeech', 'afterSpeech', 'say', 'says'];
+  function spokenIn(x, out) {
+    Object.keys(x).forEach(k => {
+      const v = x[k];
+      if (v && typeof v === 'object') { if (k === 'says') v.forEach(t => out.push(t)); else spokenIn(v, out); }
+      else if (typeof v === 'string' && SPOKEN.indexOf(k) >= 0) out.push(v);
+    });
+    return out;
+  }
+  function voiceTexts(few) {
+    const hi = S().maxLevel, lo = Math.max(1, hi - (few ? 0 : WINDOW_SIZE - 1)), out = [];
+    for (let l = few ? hi : Math.min(LEVELS.length, hi + 1); l >= lo; l--) {
+      for (let i = 0; i < 8; i++) spokenIn(LEVELS[l - 1].gen(), out);
+    }
+    return out;
+  }
+  const preloadVoice = () => setTimeout(() => { try { Voice.preload(voiceTexts()); } catch (e) { console.error(e); } }, 50);
+
   /* ─── API ─── */
   return {
+    voiceTexts,
+
     /* opts.testFor - להיכנס ישר למבחן חוזר של הבלוק שנסגר ברמה הזאת */
     open(opts = {}) {
       test = null;
+      flush = null;
+      q = null;
+      streak = 0;
+      preloadVoice();
+      // תרגילים שמורים מתוכנית רמות ישנה (contentVersion השתנה) או מרמה שלא קיימת
+      const ver = config.contentVersion || 1;
+      if (S().redoVer !== ver) { S().redo = []; S().redoVer = ver; }
+      S().redo = redoList().filter(r => r && r.q && r.q.levelId <= S().maxLevel);
       updateTopbar();
       const st = S();
       if (TEST_EVERY && opts.testFor) showTestIntro(opts.testFor, true);
@@ -684,11 +854,15 @@ function createEngine(config) {
     },
 
     stop() {
+      createEngine.round++;
       clearTimeout(lockTimer);
       clearTimeout(nextTimer);
       clearTimeout(flyTimer);
+      clearTimeout(dialogTimer);
       Speech.stop();
+      Sounds.hush();
       test = null; // יציאה באמצע מבחן: המבחן יתחיל מחדש בכניסה הבאה (pendingTest נשמר)
+      flush = null;
       pendingIntro = null;
       $('screen-game').classList.remove('test-mode');
     },
@@ -698,7 +872,7 @@ function createEngine(config) {
     },
 
     showHelp() {
-      if (q) showExplain(q.levelId, 'help');
+      if (q && !resolving) showExplain(q.levelId, 'help');
     },
 
     replayExplain,
@@ -708,6 +882,7 @@ function createEngine(config) {
     cancelExplain() {
       $('overlay-explain').classList.add('hidden');
       $('btn-explain-cancel').classList.add('hidden');
+      clearTimeout(dialogTimer);
       Speech.stop();
       explainCtx = null;
       pendingIntro = null;
@@ -722,6 +897,9 @@ function createEngine(config) {
       test = null;
       pendingIntro = null;
       recent = [];
+      solved = [];
+      flush = null;
+      st.redo = redoList().filter(r => r.q.levelId <= st.maxLevel);
       freshLeft = 0;
       App.save();
       if (!$('screen-game').classList.contains('hidden') && App.activeEngine === this) {
@@ -732,7 +910,28 @@ function createEngine(config) {
 
     current() { return q; },
     key: config.key,
+    LEVELS,
     STARS_PER_LEVEL,
-    TEST_EVERY
+    TEST_EVERY,
+    REDO_AFTER
   };
 }
+
+/* מספר התרגיל שעל המסך, משותף לכל המשחקים. פעולה מתוזמנת (Widgets.later) שנקבעה
+   בתרגיל קודם מזהה לפיו שכבר עברו הלאה */
+createEngine.round = 0;
+
+/* המשפטים המשותפים לכל המשחקים. כולם מוקלטים (tools/voice), אז שינוי כאן דורש הקלטה חדשה */
+createEngine.SAY = {
+  PRAISE: ['כל הכבוד!', 'מעולה!', 'איזה יופי!', 'נכון מאוד!', 'אלוף!', 'מדהים!', 'וואו, נכון!', 'נהדר!', 'בדיוק!', 'מצוין!', 'איזה ראש!',
+    'יופי של תשובה!', 'כן! נכון!'],
+  STREAK: ['חמש ברצף! איזה אלוף!', 'עשר ברצף! וואו!'],
+  ENCOURAGE: ['אופס, בוא ננסה שוב!', 'לא נורא, נסה עוד פעם!', 'כמעט! עוד ניסיון!', 'תחשוב עוד רגע, ותנסה שוב.', 'זה קצת קשה, אבל אתה יכול!'],
+  REDO_PRAISE: ['כל הכבוד! הפעם הצלחת!', 'הצלחת! איזה יופי!', 'ידעתי שתצליח!'],
+  REVEAL: 'הנה התשובה! תלחץ עליה.',
+  CHAMP: 'סיימת את כל הרמות! אלוף!',
+  TEST_INTRO: n => `מבחן קטן! ${n} שאלות, וניסיון אחד לכל שאלה. תחשוב טוב! בהצלחה!`,
+  TEST_MISS: 'לא נורא! ממשיכים.',
+  TEST_PASSED: 'עברת את המבחן! קיבלת מדליה!',
+  TEST_FAILED: 'כמעט! נתאמן עוד קצת, וננסה שוב.'
+};

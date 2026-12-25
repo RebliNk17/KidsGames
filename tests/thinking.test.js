@@ -1,4 +1,5 @@
 /* בדיקת מחוללי רמות משחק החשיבה: נתונים, הרצה מרובה, ובדיקות ייעודיות לכל סוג תרגיל.
+ * רמות 21-40 (js/thinking-more.js) נבדקות ב-new-games.test.js.
  * הרצה:  node tests/thinking.test.js
  */
 const T = require('../js/thinking-levels.js');
@@ -9,7 +10,7 @@ const err = msg => { fails++; console.error('  ✗ ' + msg); };
 const NIKUD = /[֑-ׇ]/;
 
 /* ─── נתונים ─── */
-console.log(`בודק ${LEVELS.length} רמות חשיבה, ${ITEMS.length} תמונות...`);
+console.log(`בודק את ${LEVELS.length} רמות החשיבה הראשונות, ${ITEMS.length} תמונות...`);
 if (LEVELS.length !== 20) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
 
 const icons = new Set();

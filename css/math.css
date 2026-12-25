@@ -1,0 +1,271 @@
+/* ═══════════════ העיצוב של js/widgets-math.js: חשבון לכיתה א' ═══════════════ */
+
+/* המקום הריק שהתשובה נכנסת אליו */
+.slot {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff3c4 !important; color: #a86d00 !important; box-shadow: inset 0 0 0 3px #ffb03a !important;
+  border-radius: 14px; font-weight: 700;
+}
+.slot.typing, .tok.q-mark.typing { animation: slotBlink 1.3s ease-in-out infinite; }
+.slot.typing.has, .tok.q-mark.typing.has { animation: none; }
+@keyframes slotBlink { 0%, 100% { box-shadow: inset 0 0 0 3px #ffb03a, 0 0 0 0 rgba(255, 176, 58, 0.55); } 50% { box-shadow: inset 0 0 0 3px #ffb03a, 0 0 0 7px rgba(255, 176, 58, 0); } }
+.slot.revealed { background: #c8f7c5 !important; color: #1d7a33 !important; box-shadow: inset 0 0 0 3px #45c16b !important; animation: starFill 0.5s ease; }
+.slot.bad, .tok.bad { animation: badShake 0.5s ease; }
+.pad-out { min-width: 84px; height: 64px; font-size: 42px; padding: 0 12px; }
+
+/* ─── מקלדת מספרים ─── */
+.pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; direction: ltr; width: 100%; max-width: 430px; margin: 0 auto; }
+.pad-key {
+  height: 62px; border-radius: 18px; background: linear-gradient(180deg, #ffffff, var(--tint)); box-shadow: 0 5px 0 var(--edge);
+  color: var(--cink); font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: transform 0.08s;
+}
+.pad-key:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+.pad-key.del { grid-column: span 2; background: linear-gradient(180deg, #fff, #f1eef8); box-shadow: 0 5px 0 #cfc8e2; color: #7a6f9c; }
+.pad-key.ok { grid-column: span 3; background: linear-gradient(180deg, #cfd8cf, #b9c6ba); box-shadow: 0 5px 0 #96a597; color: #fff; }
+.pad-key.ok.ready { background: linear-gradient(180deg, #4fd07a, #2aa64a); box-shadow: 0 5px 0 #1d7a33; }
+.pad-key .check { width: 38px; height: 38px; }
+.pad-ic { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pad-key.wobble { animation: cardShake 0.35s ease; }
+.pad-key.guide, .sum-card.guide, .purse .coin.guide { animation: revealPulse 0.9s ease-in-out infinite; }
+.pad-key.guide { box-shadow: 0 0 0 5px #ffd23f, 0 5px 0 var(--edge); }
+
+/* ─── מספרים בשורה ─── */
+.num-row { display: flex; justify-content: center; gap: 7px; direction: ltr; width: 100%; }
+.nr-cell { min-width: 54px; height: 66px; padding: 0 5px; border-radius: 18px; background: var(--soft); box-shadow: inset 0 0 0 3px var(--line); color: var(--cink); font-size: 32px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; animation: objPop 0.35s ease backwards; }
+.num-row.n2 .nr-cell, .num-row.n3 .nr-cell { min-width: 78px; height: 78px; font-size: 42px; }
+.num-row.n5 .nr-cell { min-width: 50px; font-size: 27px; }
+
+/* ─── סימנים ─── */
+.pair-sign { display: flex; align-items: center; justify-content: center; gap: 14px; direction: ltr; }
+.ps-n { font-size: 62px; font-size: clamp(50px, 16vw, 74px); font-weight: 700; color: #33295c; line-height: 1; }
+.ps-s { width: 74px; height: 74px; font-size: 52px; direction: ltr; border-radius: 22px; }
+.croc-row { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; }
+.croc-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.croc-side .ps-n { font-size: 42px; }
+.croc { width: 92px; height: 76px; overflow: visible; }
+.croc.flip { transform: scaleX(-1); }
+.croc-eq { font-size: 70px; font-weight: 700; color: #4fb84a; line-height: 1; }
+.dots5 { display: grid; grid-template-columns: repeat(5, 13px); gap: 4px; direction: ltr; }
+.dots5 i { width: 13px; height: 13px; border-radius: 50%; background: var(--c1); }
+.o-sign { display: inline-block; direction: ltr; font-size: 60px; font-weight: 700; line-height: 1; }
+.o-expr { display: inline-block; direction: ltr; font-size: 28px; font-size: clamp(24px, 7.6vw, 34px); font-weight: 700; white-space: nowrap; }
+
+/* ─── עשרות ואחדות ─── */
+.tb-row { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; flex-wrap: wrap; }
+.tb { display: flex; align-items: flex-end; gap: 9px; direction: ltr; }
+.tb-rods { display: flex; gap: 4px; }
+.rod { display: block; width: 15px; height: 102px; border-radius: 4px; background: repeating-linear-gradient(180deg, #4d9bff 0 8.2px, #2d74d6 8.2px 10.2px); box-shadow: inset 0 0 0 1.5px #2d74d6; }
+.tb-ones { display: grid; grid-template-rows: repeat(5, 15px); grid-auto-flow: column; gap: 5px 4px; align-content: end; transform: rotate(180deg); }
+.cube { display: block; width: 15px; height: 15px; border-radius: 4px; background: #ff9f43; box-shadow: inset 0 0 0 1.5px #e07a1a; }
+.rod.xed, .cube.xed { opacity: 0.28; filter: grayscale(1); }
+.rod.tap, .cube.tap { cursor: pointer; }
+.rod.counted { background: repeating-linear-gradient(180deg, #5fd07f 0 8.2px, #2fa352 8.2px 10.2px); box-shadow: inset 0 0 0 1.5px #2fa352; }
+.cube.counted { background: #5fd07f; box-shadow: inset 0 0 0 1.5px #2fa352; }
+.croc-side .rod { width: 8px; height: 52px; } .croc-side .cube { width: 9px; height: 9px; } .croc-side .tb-ones { grid-template-rows: repeat(5, 9px); gap: 2px; } .croc-side .tb-rods { gap: 2px; } .croc-side .tb { gap: 4px; }
+.explain-demo .rod { width: 11px; height: 74px; } .explain-demo .cube { width: 12px; height: 12px; } .explain-demo .tb-ones { grid-template-rows: repeat(5, 12px); }
+
+.mat { display: flex; width: 100%; max-width: 330px; gap: 6px; direction: ltr; }
+.mat-col { flex: 1; min-height: 156px; border-radius: 18px; background: #eaf3ff; box-shadow: inset 0 0 0 3px #bcd8ff; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mat-col.ones { background: #fff3e4; box-shadow: inset 0 0 0 3px #ffd5a6; }
+.mat-name { font-size: 16px; font-weight: 700; color: #33295c; direction: rtl; }
+.mat-name.goal { background: #ffd23f; border-radius: 10px; padding: 0 10px; }
+.mat-in { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; justify-content: center; direction: ltr; }
+.mat .rod { width: 14px; height: 108px; }
+.mat .ones .mat-in { align-content: flex-end; max-width: 132px; gap: 6px; }
+.mat .cube { width: 22px; height: 22px; border-radius: 6px; }
+.mat-goal { font-size: 46px; font-weight: 700; color: var(--cink); line-height: 1; margin-bottom: 8px; }
+.rod.drop, .cube.drop { animation: blkDrop 0.3s ease; }
+.blk-add .rod { height: 60px; width: 13px; background: repeating-linear-gradient(180deg, #4d9bff 0 4.6px, #2d74d6 4.6px 6px); }
+.blk-add .cube { width: 26px; height: 26px; border-radius: 7px; }
+.done-btn.wide { grid-column: 1 / -1; }
+.demo-tens { display: flex; align-items: center; justify-content: center; gap: 22px; direction: rtl; }
+
+/* ─── מסגרות של עשר ─── */
+.frames { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; direction: ltr; }
+.tenframe.small { gap: 3px; padding: 5px; border-radius: 14px; }
+.tenframe.small .tf-cell { width: 27px; height: 27px; border-radius: 7px; }
+.tenframe.small .tf-dot { width: 76%; height: 76%; }
+.tf-dot.p1 { background: radial-gradient(circle at 35% 30%, #9ad0ff, #2f80e8 75%); }
+.tf-dot.p2 { background: radial-gradient(circle at 35% 30%, #ffb3da, #e0499b 75%); }
+.tf-dot.obj { font-size: 9px !important; display: block; }
+.tf-dot.obj.counted { background: radial-gradient(circle at 35% 30%, #a6f0b4, #2f9b4d 75%); }
+.tf-cell.need { background: #fff; box-shadow: inset 0 0 0 3px #ff8a3d; font-size: 9px !important; }
+
+/* מחוקים */
+.xed-e { position: relative; display: inline-block; font-size: 40px; font-size: clamp(30px, 9vw, 44px); line-height: 1.15; opacity: 0.45; }
+.xed-e::after { content: ''; position: absolute; left: 6%; top: 46%; width: 88%; height: 5px; border-radius: 3px; background: #e5383b; transform: rotate(-45deg); }
+
+/* ─── בית המספרים ─── */
+.house { position: relative; width: 220px; }
+.roof { display: block; width: 100%; height: auto; }
+.house-top { position: absolute; left: 0; right: 0; top: 24px; text-align: center; color: #fff; font-size: 38px; font-weight: 700; line-height: 1; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+.house-body { margin: 0 14px; padding: 12px; display: flex; gap: 12px; justify-content: center; background: linear-gradient(180deg, #ffe2b0, #ffd28a); border-radius: 0 0 14px 14px; box-shadow: 0 5px 0 #d9a45b; direction: ltr; }
+.house-w { flex: 1; height: 72px; border-radius: 12px; background: #dff2ff; box-shadow: inset 0 0 0 4px #fff, 0 0 0 3px #c98a3f; font-size: 40px; font-weight: 700; color: #2c4a7c; display: flex; align-items: center; justify-content: center; }
+
+/* ─── דומינו, זוגות ─── */
+.domino { display: flex; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #cfd6ea, inset 0 0 0 4px #e3e8f6; direction: ltr; padding: 14px 0; }
+.dom-side { display: grid; gap: 7px; padding: 0 16px; min-width: 112px; min-height: 66px; align-content: center; justify-items: center; }
+.dom-side + .dom-side { border-left: 4px solid #d3daee; }
+.dom-dot { width: 23px; height: 23px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9f9f, #e03131 70%); font-size: 9px !important; }
+.dom-dot.counted { background: radial-gradient(circle at 35% 30%, #a6f0b4, #2f9b4d 75%); }
+.big-num { font-size: 96px; font-weight: 700; line-height: 1; color: #33295c; }
+.pairs { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; direction: ltr; max-width: 320px; }
+.pr { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 17px; background: #d9f5df; box-shadow: inset 0 0 0 2.5px #69c883; }
+.pr i { width: 21px; height: 21px; border-radius: 50%; background: #2f9b4d; }
+.pr.alone { background: #ffe0e0; box-shadow: inset 0 0 0 2.5px #ff8a8a; justify-content: flex-start; }
+.pr.alone i { background: #e5383b; }
+.pairs.mini { gap: 4px; } .pairs.mini .pr { padding: 3px; gap: 3px; border-radius: 10px; } .pairs.mini .pr i { width: 12px; height: 12px; }
+.o-parity { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.o-parity .yn-word { font-size: 28px; }
+
+/* ─── צורות, שעון ─── */
+.shape { display: block; overflow: visible; filter: drop-shadow(0 5px 0 rgba(30, 40, 90, 0.16)); }
+.shape.big { width: 150px; height: 150px; }
+.o-shape { width: 78px; height: 78px; }
+.o-half { width: 84px; height: 84px; }
+.clock { display: block; filter: drop-shadow(0 5px 0 rgba(120, 60, 10, 0.25)); }
+.clock.big { width: 172px; height: 172px; }
+.o-clock { width: 116px; height: 116px; }
+.ck-n text { font-family: inherit; font-size: 11.5px; font-weight: 700; text-anchor: middle; fill: #33295c; }
+.digital { direction: ltr; font-size: 58px; font-weight: 700; line-height: 1; letter-spacing: 4px; color: #8dffb0; background: #23304a; border-radius: 22px; padding: 18px 26px; box-shadow: 0 6px 0 #131c2e, inset 0 0 0 4px #3a4c70; }
+.o-time { display: inline-block; direction: ltr; font-size: 40px; font-size: clamp(32px, 10vw, 44px); font-weight: 700; letter-spacing: 2px; }
+
+/* ─── כסף ─── */
+.coins { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; direction: ltr; max-width: 330px; }
+.coin { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; color: #4d566b; direction: ltr; background: radial-gradient(circle at 35% 28%, #ffffff, #cfd5e2 60%, #a9b2c6); box-shadow: 0 4px 0 #8790a8, inset 0 0 0 4px #e8ecf5, inset 0 0 0 6px #b5bdd0; animation: objPop 0.35s ease backwards; }
+.coin b { font-size: 27px; line-height: 1; } .coin i { font-style: normal; font-size: 14px; font-weight: 700; }
+.coin.c1 { width: 56px; height: 56px; } .coin.c2 { width: 64px; height: 64px; } .coin.c5 { width: 70px; height: 70px; border-radius: 34%; }
+.coin.c10 { width: 76px; height: 76px; color: #7a5200; background: radial-gradient(circle, #ffe08a 0 46%, #e2ad2d 58%, #dfe4ee 60%, #aab3c7 72%); box-shadow: 0 4px 0 #8790a8, inset 0 0 0 3px #eef1f8; }
+.coin.flip { animation: coinFlip 0.5s ease; }
+@keyframes coinFlip { 50% { transform: rotateY(90deg) translateY(-10px); } }
+.shop { display: flex; align-items: center; justify-content: center; gap: 12px; direction: rtl; }
+.shop-e { font-size: 78px; line-height: 1.1; }
+.shop.sold .shop-e { animation: mascotJump 0.6s ease 2; }
+.price { position: relative; display: inline-flex; align-items: baseline; gap: 3px; direction: ltr; background: #ffd23f; color: #6b4a00; border-radius: 12px 24px 24px 12px; padding: 6px 20px 6px 16px; box-shadow: 0 4px 0 #d9a017; }
+.price b { font-size: 44px; line-height: 1; } .price i { font-style: normal; font-size: 24px; font-weight: 700; }
+.till { position: relative; width: 100%; max-width: 330px; min-height: 86px; margin-top: 8px; border-radius: 20px; background: #e6f7ea; box-shadow: inset 0 0 0 3px #a9dfb6; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; padding: 8px; direction: ltr; }
+.till .coin { transform: scale(0.86); margin: -4px; }
+.till-sum { position: absolute; right: -4px; top: -16px; min-width: 42px; text-align: center; background: #2aa64a; color: #fff; font-size: 24px; font-weight: 700; border-radius: 14px; padding: 1px 9px; }
+.purse { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; direction: ltr; background: linear-gradient(180deg, #b9784a, #96582f); border-radius: 26px; padding: 14px 10px; box-shadow: 0 6px 0 #6d3d1d, inset 0 0 0 4px rgba(255, 255, 255, 0.2); }
+.purse .coin:active { transform: scale(0.92); }
+.demo-pay { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.explain-demo .shop-e { font-size: 54px; }
+
+/* ─── מאזניים ─── */
+.balance { position: relative; width: 310px; height: 172px; direction: ltr; }
+.bal-beam { position: absolute; left: 62px; right: 62px; top: 62px; height: 10px; border-radius: 6px; background: linear-gradient(180deg, #ffb75c, #e88a1f); transform: rotate(-9deg); transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); z-index: 2; }
+.bal-pan { position: absolute; top: 5px; width: 132px; margin-left: -66px; display: flex; flex-direction: column; align-items: center; transform: rotate(9deg); transform-origin: 50% 0; transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.bal-pan.l { left: 0; } .bal-pan.r { left: 100%; }
+.bal-pan::before { content: ''; width: 3px; height: 14px; background: #b58a55; }
+.bal-on { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-height: 52px; }
+.bal-w { min-width: 50px; height: 50px; padding: 0 5px; border-radius: 13px; background: linear-gradient(180deg, #6fb4ff, #3c82e6); color: #fff; font-size: 30px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.bal-dish { width: 124px; height: 17px; border-radius: 0 0 60px 60px; background: linear-gradient(180deg, #ffd98a, #eaa63a); }
+.bal-post { position: absolute; left: 50%; top: 58px; width: 14px; margin-left: -7px; height: 98px; border-radius: 7px; background: linear-gradient(90deg, #ffb75c, #e88a1f); }
+.bal-foot { position: absolute; left: 50%; bottom: 4px; width: 104px; margin-left: -52px; height: 16px; border-radius: 10px 10px 5px 5px; background: #c9731a; }
+.balance.level .bal-beam, .balance.level .bal-pan { transform: none; }
+
+/* ─── מכונת המספרים ─── */
+.machine { display: flex; align-items: center; justify-content: center; direction: ltr; width: 100%; padding-top: 24px; }
+.mc-num { min-width: 68px; height: 68px; padding: 0 6px; border-radius: 50%; background: #fff; box-shadow: 0 4px 0 var(--edge), inset 0 0 0 4px var(--line); font-size: 34px; font-weight: 700; color: #33295c; display: inline-flex; align-items: center; justify-content: center; z-index: 1; }
+.mc-pipe { width: 22px; height: 18px; background: linear-gradient(180deg, #b7c0d8, #8c97b8); }
+.mc-box { position: relative; width: 116px; height: 118px; border-radius: 26px; background: linear-gradient(180deg, #7c8cf2, #5164d8); box-shadow: 0 7px 0 #3a49ab; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 13px 0; }
+.mc-box::before { content: ''; position: absolute; top: -15px; left: 50%; margin-left: -4px; width: 8px; height: 16px; background: #8c97b8; border-radius: 4px; }
+.mc-box::after { content: ''; position: absolute; top: -25px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; background: #ff5c7a; }
+.mc-eyes { width: 60px; height: 18px; background: radial-gradient(circle at 14px 9px, #fff 0 8px, transparent 9px), radial-gradient(circle at 46px 9px, #fff 0 8px, transparent 9px); }
+.mc-op { direction: ltr; font-size: 34px; font-weight: 700; line-height: 1; background: #fff; color: #3a49ab; border-radius: 12px; padding: 4px 14px; }
+.mc-lights { width: 58px; height: 10px; background: radial-gradient(circle at 9px 5px, #ffd23f 0 5px, transparent 6px), radial-gradient(circle at 29px 5px, #5fe08a 0 5px, transparent 6px), radial-gradient(circle at 49px 5px, #ff8a8a 0 5px, transparent 6px); }
+.machine.run .mc-box { animation: machRun 0.7s ease; }
+@keyframes machRun { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-4deg) scale(1.05); } 40%, 80% { transform: rotate(4deg) scale(1.05); } }
+
+/* ─── לוח המאה ─── */
+.hundred { display: grid; grid-template-columns: repeat(5, 56px); gap: 5px; direction: ltr; padding: 7px; border-radius: 18px; background: var(--c2); }
+.hc { height: 48px; border-radius: 10px; background: #fff; color: #33295c; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.hc.off { background: var(--tint); }
+.hc.slot { border-radius: 10px; }
+
+/* ─── חלוקה, צלחות ─── */
+.halve { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hv-kids { display: flex; gap: 10px; width: 100%; justify-content: center; }
+.hv-kid { flex: 1; max-width: 158px; display: flex; flex-direction: column; align-items: center; }
+.hv-face { font-size: 46px; line-height: 1; }
+.hv-box { width: 100%; min-height: 66px; border-radius: 18px; background: var(--soft); box-shadow: inset 0 0 0 3px var(--line); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; padding: 4px; }
+.hv-got { font-size: 25px; line-height: 1.15; animation: objPop 0.25s ease; }
+.hv-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 320px; min-height: 40px; }
+.hv-item { font-size: 29px; line-height: 1; padding: 3px 4px; }
+.plates { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; max-width: 340px; }
+.plate { width: 98px; min-height: 98px; border-radius: 50%; background: radial-gradient(circle, #ffffff 58%, #e4ebfa 60%); box-shadow: 0 4px 0 #c5cfe8, inset 0 0 0 3px #d5def3; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.plate-row { display: flex; gap: 3px; }
+.plate .obj { font-size: 23px !important; animation: none; }
+.plates.e10 .obj { font-size: 17px !important; }
+.plates.k4 .plate, .plates.k5 .plate { width: 92px; min-height: 92px; }
+
+/* ─── סיפורים וחידות ─── */
+.tale { display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: wrap; }
+.tale-card { min-width: 78px; height: 92px; padding: 4px 8px; border-radius: 20px; background: var(--soft); box-shadow: inset 0 0 0 3px var(--line); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font-size: 38px; line-height: 1.1; direction: ltr; }
+.tale-card b { font-size: 34px; color: #33295c; line-height: 1; }
+.tale-card.slot { font-size: 44px; }
+.tale.steps { gap: 4px; } .tale.steps .tale-card { min-width: 64px; padding: 4px; font-size: 30px; } .tale.steps .tale-card b { font-size: 30px; }
+.tale-arrow { width: 0; height: 0; border: 8px solid transparent; border-right-color: var(--c1); border-left: none; }
+.riddle { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.rid-text { font-size: 22px; font-weight: 700; line-height: 1.45; color: #33295c; background: var(--soft); border-radius: 20px; padding: 10px 16px; }
+.rid-n { min-width: 96px; height: 80px; font-size: 48px; }
+.fact { display: flex; gap: 10px; direction: ltr; font-size: 34px; font-weight: 700; color: #1d7a33; background: #dff8e3; border-radius: 18px; padding: 6px 20px; }
+.fact .op { color: #ff4d94; }
+
+/* ─── תרשים ─── */
+.graph { display: flex; align-items: flex-end; justify-content: center; gap: 12px; direction: ltr; padding: 4px 8px 0; }
+.gr-col { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; }
+.gr-col .gr-e { order: -1; font-size: 38px; line-height: 1.15; }
+.gr-cell { width: 46px; height: 19px; border-radius: 6px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.13); animation: objPop 0.35s ease backwards; }
+.gr-axis { display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 700; color: #8b84a8; }
+.gr-axis span { height: 19px; line-height: 19px; } .gr-axis .zero { height: 41px; }
+
+/* ─── קו מספרים ─── */
+.ruler { position: relative; width: 100%; padding-top: 74px; direction: ltr; }
+.rl-row { display: flex; border-top: 6px solid var(--c2); border-radius: 4px; }
+.rl-n { position: relative; flex: 1; padding-top: 13px; text-align: center; font-size: 18px; font-weight: 700; color: #33295c; }
+.rl-n::before { content: ''; position: absolute; left: 50%; top: -6px; width: 4px; height: 17px; margin-left: -2px; border-radius: 2px; background: var(--c2); }
+.rl-n.from { color: #fff; } .rl-n.from::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 11px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--c1); }
+.ruler { z-index: 0; }
+.rl-arcs { position: absolute; left: 0; top: 34px; width: 100%; height: 42px; overflow: visible; }
+.rl-arcs path { fill: none; stroke: #ff5c8a; stroke-width: 4px; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 7 7; }
+.rl-who { position: absolute; top: 24px; margin-left: -24px; font-size: 46px; line-height: 1; transition: left 0.28s ease; }
+
+/* ─── זוגות שהם ביחד ─── */
+.sp-in { min-width: 62px; height: 62px; border-radius: 18px; background: var(--soft); box-shadow: inset 0 0 0 3px var(--line); font-size: 40px; font-weight: 700; line-height: 62px; text-align: center; color: var(--cink); }
+.sp-in.on { background: #fff3c4; box-shadow: inset 0 0 0 3px #ffb03a; }
+.sum-card { height: 88px; border-radius: 22px; background: linear-gradient(180deg, #ffffff, var(--tint)); box-shadow: 0 6px 0 var(--edge); color: var(--cink); font-size: 48px; font-weight: 700; transition: opacity 0.3s, transform 0.3s; }
+.sum-card.sel { box-shadow: 0 0 0 6px #ffd23f, 0 6px 0 6px #e0a800; }
+.sum-card.gone { opacity: 0.12; transform: scale(0.8); pointer-events: none; }
+.sum-card.bad { animation: badShake 0.5s ease; background: #ffd2d2; }
+.sum-card.wobble { animation: cardShake 0.35s ease; }
+.sum-card.guide { box-shadow: 0 0 0 6px #ffd23f, 0 6px 0 var(--edge); }
+.demo-sums { display: flex; flex-direction: column; gap: 2px; }
+
+/* ─── דוגמה פתורה ─── */
+.explain-demo .big-num { font-size: 60px; } .explain-demo .ps-n { font-size: 44px; } .explain-demo .ps-s { width: 54px; height: 54px; font-size: 38px; }
+.explain-demo .clock.big { width: 122px; height: 122px; } .explain-demo .shape.big { width: 104px; height: 104px; }
+.explain-demo .nr-cell { min-width: 44px; height: 50px; font-size: 24px; } .explain-demo .num-row.n2 .nr-cell, .explain-demo .num-row.n3 .nr-cell { min-width: 58px; height: 58px; font-size: 32px; }
+.explain-demo .balance, .explain-demo .machine { transform: scale(0.88); }
+.explain-demo .balance { margin: -8px -14px; }
+.explain-demo .hundred { grid-template-columns: repeat(5, 44px); } .explain-demo .hc { height: 38px; font-size: 21px; }
+.explain-demo .house { width: 170px; } .explain-demo .house-w { height: 52px; font-size: 30px; } .explain-demo .house-top { top: 16px; font-size: 32px; }
+.explain-demo .plate { width: 76px; min-height: 76px; } .explain-demo .plate .obj { font-size: 18px !important; } .explain-demo .plates.e10 .obj { font-size: 13px !important; }
+.explain-demo .digital { font-size: 38px; padding: 10px 18px; }
+.explain-demo .dom-side { min-width: 88px; } .explain-demo .dom-dot { width: 18px; height: 18px; }
+.explain-demo .tale-card { min-width: 60px; height: 74px; font-size: 28px; } .explain-demo .tale-card b { font-size: 28px; }
+.explain-demo .rid-text { font-size: 18px; } .explain-demo .rid-n { height: 60px; font-size: 38px; }
+.explain-demo .ruler { padding-top: 60px; } .explain-demo .rl-arcs { top: 20px; } .explain-demo .rl-who { top: 14px; font-size: 38px; } .explain-demo .rl-n { font-size: 15px; }
+.demo-opt .o-shape, .demo-opt .o-half { width: 50px; height: 50px; } .demo-opt .o-clock { width: 72px; height: 72px; } .demo-opt .o-time { font-size: 26px; } .demo-opt .o-sign { font-size: 38px; } .demo-opt .o-expr { font-size: 22px; } .demo-opt .yn-word { font-size: 18px; }
+
+
+/* הרבה חפצים בשתי קבוצות: קטנים יותר, שייכנסו למסך */
+.groups-row.many { gap: 5px; }
+.groups-row.many .group-box { padding: 5px; }
+.groups-row.many .obj { font-size: 27px !important; }
+.groups-row.many .obj-grid { gap: 3px 5px; }
+.explain-demo .groups-row { flex-wrap: nowrap; gap: 6px; }
+.explain-demo .groups-row .group-box { padding: 6px; }
+.explain-demo .groups-row .obj { font-size: 23px !important; }
+.explain-demo .groups-row.many .obj { font-size: 17px !important; }
+.explain-demo .groups-row.many .obj-grid { gap: 2px 3px; }

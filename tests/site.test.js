@@ -1,0 +1,65 @@
+/* בדיקת הקבצים של האתר: הכול קיים, אותה גרסה בכל מקום, ושום דבר שדפדפן ישן לא מכיר.
+ * הרצה:  node tests/site.test.js
+ */
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const Bump = require('../tools/bump.js');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const list = d => fs.readdirSync(path.join(ROOT, d));
+
+let fails = 0;
+const err = msg => { fails++; console.error('  ✗ ' + msg); };
+const same = (what, a, b) => {
+  a.filter(x => !b.includes(x)).forEach(x => err(`${what}: ${x} חסר`));
+  b.filter(x => !a.includes(x)).forEach(x => err(`${what}: ${x} מיותר`));
+};
+
+/* ─── גרסה אחת בכל מקום ─── */
+const html = read('index.html'), sw = read('sw.js'), now = Bump.current();
+const versions = Array.from(new Set((html.match(/\?v=\d+/g) || []).map(v => Number(v.slice(3)))));
+if (versions.length !== 1 || versions[0] !== now.version) err(`ב-index.html גרסה ${versions}, וב-sw.js גרסה ${now.version}`);
+if (Bump.hash() !== now.hash) err('קבצים השתנו והגרסה לא עודכנה. להריץ: node tools/bump.js');
+
+/* ─── כל קובץ שנטען קיים, ונשמר לעבודה בלי אינטרנט ─── */
+const assets = Bump.assets(), linked = (html.match(/(?:src|href)="(\.\/[^"]+)"/g) || []).map(x => x.replace(/^.*?"|"$/g, '').replace(/\?.*$/, ''));
+assets.concat(linked).forEach(f => { if (!fs.existsSync(path.join(ROOT, f))) err(`הקובץ ${f} לא קיים`); });
+linked.forEach(f => { if (!assets.includes(f)) err(`${f} נטען בדף אבל לא ברשימה של sw.js`); });
+const scripts = (html.match(/<script src="\.\/js\/[^"?]+/g) || []).map(x => x.replace(/^.*\//, ''));
+same('קבצי js בדף', list('js').filter(f => f.endsWith('.js')), scripts);
+same('קבצי css בדף', list('css'), linked.filter(f => f.startsWith('./css/')).map(f => f.slice(6)));
+if (/(?:src|href)="(?:https?:)?\/\//.test(html)) err('הדף טוען משהו מאתר אחר');
+JSON.parse(read('manifest.webmanifest')).icons.forEach(i => { if (!assets.includes(i.src)) err(`אייקון ${i.src} לא ברשימה של sw.js`); });
+
+/* ─── תמונות והקלטות: מה שברשימה הוא בדיוק מה שיש בתיקייה ─── */
+const ART = require('../js/art-index.js'), VOICE = require('../js/voice-index.js');
+same('תמונות', ART.map(c => c + '.webp'), list('img/e').filter(f => f.endsWith('.webp')));
+const packs = VOICE.packs.map(p => (Array.isArray(p) ? p[0] : p.f || p)).map(p => String(p).replace(/^.*\//, ''));
+same('הקלטות', packs.map(p => (/\.mp3$/.test(p) ? p : p + '.mp3')), list('audio').filter(f => f.endsWith('.mp3')));
+
+/* ─── כל id שהקוד מחפש קיים בדף (או נוצר בקוד) ─── */
+const ids = new Set((html.match(/\bid="[^"]+"/g) || []).map(x => x.slice(4, -1)));
+const js = list('js').filter(f => !/-index\.js$/.test(f)).map(f => [f, read('js/' + f)]);
+js.forEach(([f, s]) => {
+  (s.match(/(?:getElementById|\$)\('([a-z][\w-]*)'\)/g) || []).map(x => x.match(/'([^']+)'/)[1]).forEach(id => {
+    if (!ids.has(id) && !js.some(([, t]) => t.includes(`.id = '${id}'`) || t.includes(`id="${id}"`))) err(`${f}: אין בדף אלמנט ${id}`);
+  });
+});
+
+/* ─── מה שדפדפן אנדרואיד ישן לא מבין ─── */
+const code = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+const OLD_JS = [[/\?\.(?=[a-zA-Z_[(])/, '?.'], [/\?\?/, '??'], [/\.(flat|flatMap|at|replaceAll|matchAll)\(/, 'פונקציה חדשה מדי'], [/\\p\{/, '\\p{}'], [/\bstructuredClone\b/, 'structuredClone'], [/\(\?<[=!]/, 'lookbehind']];
+js.forEach(([f, s]) => OLD_JS.forEach(([re, n]) => { const m = code(s).match(re); if (m) err(`${f}: ${n} לא עובד בדפדפן ישן: ...${code(s).substr(Math.max(0, m.index - 30), 70).replace(/\s+/g, ' ')}...`); }));
+list('css').forEach(f => {
+  const s = code(read('css/' + f));
+  if (/[\s;{]inset\s*:/.test(s)) err(`${f}: inset לא עובד בדפדפן ישן`);
+  if (/aspect-ratio\s*:/.test(s)) err(`${f}: aspect-ratio לא עובד בדפדפן ישן`);
+  // לפני clamp/min/max חייבת לבוא אותה תכונה עם ערך פשוט
+  s.replace(/([a-z-]+)\s*:\s*([^;{}]*\b(?:clamp|min|max)\([^;{}]*)/g, (all, prop, v, at) => {
+    const before = s.slice(s.lastIndexOf('{', at), at);
+    if (!prop.startsWith('--') && !new RegExp(`[{;\\s]${prop}\\s*:`).test(before)) err(`${f}: אין ערך פשוט לפני ${prop}: ${v.trim()}`);
+    return all;
+  });
+});
+
+if (fails) { console.error(`✗ ${fails} שגיאות`); process.exit(1); }
+console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${ART.length} תמונות, ${packs.length} חבילות קול`);
