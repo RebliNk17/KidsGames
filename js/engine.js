@@ -276,7 +276,7 @@ function createEngine(config) {
     elm.classList.add('wobble');
     setTimeout(() => elm.classList.remove('wobble'), 380);
     Sounds.tick();
-    toast('רגע... קודם חושבים 🤔');
+    toast('רֶגַע... קֹדֶם חוֹשְׁבִים 🤔');
   }
 
   /* הדמות של המשחק: hi עומדת, hmm חושבת עם הילד בזמן הנעילה, yay חוגגת (ראה friends.js) */
@@ -381,7 +381,7 @@ function createEngine(config) {
   function afterAnswer() {
     if (!flush && S().stars >= STARS_PER_LEVEL) {
       flush = redoList().slice(0, FLUSH_MAX).map(r => keyOf(r.q));
-      if (flush.length) toast('עוד קצת ועולים רמה! 🌟', 2200);
+      if (flush.length) toast('עוֹד קְצָת וְעוֹלִים רָמָה! 🌟', 2200);
     }
     nextQuestion();
   }
@@ -555,7 +555,7 @@ function createEngine(config) {
     $('screen-game').classList.toggle('test-mode', !!test);
 
     if (test) {
-      $('level-badge').textContent = '🏅 מבחן';
+      $('level-badge').textContent = '🏅 מִבְחָן';
       test.queue.forEach((_, i) => {
         const r = test.results[i];
         meter.appendChild(el('span', 'test-slot' + (r === undefined ? '' : ' done'),
@@ -565,7 +565,7 @@ function createEngine(config) {
     }
 
     const L = LEVELS[st.maxLevel - 1];
-    $('level-badge').textContent = `רמה ${st.maxLevel} ${L.icon}`;
+    $('level-badge').textContent = `רָמָה ${st.maxLevel} ${L.icon}`;
     for (let i = 0; i < STARS_PER_LEVEL; i++) {
       meter.appendChild(el('span', 'star-slot' + (i < st.stars ? ' full' : ''), '⭐'));
     }
@@ -604,7 +604,7 @@ function createEngine(config) {
       App.save();
       updateTopbar();
       Speech.speak(SAY.CHAMP);
-      toast('🏆 אלוף על! 🏆', 2600);
+      toast('🏆 אַלּוּף עָל! 🏆', 2600);
       nextTimer = setTimeout(nextQuestion, 3000);
     }
   }
@@ -638,17 +638,17 @@ function createEngine(config) {
     pendingIntro = { blockEnd, retro };
     const ids = testBlock(blockEnd);
     const banner = $('explain-banner');
-    banner.textContent = retro ? '🏅 מבחן למדליה! 🏅' : '🏅 מבחן! 🏅';
+    banner.textContent = retro ? '🏅 מִבְחָן לְמֶדַלְיָה! 🏅' : '🏅 מִבְחָן! 🏅';
     banner.classList.remove('hidden');
     $('explain-icon').textContent = '📝';
-    $('explain-name').textContent = `מבחן על רמות ${ids[0]} עד ${ids[ids.length - 1]}`;
+    $('explain-name').textContent = `מִבְחָן עַל רָמוֹת ${ids[0]} עַד ${ids[ids.length - 1]}`;
     introText = SAY.TEST_INTRO(TEST_LEN);
     $('explain-text').textContent = introText;
 
     // הרמות שבמבחן - כרטיסים לחיצים שמזכירים מה למדנו
     const demoBox = $('explain-demo');
     demoBox.innerHTML = '';
-    const row = el('div', 'demo-cards');
+    const row = el('div', 'level-list');
     ids.forEach(id => {
       const L = LEVELS[id - 1];
       const c = el('button', 'demo-card');
@@ -659,7 +659,7 @@ function createEngine(config) {
     });
     demoBox.appendChild(row);
 
-    $('btn-explain-start').textContent = 'מתחילים!';
+    $('btn-explain-start').textContent = 'מַתְחִילִים!';
     // מבחן חוזר נבחר מרצון מהאלבום - חייבת להיות דרך לצאת בלי לעשות אותו
     $('btn-explain-cancel').classList.toggle('hidden', !retro);
     openDialog('hmm');
@@ -715,10 +715,10 @@ function createEngine(config) {
   function showTestResult(res) {
     explainCtx = 'test-result';
     const banner = $('explain-banner');
-    banner.textContent = res.passed ? '🏅 קיבלת מדליה! 🏅' : '💪 עוד קצת אימון';
+    banner.textContent = res.passed ? '🏅 קִבַּלְתָּ מֶדַלְיָה! 🏅' : '💪 עוֹד קְצָת אִמּוּן';
     banner.classList.remove('hidden');
     $('explain-icon').textContent = res.passed ? '🏆' : '🤗';
-    $('explain-name').textContent = `${res.score} מתוך ${res.total} נכון!`;
+    $('explain-name').textContent = `${res.score} מִתּוֹךְ ${res.total} נָכוֹן!`;
     const text = res.passed ? SAY.TEST_PASSED : SAY.TEST_FAILED;
     $('explain-text').textContent = text;
 
@@ -728,7 +728,7 @@ function createEngine(config) {
     for (let i = 0; i < res.total; i++) row.appendChild(el('span', 'test-slot done', res.results[i] ? '✅' : '❌'));
     demoBox.appendChild(row);
 
-    $('btn-explain-start').textContent = res.passed ? 'ממשיכים!' : 'מתאמנים עוד!';
+    $('btn-explain-start').textContent = res.passed ? 'מַמְשִׁיכִים!' : 'מִתְאַמְּנִים עוֹד!';
     $('btn-explain-cancel').classList.add('hidden');
     openDialog(res.passed ? 'yay' : 'hi');
     speakSoon(text, res.passed ? 900 : 350);
@@ -754,11 +754,13 @@ function createEngine(config) {
     explainCtx = ctx;
     const L = LEVELS[levelId - 1];
     const banner = $('explain-banner');
-    banner.textContent = '🎉 רמה חדשה! 🎉';
+    banner.textContent = '🎉 רָמָה חֲדָשָׁה! 🎉';
     banner.classList.toggle('hidden', !(ctx === 'intro' && levelId > 1));
     $('explain-icon').textContent = L.icon;
-    $('explain-name').textContent = `רמה ${levelId}: ${L.name}`;
-    $('btn-explain-start').textContent = ctx === 'help' ? 'ממשיכים!' : 'מתחילים!';
+    // אין מקום לשורה אחת? השם יורד שלם לשורה הבאה, ולא נשבר באמצע
+    $('explain-name').textContent = `רָמָה ${levelId}: `;
+    $('explain-name').appendChild(el('span', 'whole', L.name));
+    $('btn-explain-start').textContent = ctx === 'help' ? 'מַמְשִׁיכִים!' : 'מַתְחִילִים!';
     $('btn-explain-cancel').classList.add('hidden');
 
     const demoBox = $('explain-demo');

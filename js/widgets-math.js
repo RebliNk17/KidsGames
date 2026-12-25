@@ -38,6 +38,7 @@
     return root;
   }
 
+  const PLACES = ['עֲשָׂרוֹת', 'אֲחָדוֹת']; // שתי העמודות של לוח העשרות
   const SHAPE = {
     tri: '<path d="M50 12 L90 84 L10 84 Z"/>',
     sq: '<rect x="16" y="16" width="68" height="68"/>',
@@ -364,7 +365,7 @@
     const w = el('span', 'o-parity'), p = el('span', 'pairs mini');
     range(1, 2).forEach(() => { const x = el('span', 'pr'); x.append(el('i'), el('i')); p.appendChild(x); });
     if (val === 'odd') { const x = el('span', 'pr alone'); x.appendChild(el('i')); p.appendChild(x); }
-    w.append(p, el('span', 'yn-word', val === 'even' ? 'זוגי' : 'אי זוגי'));
+    w.append(p, el('span', 'yn-word', val === 'even' ? 'זוּגִי' : 'אִי זוּגִי'));
     return w;
   }
   Object.assign(option, {
@@ -486,7 +487,7 @@
     /* בונים מספר מעשרות ומאחדות. עשר אחדות מתאחדות לעשרת אחת */
     tens(q, { visualEl, optionsEl }, api) {
       const n = q.tens.n, mat = el('div', 'mat');
-      const cols = ['עשרות', 'אחדות'].map((name, i) => {
+      const cols = PLACES.map((name, i) => {
         const c = el('div', 'mat-col ' + (i ? 'ones' : 'tens')), b = el('div', 'mat-in');
         c.append(el('span', 'mat-name', name), b);
         mat.appendChild(c);
@@ -514,7 +515,7 @@
         if (tries >= 2) names([t, u]);
         if (tries >= 3 || api.isTest()) names([Math.floor(n / 10), n % 10], true);
       }));
-      const names = (ns, goal) => mat.querySelectorAll('.mat-name').forEach((s, i) => { s.textContent = `${['עשרות', 'אחדות'][i]}: ${ns[i]}`; s.classList.toggle('goal', !!goal); });
+      const names = (ns, goal) => mat.querySelectorAll('.mat-name').forEach((s, i) => { s.textContent = `${PLACES[i]}: ${ns[i]}`; s.classList.toggle('goal', !!goal); });
       done.classList.add('wide');
       // בעברית הכפתור הראשון הוא הימני, והאחדות בצד ימין של המספר
       optionsEl.append(bU, bT, done);

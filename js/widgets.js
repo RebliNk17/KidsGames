@@ -284,7 +284,7 @@ const Widgets = (() => {
     only(v) {
       const w = el('div', 'only-box');
       const ask = el('div', 'only-ask');
-      ask.append(el('span', '', 'רק'), el('span', 'only-e', v.e));
+      ask.append(el('span', '', 'רַק'), el('span', 'only-e', v.e));
       const g = scattered(v.items.map((e, i) => {
         if (e === v.e) return obj(e, i * 50);
         const x = el('span', 'not-it', e);
@@ -413,7 +413,7 @@ const Widgets = (() => {
   }
 
   /* ═══════════ איך נראית תשובה ═══════════ */
-  const YES = { yes: ['👍', 'כן'], no: ['👎', 'לא'] };
+  const YES = { yes: ['👍', 'כֵּן'], no: ['👎', 'לֹא'] };
   const CAT_HUES = ['#7bd66b', '#ffb04d', '#6bc3ff', '#ff8fc0'];
 
   const option = {
@@ -456,7 +456,7 @@ const Widgets = (() => {
   /* כפתור "סיימתי" של תרגילים שמחליטים בהם כמה */
   function doneBtn(onClick) {
     const b = el('button', 'done-btn');
-    b.append(svg('0 0 24 24', '<path d="M4 13l5 5L20 6"/>', 'check'), el('span', '', 'סיימתי'));
+    b.append(svg('0 0 24 24', '<path d="M4 13l5 5L20 6"/>', 'check'), el('span', '', 'סִיַּמְתִּי'));
     b.addEventListener('click', () => onClick(b));
     return b;
   }

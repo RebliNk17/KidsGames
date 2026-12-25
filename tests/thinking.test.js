@@ -18,7 +18,7 @@ LEVELS.forEach(L => {
   if (!L.name || !L.icon || !L.explain || !L.demoSpec || !L.gen) err(`רמה ${L.id}: חסרים שם/אייקון/הסבר/דוגמה/מחולל`);
   if (icons.has(L.icon)) err(`אייקון כפול באלבום: ${L.icon} (רמה ${L.id})`);
   icons.add(L.icon);
-  if (NIKUD.test(L.name + L.explain)) err(`רמה ${L.id}: ניקוד בטקסט`);
+  if (NIKUD.test(L.explain)) err(`רמה ${L.id}: ניקוד בטקסט ההסבר`); // השם דווקא מנוקד, ראה site.test.js
 });
 
 const seenE = {};

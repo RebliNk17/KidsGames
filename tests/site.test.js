@@ -78,6 +78,27 @@ names.forEach(line => {
   title.split(' ').filter(w => !/'$/.test(w) && !/[\u05B0-\u05BC]/.test(w)).forEach(w => err(`${title}: אין ניקוד במילה ${w}`));
 });
 
+/* ─── שמות הרמות, הכותרות והכפתורים של הילדים מנוקדים עד הסוף: אין אות בלי תנועה באמצע מילה, ואין ש בלי נקודה ─── */
+const unpointed = text => (text.match(/[א-ת][א-ת\u05B0-\u05C7']*/g) || []).filter(w => {
+  const L = w.match(/[א-ת][\u05B0-\u05C7]*/g);
+  return L.some((c, i) => {
+    if (c[0] === 'ש' && !/[\u05C1\u05C2]/.test(c)) return true;
+    if (/[\u05B0-\u05BB\u05C7]/.test(c) || c === 'ו\u05BC') return false;          // יש תנועה, או שורוק
+    if (i === L.length - 1) return c[0] === 'ך' || L.length === 1;
+    return !/^[איו]$/.test(c) && !/^ו[\u05B9\u05BC]$/.test(L[i + 1]);                // אם קריאה, או שהתנועה כתובה על הו' הבאה
+  });
+});
+const pointed = (where, text) => { const w = unpointed(text); if (w.length) err(`${where}: חסר ניקוד ב: ${w.join(', ')}`); };
+const GAMES = require('../tools/voice/corpus.js').games();
+let levelNames = 0;
+Object.keys(GAMES).forEach(g => GAMES[g].forEach(L => { levelNames++; pointed(`${g} רמה ${L.id}`, L.name); }));
+// הדף, עד אזור ההורים, בלי כפתור ההתקנה (הוא להורים)
+pointed('index.html', html.slice(html.indexOf('id="screen-who"'), html.indexOf('id="overlay-settings"')).replace(/<!--[\s\S]*?-->|<button id="btn-install"[^>]*>[^<]*|<[^>]*>/g, ' '));
+// מה שהקוד כותב על המסך
+const shown = (f, re) => (code(read(f)).match(re) || []).filter(s => !/להורים/.test(s)).forEach(s => pointed(f, s));
+shown('js/engine.js', /(?:\btoast\(|\.textContent = ).*/g);
+shown('js/app.js', /(?:\btoastHint\(|'card-info'|\btitle: 'ג).*/g);
+
 /* ─── הבובות: כל חלק נמצא בתוך התמונה שלו, חלק שזז יודע סביב מה, ולכל סוג של חלק יש עיצוב ב-css ─── */
 const RIG = require('../js/friends-rig.js'), style = read('css/style.css');
 const STILL = ['body', 'strap'];
@@ -94,4 +115,4 @@ Object.keys(RIG.poses).forEach(name => {
 });
 
 if (fails) { console.error(`✗ ${fails} שגיאות`); process.exit(1); }
-console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${ART.length + FRIENDS.length} תמונות, ${packs.length} חבילות קול`);
+console.log(`✓ האתר שלם: גרסה ${now.version}, ${assets.length} קבצים, ${levelNames} שמות רמות מנוקדים, ${ART.length + FRIENDS.length} תמונות, ${packs.length} חבילות קול`);

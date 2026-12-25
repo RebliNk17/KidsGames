@@ -334,25 +334,25 @@ const Levels = (() => {
 
   const LEVELS = [
     {
-      id: 1, name: 'ספירה עד 3', icon: '🐥',
+      id: 1, name: 'סְפִירָה עַד 3', icon: '🐥',
       explain: talk,
       demo: () => qCount(3, '🐥'),
       gen: () => qCount(ri(1, 3), pick(EMOJIS).e)
     },
     {
-      id: 2, name: 'ספירה עד 5', icon: '🍓',
+      id: 2, name: 'סְפִירָה עַד 5', icon: '🍓',
       explain: talk,
       demo: () => qCount(5, '🍓'),
       gen: () => qCount(ri(3, 5), pick(EMOJIS).e)
     },
     {
-      id: 3, name: 'ספירה עד 10', icon: '⭐',
+      id: 3, name: 'סְפִירָה עַד 10', icon: '⭐',
       explain: talk,
       demo: () => qCount(8, '⭐'),
       gen: () => qCount(ri(5, 10), pick(EMOJIS).e)
     },
     {
-      id: 4, name: 'גדול או קטן?', icon: '🐘',
+      id: 4, name: 'גָּדוֹל אוֹ קָטָן?', icon: '🐘',
       explain: talk,
       demo: () => qCompare(3, 7, 'big'),
       gen: () => {
@@ -363,7 +363,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 5, name: 'חיבור עד 5', icon: '🦆',
+      id: 5, name: 'חִבּוּר עַד 5', icon: '🦆',
       explain: talk,
       demo: () => qAdd(2, 1),
       gen: () => {
@@ -372,7 +372,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 6, name: 'חיבור עד 10', icon: '🐬',
+      id: 6, name: 'חִבּוּר עַד 10', icon: '🐬',
       explain: talk,
       demo: () => qAdd(4, 3),
       gen: () => {
@@ -382,7 +382,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 7, name: 'חיסור עד 5', icon: '🎈',
+      id: 7, name: 'חִסּוּר עַד 5', icon: '🎈',
       explain: talk,
       demo: () => qSub(4, 1),
       gen: () => {
@@ -391,7 +391,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 8, name: 'חיסור עד 10', icon: '🐙',
+      id: 8, name: 'חִסּוּר עַד 10', icon: '🐙',
       explain: talk,
       demo: () => qSub(9, 3),
       gen: () => {
@@ -400,13 +400,13 @@ const Levels = (() => {
       }
     },
     {
-      id: 9, name: 'המספר המתחבא', icon: '🕵️',
+      id: 9, name: 'הַמִּסְפָּר הַמִּתְחַבֵּא', icon: '🕵️',
       explain: talk,
       demo: () => qSeq(3, 2),
       gen: () => qSeq(ri(1, 16), ri(0, 4))
     },
     {
-      id: 10, name: 'בלש החיבור', icon: '🔍',
+      id: 10, name: 'בַּלַּשׁ הַחִבּוּר', icon: '🔍',
       explain: talk,
       demo: () => qMissAdd(3, 5),
       gen: () => {
@@ -415,7 +415,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 11, name: 'חיבור עד 20', icon: '🚀',
+      id: 11, name: 'חִבּוּר עַד 20', icon: '🚀',
       explain: talk,
       demo: () => qAdd(8, 5, 4),
       gen: () => {
@@ -425,7 +425,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 12, name: 'חיסור עד 20', icon: '🦖',
+      id: 12, name: 'חִסּוּר עַד 20', icon: '🦖',
       explain: talk,
       demo: () => qSub(13, 3, 4),
       gen: () => {
@@ -434,7 +434,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 13, name: 'בלש החיסור', icon: '🧩',
+      id: 13, name: 'בַּלַּשׁ הַחִסּוּר', icon: '🧩',
       explain: talk,
       demo: () => qMissSub(8, 5),
       gen: () => {
@@ -444,7 +444,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 14, name: 'שלושה חברים', icon: '🎪',
+      id: 14, name: 'שְׁלוֹשָׁה חֲבֵרִים', icon: '🎪',
       explain: talk,
       demo: () => qChain(2, 3, 1),
       gen: () => {
@@ -454,7 +454,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 15, name: 'עשרות', icon: '🏰',
+      id: 15, name: 'עֲשָׂרוֹת', icon: '🏰',
       explain: talk,
       demo: () => qTens(10, '+', 20),
       gen: () => {
@@ -467,7 +467,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 16, name: 'גדול ועוד קטן', icon: '🦒',
+      id: 16, name: 'גָּדוֹל וְעוֹד קָטָן', icon: '🦒',
       explain: talk,
       demo: () => qTwoDigitSmall(23, '+', 4),
       gen: () => {
@@ -481,7 +481,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 17, name: 'קבוצות שוות', icon: '🍬',
+      id: 17, name: 'קְבוּצוֹת שָׁווֹת', icon: '🍬',
       explain: talk,
       demo: () => qGroups(3, 2),
       gen: () => {
@@ -491,13 +491,13 @@ const Levels = (() => {
       }
     },
     {
-      id: 18, name: 'כפל ראשון', icon: '🧙',
+      id: 18, name: 'כֶּפֶל רִאשׁוֹן', icon: '🧙',
       explain: talk,
       demo: () => qMult(2, 4),
       gen: () => qMult(pick([2, 5, 10]), ri(2, 9))
     },
     {
-      id: 19, name: 'חיבור ענק', icon: '🐳',
+      id: 19, name: 'חִבּוּר עֲנָק', icon: '🐳',
       explain: talk,
       demo: () => qBigAdd(23, 14, false),
       gen: () => {
@@ -507,7 +507,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 20, name: 'אלוף החשבון', icon: '🏆',
+      id: 20, name: 'אַלּוּף הַחֶשְׁבּוֹן', icon: '🏆',
       explain: talk,
       demo: () => qBigAdd(17, 8, true),
       gen: () => {

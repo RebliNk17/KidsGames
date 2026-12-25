@@ -219,22 +219,24 @@ body[data-theme="math"] .world     { background-image: url('../img/worlds/math.w
 .home-header { text-align: center; margin-top: 58px; }
 
 .home-title {
-  font-size: 31.2px;
-  font-size: clamp(30px, 8vw, 44px);
-  font-weight: 700;
+  font-size: 33.5px;
+  font-size: clamp(32px, 8.6vw, 47px);
+  font-weight: 500; /* כל טקסט עם ניקוד: האות העבה סותמת את הנקודות */
+  line-height: 1.35;
   margin: 0;
   color: #fff;
-  text-shadow: 0 3px 0 rgba(30, 60, 130, 0.35), 0 0 14px rgba(30, 60, 130, 0.25);
+  text-shadow: 0 1px 2px rgba(20, 50, 125, 0.6), 0 0 12px rgba(25, 60, 140, 0.5);
 }
 
-.home-title.small { font-size: 27.3px; font-size: clamp(26px, 7vw, 36px); margin: 12px 0 4px; text-align: center; }
+.home-title.small { font-size: 30px; font-size: clamp(28px, 7.7vw, 40px); margin: 8px 0 2px; text-align: center; }
 
 .home-sub {
   color: #ffffff;
-  font-size: 19.5px;
-  font-size: clamp(18px, 5vw, 24px);
-  margin: 8px 0 0;
-  text-shadow: 0 2px 0 rgba(30, 60, 130, 0.35);
+  font-size: 23.4px;
+  font-size: clamp(21px, 6vw, 29px);
+  line-height: 1.35;
+  margin: 4px 0 0;
+  text-shadow: 0 1px 2px rgba(20, 50, 125, 0.6), 0 0 10px rgba(25, 60, 140, 0.45);
 }
 
 .wiggle { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
@@ -265,9 +267,10 @@ body[data-theme="math"] .world     { background-image: url('../img/worlds/math.w
 .chip-btn, .total-stars {
   background: #ffffffe6;
   color: var(--cink);
-  font-size: 17px;
-  font-weight: 700;
-  padding: 8px 14px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 7px 14px;
   border-radius: 18px;
   box-shadow: 0 3px 0 rgba(40, 60, 120, 0.2);
   white-space: nowrap;
@@ -370,13 +373,14 @@ body[data-child="3"] .cards { --u: 188px; --who: 176px; }
 .card-name { font-size: calc((100vw - 88px - var(--who)) / 6.15); font-weight: 500; line-height: 1.38; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); }
 @media (min-width: 440px) { .card-name { font-size: 32px; } }
 body[data-child="3"] .card-name { font-size: 27px; font-size: clamp(22px, 7vw, 32px); line-height: 1.32; }
+.card-info { font-size: 17px; line-height: 1.35; white-space: nowrap; }
 @media (max-height: 625px) { /* כרטיסים נמוכים */
   .card-body { gap: 3px; }
+  .card-info { font-size: 15px; line-height: 1.25; }
   .card-name { line-height: 1.22; }
   body[data-child="3"] .card-name { line-height: 1.26; }
 }
 @media (min-width: 440px) and (max-height: 625px) { .card-name, body[data-child="3"] .card-name { font-size: 27px; } }
-.card-info { font-size: 15px; opacity: 0.95; white-space: nowrap; }
 
 .card-bar { display: block; height: 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.17); overflow: hidden; }
 .card-bar i { display: block; height: 100%; min-width: 12px; border-radius: 8px; background: linear-gradient(180deg, #fff3b0, #ffd23f); }
@@ -535,6 +539,9 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   color: #fff;
 }
 
+.map-top .btn.play { flex: none; font-size: 19px; padding: 7px 12px 10px; }
+@media (max-width: 385px) { .map-top { gap: 7px; } .map-top .btn.play { font-size: 17px; padding: 7px 9px 9px; } }
+
 .map-path { position: relative; flex: none; width: 100%; max-width: 420px; margin: 0 auto 90px; }
 .map-path svg.road { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
 .road-bed { fill: none; stroke: #ffffff; stroke-width: 26; stroke-linecap: round; opacity: 0.8; }
@@ -638,10 +645,11 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   text-align: center;
   background: linear-gradient(135deg, var(--c1), var(--c2));
   color: #fff;
-  font-weight: 700;
-  padding: 10px 12px;
+  font-weight: 500;
+  padding: 7px 12px 9px;
   border-radius: 18px;
-  font-size: 18px;
+  font-size: 21px;
+  line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -699,9 +707,10 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   align-self: center;
   background: #fff3c4;
   color: #8a5a00;
-  font-size: 16px;
-  font-weight: 700;
-  padding: 5px 14px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  padding: 2px 14px 5px;
   border-radius: 14px;
   animation: pulseSoft 1.2s ease-in-out 3;
 }
@@ -1051,7 +1060,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .roomy .think-lock::before { width: 15px; height: 15px; left: -8px; bottom: -3px; }
 .roomy .think-lock::after { width: 9px; height: 9px; left: -17px; bottom: -12px; }
 .roomy .think-ring { width: 44px; height: 44px; min-width: 44px; filter: none; }
-.roomy .think-text { background: none; color: var(--cink); box-shadow: none; padding: 0; font-size: 17px; }
+.roomy .think-text { background: none; color: var(--cink); box-shadow: none; padding: 0; font-size: 18px; }
 
 @keyframes thinkTilt {
   0%, 100% { transform: rotate(-10deg); }
@@ -1061,10 +1070,11 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .think-text {
   background: var(--c1);
   color: #fff;
-  padding: 8px 14px;
+  padding: 5px 14px 7px;
   border-radius: 14px;
-  font-size: 15px;
-  font-weight: bold;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
   box-shadow: 0 3px 8px rgba(40,60,120,0.3);
 }
 
@@ -1090,13 +1100,20 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   transform: translateX(-50%);
   background: #33295ce6;
   color: #fff;
-  padding: 10px 20px;
+  padding: 8px 18px 11px;
   border-radius: 18px;
   font-size: 17px;
+  font-size: clamp(16px, 4.55vw, 21px);
+  line-height: 1.4;
+  text-align: center;
   z-index: 30;
-  white-space: nowrap;
+  width: max-content; /* שורה אחת, ורק מה שלא נכנס במסך צר יורד שורה */
+  max-width: calc(100vw - 20px);
   animation: toastIn 0.25s ease;
 }
+
+/* בזמן משחק ההודעה עומדת מעל בועת המחשבה, ולא מסתירה אותה */
+#screen-game.roomy:not(.hidden) ~ .toast { bottom: 120px; bottom: calc(var(--m) * 0.42 + 74px); }
 
 @keyframes toastIn {
   from { transform: translateX(-50%) translateY(14px); opacity: 0; }
@@ -1138,9 +1155,10 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .explain-banner {
   background: linear-gradient(135deg, #ffd23f, #ff8a3d);
   color: #7a3c00;
-  font-size: 22px;
-  font-weight: bold;
-  padding: 10px;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.3;
+  padding: 6px 10px 9px;
   border-radius: 18px;
   margin-bottom: 10px;
   animation: pulseSoft 1.2s ease-in-out infinite;
@@ -1162,7 +1180,8 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 
 .explain-icon { font-size: 72px; line-height: 1.15; animation: mascotJump 1s ease; }
 
-.explain-name { color: var(--c1); margin: 6px 0 10px; font-size: 26px; }
+.explain-name { color: var(--cink); margin: 2px 0 10px; font-size: 28px; font-weight: 500; line-height: 1.35; }
+.explain-name .whole { display: inline-block; }
 
 .explain-demo {
   background: #ffffff;
@@ -1194,9 +1213,9 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
   .explain-body { padding-top: 14px; }
   .explain-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
   .explain-head .explain-icon { font-size: 50px; flex: none; }
-  .explain-head .explain-name { margin: 0; font-size: 23px; text-align: right; }
+  .explain-head .explain-name { margin: 0; font-size: 24px; text-align: right; }
   .explain-text { margin-bottom: 6px; }
-  .explain-buttons .btn.big { font-size: 18px; padding: 12px 18px; }
+  .explain-buttons .btn.big { font-size: 20px; padding: 8px 16px 11px; }
 }
 
 /* כפתורים כלליים */
@@ -1213,7 +1232,8 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 
-.btn.big { font-size: 19px; padding: 14px 24px; border-radius: 20px; }
+.btn.big, .btn.play { font-size: 21px; font-weight: 500; line-height: 1.35; }
+.btn.big { padding: 11px 18px 14px; border-radius: 20px; }
 
 .btn.go {
   background: linear-gradient(135deg, #34c759, #2aa64a);
@@ -1466,6 +1486,12 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 
 .demo-main { font-size: 31.2px; font-size: clamp(30px, 8vw, 42px); font-weight: bold; color: var(--cink); line-height: 1.4; }
 .demo-sub { font-size: 14px; color: #7a6aa8; }
+
+/* הרמות שבמבחן: רשימה, תמונה ולידה השם, כדי שיהיה מקום לשם גדול */
+.level-list { display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 350px; direction: rtl; }
+.level-list .demo-card { flex-direction: row; gap: 12px; padding: 3px 14px; text-align: right; }
+.level-list .demo-main { flex: none; font-size: 29px; line-height: 1.35; }
+.level-list .demo-sub { font-size: 21px; color: var(--cink); }
 
 /* נקודה לכל הברה (כרטיס ההברות בחלון ההסבר) */
 .syl-dots { font-size: 20px; letter-spacing: 8px; color: var(--c1); direction: ltr; margin-top: 2px; }
