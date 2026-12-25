@@ -107,8 +107,8 @@ const LettersLevels = (() => {
   /* האם שתי אותיות נשמעות אותו דבר (כולל אות וצורתה הסופית) */
   const sameSound = (a, b) => regOf(a) === regOf(b) || (!!sgOf(a) && sgOf(a) === sgOf(b));
 
-  /* שם האות להקראה: "מֵם", ולצורה סופית - "מֵם סופית" */
-  const letterName = ch => finToReg[ch] ? byChar[finToReg[ch]].sname + ' סופית' : byChar[ch].sname;
+  /* שם האות להקראה: {אות מ} היא הקלטה של השם "מֵם" (ראה js/voice.js), ולצורה סופית - "מֵם סופית" */
+  const letterName = ch => finToReg[ch] ? `{אות ${finToReg[ch]}} סופית` : `{אות ${ch}}`;
 
   /* אותיות דומות חזותית - לרמת "אותיות דומות" ולמסיחים בתרגילי כתיב */
   const LOOKALIKE = {
@@ -268,7 +268,11 @@ const LettersLevels = (() => {
      prompt (טקסט על המסך - בלי המילה!), speech (הקראה), hint, revealSpeech,
      answer, options, visual, word */
 
-  const REVEAL_LETTER = 'התשובה הנכונה מהבהבת! לחץ עליה ונמשיך.';
+  /* המשפטים שחוזרים (מוקלטים פעם אחת) */
+  const HERE = 'הנה התשובה! תלחץ עליה.';
+  const SLOW = 'תגיד את המילה לאט. מה שומעים קודם?';
+  const TO_END = 'תגיד את המילה לאט. מה שומעים בסוף?';
+  const READ = 'תקרא לאט, הברה אחרי הברה.';
   const SYL_HE = { 1: 'הברה אחת', 2: 'שתי הברות', 3: 'שלוש הברות' };
   const namesOf = ws => ws.map(x => x.w).join(', ');
 
@@ -279,9 +283,9 @@ const LettersLevels = (() => {
       kind: 'pick', type: 'find', key: `first:${w.w}`,
       optStyle: 'letter',
       prompt: 'באיזו אות מתחילה המילה?',
-      speech: `מצא את האות של ${w.w}! ${w.w}.`,
-      hint: `תגיד לאט: ${w.w}. איזה צליל שומעים בהתחלה? חפש את האות שלו.`,
-      revealSpeech: REVEAL_LETTER,
+      speech: `באיזו אות מתחילה המילה ${w.w}?`,
+      hint: SLOW,
+      revealSpeech: HERE,
       answer: ch,
       options: shuffle([ch, ...distractorLetters(ch, optCount - 1, { pool, lookalikes })]),
       visual: { type: 'emoji', e: w.e },
@@ -295,9 +299,9 @@ const LettersLevels = (() => {
       kind: 'pick', type: 'first', key: `first:${w.w}`,
       optStyle: 'letter',
       prompt: 'באיזו אות מתחילה המילה?',
-      speech: `באיזו אות מתחילה המילה ${w.w}? תגיד לאט: ${w.w}.`,
-      hint: `תגיד ${w.w} לאט לאט, ותעצור אחרי הצליל הראשון. חפש את האות שלו.`,
-      revealSpeech: REVEAL_LETTER,
+      speech: `באיזו אות מתחילה המילה ${w.w}?`,
+      hint: SLOW,
+      revealSpeech: HERE,
       answer: w.first,
       options: shuffle([w.first, ...distractorLetters(w.first, optCount - 1)]),
       visual: { type: 'emoji', e: w.e },
@@ -307,15 +311,13 @@ const LettersLevels = (() => {
 
   /* האות הסוגרת (המסיחים בצורת סוף-מילה: ך ם ן ף ץ) */
   function qLast(w, optCount = 4) {
-    const isFinal = !!finToReg[w.last];
     return {
       kind: 'pick', type: 'last', key: `last:${w.w}`,
       optStyle: 'letter',
       prompt: 'באיזו אות נגמרת המילה?',
-      speech: `באיזו אות נגמרת המילה ${w.w}? תקשיב עד הסוף: ${w.w}.`,
-      hint: `תגיד ${w.w} לאט לאט, ותקשיב טוב לצליל האחרון.` +
-        (isFinal ? ' זכור: בסוף מילה יש אותיות עם צורה מיוחדת!' : ''),
-      revealSpeech: REVEAL_LETTER,
+      speech: `באיזו אות נגמרת המילה ${w.w}?`,
+      hint: TO_END,
+      revealSpeech: HERE,
       answer: w.last,
       options: shuffle([w.last, ...distractorLetters(w.last, optCount - 1, { pool: END_CHARS })]),
       visual: { type: 'emoji', e: w.e },
@@ -333,10 +335,10 @@ const LettersLevels = (() => {
       optStyle: 'letter',
       prompt: showFinal ? 'של איזו אות הצורה הסופית הזאת?' : 'מצא את הצורה הסופית!',
       speech: showFinal
-        ? `זאת ${letterName(pair.fin)}, שבאה רק בסוף מילה. של איזו אות רגילה היא? הן דומות!`
-        : `זאת האות ${letterName(pair.reg)}. בסוף מילה יש לה צורה מיוחדת. מצא אותה! הן דומות!`,
-      hint: 'תסתכל טוב על הצורה: האות הסופית דומה מאוד לאות הרגילה שלה.',
-      revealSpeech: REVEAL_LETTER,
+        ? `${letterName(pair.fin)}. איפה האות ${letterName(pair.reg)}?`
+        : `${letterName(pair.reg)}. איפה האות ${letterName(pair.fin)}?`,
+      hint: 'תסתכל על הצורה.',
+      revealSpeech: HERE,
       answer,
       options: shuffle([answer, ...distract]),
       visual: { type: 'bigGlyph', text: showFinal ? pair.fin : pair.reg }
@@ -349,9 +351,9 @@ const LettersLevels = (() => {
       kind: 'pick', type: 'syl', key: `syl:${w.w}`,
       optStyle: 'num',
       prompt: 'כמה הברות יש במילה?',
-      speech: `כמה הברות יש במילה ${w.w}? תגיד אותה לאט, חלק חלק: ${w.w}!`,
-      hint: `לחץ על הרמקול לשמוע לאט. תגיד ${w.w} חלק אחרי חלק, וספור את החלקים.`,
-      revealSpeech: `במילה ${w.w} יש ${SYL_HE[w.syl]}. לחץ על המספר ${w.syl}!`,
+      speech: `כמה הברות יש במילה ${w.w}?`,
+      hint: `${w.w}. תופף על כל חלק.`,
+      revealSpeech: `${w.syl}! לחץ על ${w.syl}.`,
       replayRate: 0.6,
       answer: w.syl,
       options: shuffle([1, 2, 3]),
@@ -369,9 +371,9 @@ const LettersLevels = (() => {
       kind: 'pick', type: 'startsWith', key: `sw:${w.w}`,
       optStyle: 'emoji',
       prompt: 'איזו תמונה מתחילה באות הזאת?',
-      speech: `הנה האות ${name}. איזו תמונה מתחילה באות ${name}? ${namesOf(opts)}.`,
-      hint: `תגיד את השם של כל תמונה לאט: ${namesOf(opts)}. איזו מהן מתחילה בצליל של ${name}?`,
-      revealSpeech: `המילה ${w.w} מתחילה באות ${name}! לחץ על התמונה של ${w.w}.`,
+      speech: `מה מתחיל באות ${name}? ${namesOf(opts)}.`,
+      hint: `${SLOW} ${namesOf(opts)}.`,
+      revealSpeech: `${w.w}! ${HERE}`,
       answer: w.e,
       options: opts.map(x => x.e),
       visual: { type: 'bigGlyph', text: ch },
@@ -388,9 +390,9 @@ const LettersLevels = (() => {
       kind: 'pick', type: 'endsWith', key: `ew:${w.w}`,
       optStyle: 'emoji',
       prompt: 'איזו תמונה נגמרת באות הזאת?',
-      speech: `הנה האות ${name}. איזו תמונה נגמרת באות ${name}? ${namesOf(opts)}.`,
-      hint: `תגיד כל מילה עד הסוף: ${namesOf(opts)}. איזו מהן נגמרת בצליל של ${name}?`,
-      revealSpeech: `המילה ${w.w} נגמרת באות ${name}! לחץ על התמונה של ${w.w}.`,
+      speech: `מה נגמר באות ${name}? ${namesOf(opts)}.`,
+      hint: `${TO_END} ${namesOf(opts)}.`,
+      revealSpeech: `${w.w}! ${HERE}`,
       answer: w.e,
       options: opts.map(x => x.e),
       visual: { type: 'bigGlyph', text: ch },
@@ -403,14 +405,13 @@ const LettersLevels = (() => {
     let mate = draw('ss:' + w.first, startingWith(w.first));
     if (mate === w) mate = draw('ss:' + w.first, startingWith(w.first));
     const opts = shuffle([mate, ...wordDistractorsBySound(w.first, 'first', 2, [w, mate])]);
-    const name = letterName(w.first);
     return {
       kind: 'pick', type: 'sameStart', key: `ss:${w.w}:${mate.w}`,
       optStyle: 'emoji',
       prompt: 'איזו תמונה מתחילה באותה אות?',
-      speech: `${w.w}. איזו תמונה מתחילה באותה אות כמו ${w.w}? ${namesOf(opts)}.`,
-      hint: `המילה ${w.w} מתחילה באות ${name}. תגיד לאט: ${namesOf(opts)}. איזו מהן גם מתחילה באות ${name}?`,
-      revealSpeech: `${w.w} וגם ${mate.w} מתחילות באות ${name}! לחץ על התמונה של ${mate.w}.`,
+      speech: `מה מתחיל כמו ${w.w}? ${namesOf(opts)}.`,
+      hint: `${SLOW} ${w.w}.`,
+      revealSpeech: `${w.w}, ${mate.w}! ${HERE}`,
       answer: mate.e,
       options: opts.map(x => x.e),
       visual: { type: 'emoji', e: w.e },
@@ -427,9 +428,9 @@ const LettersLevels = (() => {
       kind: 'pick', type: 'sylPick', key: `sp:${w.w}`,
       optStyle: 'emoji',
       prompt: `לאיזו תמונה יש ${SYL_HE[n]}?`,
-      speech: `לאיזו תמונה יש ${SYL_HE[n]}? ${namesOf(opts)}. תגיד כל מילה לאט, וספור את החלקים.`,
-      hint: `תגיד לאט וספור: ${namesOf(opts)}. לאיזו מהן יש ${SYL_HE[n]}?`,
-      revealSpeech: `במילה ${w.w} יש ${SYL_HE[n]}! לחץ על התמונה של ${w.w}.`,
+      speech: `איפה יש ${SYL_HE[n]}? ${namesOf(opts)}.`,
+      hint: `תופף על כל חלק. ${namesOf(opts)}.`,
+      revealSpeech: `${w.w}! ${HERE}`,
       replayRate: 0.7,
       answer: w.e,
       options: opts.map(x => x.e),
@@ -440,15 +441,14 @@ const LettersLevels = (() => {
 
   /* קריאת מילה ← תמונה */
   function qReadWord(w, optCount, poolLens) {
-    const kwOfFirst = byChar[w.first].kws[0].w;
     const distract = wordDistractors(w, optCount - 1, poolLens);
     return {
       kind: 'pick', type: 'read', key: `read:${w.w}`,
       optStyle: 'emoji',
-      prompt: 'קרא את המילה ומצא את התמונה!',
-      speech: 'קרא את המילה שעל המסך, לאט, אות אחרי אות. ואז לחץ על התמונה הנכונה!',
-      hint: `המילה מתחילה באותה אות כמו ${kwOfFirst}. קרא עוד פעם, לאט.`,
-      revealSpeech: `המילה היא ${w.w}! לחץ על התמונה של ${w.w}.`,
+      prompt: 'תקרא את המילה, ותמצא את הציור.',
+      speech: 'תקרא את המילה, ותמצא את הציור.',
+      hint: READ,
+      revealSpeech: `${w.w}! ${HERE}`,
       answer: w.e,
       options: shuffle([w.e, ...distract.map(x => x.e)]),
       visual: { type: 'wordCard', units: w.u },
@@ -459,14 +459,13 @@ const LettersLevels = (() => {
   /* תמונה ← המילה הכתובה */
   function qPickWord(w, optCount, poolLens) {
     const distract = wordDistractors(w, optCount - 1, poolLens);
-    const kwOfFirst = byChar[w.first].kws[0].w;
     return {
       kind: 'pick', type: 'pickWord', key: `pw:${w.w}`,
       optStyle: 'word',
       prompt: 'איפה כתובה המילה ששמעת?',
-      speech: `מצא איפה כתוב ${w.w}! קרא את המילים לאט - יש מילים שמנסות לבלבל אותך.`,
-      hint: `${w.w} מתחיל כמו ${kwOfFirst}. אבל שים לב - קרא את כל המילה, לא רק את ההתחלה!`,
-      revealSpeech: `המילה ${w.w} מהבהבת! לחץ עליה.`,
+      speech: `איפה כתוב ${w.w}?`,
+      hint: READ,
+      revealSpeech: HERE,
       answer: w.w,
       options: shuffle([w.w, ...distract.map(x => x.w)]),
       visual: { type: 'emoji', e: w.e },
@@ -496,21 +495,13 @@ const LettersLevels = (() => {
     const atEnd = idx === w.len - 1;
     const pool = where === 'final' ? FINAL_GLYPHS : atEnd ? END_CHARS : ALL_CHARS;
     const distract = distractorLetters(answer, 3, { pool, lookalikes: !atEnd });
-    const speech = {
-      final: `המילה ${w.w} איבדה את האות האחרונה שלה - וזאת אות סופית! תגיד ${w.w} עד הסוף, ומצא את האות הסופית שחסרה.`,
-      first: `המילה ${w.w} איבדה את האות הראשונה! תגיד לאט ${w.w}. איזה צליל שומעים ראשון? מצא את האות שלו.`,
-      last: `המילה ${w.w} איבדה את האות האחרונה! תגיד ${w.w} עד הסוף. איזה צליל שומעים אחרון? מצא את האות שלו.`,
-      middle: `למילה ${w.w} חסרה אות באמצע! תגיד ${w.w} לאט, צליל אחרי צליל, ומצא איזה צליל נשאר בלי אות.`,
-      any: `אוי לא! המילה ${w.w} איבדה אות! תגיד לאט ${w.w}, ומצא איזו אות חסרה.`
-    }[where];
     return {
       kind: 'pick', type: 'missing', where, key: `miss:${w.w}:${idx}`,
       optStyle: 'letter',
       prompt: MISSING_PROMPT[where],
-      speech,
-      hint: `תגיד ${w.w} לאט, צליל צליל, והצבע על כל אות. איפה הצליל שאין לו אות?` +
-        (atEnd && finToReg[answer] ? ' זכור: בסוף מילה יש אותיות עם צורה מיוחדת!' : ''),
-      revealSpeech: `האות החסרה מהבהבת! לחץ עליה ונשלים את המילה ${w.w}.`,
+      speech: `איזו אות חסרה במילה ${w.w}?`,
+      hint: where === 'first' ? SLOW : atEnd ? TO_END : 'תגיד את המילה לאט. איזה צליל חסר?',
+      revealSpeech: HERE,
       answer,
       options: shuffle([answer, ...distract]),
       visual: { type: 'wordCard', units: w.u, blankIdx: idx, emoji: w.e },
@@ -535,11 +526,9 @@ const LettersLevels = (() => {
     const kHe = K_HE[k] || `${k} אותיות`;
     return {
       kind: 'build', type: 'build', key: `build:${w.w}:${blanks.join('')}`,
-      prompt: full ? 'בנה את המילה ששמעת!' : `השלם את המילה - חסרות ${kHe}!`,
-      speech: full
-        ? `בנה את המילה ${w.w}! לחץ על האותיות לפי הסדר: מה הצליל הראשון של ${w.w}?`
-        : `למילה ${w.w} חסרות ${kHe}! תגיד ${w.w} לאט, ושים כל אות במקום שלה: לחץ לפי הסדר, או גרור אות למשבצת שלה.`,
-      hint: `תגיד ${w.w} לאט, צליל אחרי צליל. האות הראשונה שחסרה באה קודם, ואחריה הבאות בתור.`,
+      prompt: full ? 'תבנה את המילה ששמעת!' : `תשלים את המילה - חסרות ${kHe}!`,
+      speech: full ? `תבנה את המילה ${w.w}.` : `תשלים את המילה ${w.w}.`,
+      hint: full ? SLOW : 'תגיד את המילה לאט. איזה צליל חסר?',
       answer: w.u.join(''),
       options: [],
       build: { units: w.u, tiles, given, missing: k },
@@ -560,55 +549,55 @@ const LettersLevels = (() => {
   const LEVELS = [
     {
       id: 1, name: 'אותיות ראשונות', icon: '🦁',
-      explain: 'שלום חבר! היום נכיר חמש אותיות. לכל אות יש צליל משלה! תשמע מילה, תגיד אותה לאט, ומצא את האות שהמילה מתחילה בה. לחץ על הכרטיסים שלמעלה כדי לשמוע כל אות!',
+      explain: 'אותיות חדשות: {אות א}, {אות ב}, {אות ג}, {אות ד}, {אות ה}. תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: letterCards(SET1),
       gen: () => qFindLetter(draw('L1', SET1), SET1, 3)
     },
     {
       id: 2, name: 'עוד אותיות', icon: '🌹',
-      explain: 'חמש אותיות חדשות! תקשיב טוב לצליל שבתחילת המילה - הוא יגלה לך את האות. לחץ על הכרטיסים כדי להכיר אותן!',
+      explain: 'אותיות חדשות: {אות ו}, {אות ז}, {אות ח}, {אות ט}, {אות י}.',
       demoSpec: letterCards(SET2),
       gen: () => qFindLetter(draw('L2', SET2), SET2, 3)
     },
     {
       id: 3, name: 'אותיות באמצע', icon: '⚽',
-      explain: 'עוד שש אותיות חדשות! אתה כבר מכיר המון. לחץ על הכרטיסים לשמוע אותן.',
+      explain: 'אותיות חדשות: {אות כ}, {אות ל}, {אות מ}, {אות נ}, {אות ס}, {אות ע}.',
       demoSpec: letterCards(SET3),
       gen: () => qFindLetter(draw('L3', SET3), SET3, 3)
     },
     {
       id: 4, name: 'אותיות אחרונות', icon: '🍎',
-      explain: 'האותיות האחרונות! אחרי הרמה הזאת תכיר את כל האלף בית. איזה גיבור!',
+      explain: 'אותיות חדשות: {אות פ}, {אות צ}, {אות ק}, {אות ר}, {אות ש}, {אות ת}.',
       demoSpec: letterCards(SET4),
       gen: () => qFindLetter(draw('L4', SET4), SET4, 3)
     },
     {
       id: 5, name: 'כל האותיות', icon: '🎨',
-      explain: 'וואו! עכשיו משחקים עם כל האותיות של האלף בית בערבוב! תקשיב למילה ומצא את האות שלה.',
+      explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: letterCards(['א', 'י', 'מ', 'ק', 'ת']),
       gen: () => qFindLetter(draw('L5', ALL_CHARS), ALL_CHARS, 4)
     },
     {
       id: 6, name: 'אותיות דומות', icon: '👀',
-      explain: 'יש אותיות שנראות כמעט אותו דבר, כמו תאומות! תסתכל טוב טוב על הצורה לפני שאתה בוחר. עיניים חדות!',
+      explain: 'תסתכל טוב! תסתכל על הצורה.',
       demoSpec: { type: 'pairCards', pairs: [['ב', 'כ'], ['ד', 'ר'], ['ה', 'ח']], speakKeywords: true },
       gen: () => qFindLetter(draw('L6', LOOK_KEYS), ALL_CHARS, 3, { lookalikes: true })
     },
     {
       id: 7, name: 'האות הפותחת', icon: '📣',
-      explain: 'עכשיו עם המון מילים חדשות! תשמע מילה, תגיד אותה לאט לאט, ותקשיב איזה צליל שומעים ראשון. הצליל הראשון מגלה את האות הפותחת!',
+      explain: 'באיזו אות מתחילה המילה כלב? תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'wordSound', items: [{ word: 'כלב', highlight: 'first' }, { word: 'שמש', highlight: 'first' }] },
       gen: () => qFirst(draw('L7', WORDS), 4)
     },
     {
       id: 8, name: 'האות הסוגרת', icon: '🔔',
-      explain: 'עכשיו מקשיבים דווקא לסוף! תגיד את המילה עד הסוף, ותקשיב לצליל האחרון. הצליל האחרון מגלה את האות הסוגרת!',
+      explain: 'באיזו אות נגמרת המילה ספר? תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'wordSound', items: [{ word: 'ספר', highlight: 'last' }, { word: 'דג', highlight: 'last' }] },
       gen: () => qLast(draw('L8', LAST_PLAIN), 4)
     },
     {
       id: 9, name: 'אותיות סופיות', icon: '🎭',
-      explain: 'סוד מגניב: לחמש אותיות יש עוד צורה, שמופיעה רק בסוף מילה! תסתכל על הזוגות - רואה כמה הם דומים? כשמילה נגמרת באחת האותיות האלה, בוחרים את הצורה הסופית שלה.',
+      explain: 'באיזו אות נגמרת המילה בלון? {אות נ} סופית! תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: [
         { type: 'pairCards', pairs: FINALS.map(f => [f.reg, f.fin]), speakKeywords: false },
         { type: 'wordSound', items: [{ word: 'בלון', highlight: 'last' }, { word: 'מים', highlight: 'last' }] }
@@ -621,13 +610,13 @@ const LettersLevels = (() => {
     },
     {
       id: 10, name: 'הברות', icon: '🎶',
-      explain: 'כל מילה בנויה מחלקים קטנים שנקראים הברות. תגיד את המילה לאט לאט, ותרגיש איך היא נשברת לחלקים. במילה בננה יש שלוש הברות! תשמע מילה, תגיד אותה לאט, וספור את ההברות.',
+      explain: 'כמה הברות יש במילה בננה? תופף על כל חלק.',
       demoSpec: { type: 'syllables', words: ['דג', 'ספר', 'בננה'] },
       gen: () => qSyllables(draw('L10', SYL_WORDS))
     },
     {
       id: 11, name: 'פותחת או סוגרת?', icon: '🎯',
-      explain: 'עכשיו צריך להקשיב טוב לשאלה! לפעמים אשאל באיזו אות המילה מתחילה, ולפעמים באיזו אות היא נגמרת. תקשיב מה שואלים, ואז תגיד את המילה לאט. ואל תשכח את האותיות הסופיות!',
+      explain: 'תקשיב טוב! באיזו אות מתחילה המילה כלב? באיזו אות נגמרת המילה בלון?',
       demoSpec: { type: 'wordSound', items: [{ word: 'כלב', highlight: 'first' }, { word: 'בלון', highlight: 'last' }] },
       gen: () => mix([
         [9, () => qFirst(draw('L11a', WORDS), 4)],
@@ -637,7 +626,7 @@ const LettersLevels = (() => {
     },
     {
       id: 12, name: 'מי מתחיל באות?', icon: '🔎',
-      explain: 'עכשיו הפוך! אני אגיד לך אות, ואתה תמצא את התמונה שהמילה שלה מתחילה באות הזאת. תגיד את השם של כל תמונה לאט, ותקשיב לצליל הראשון.',
+      explain: 'מה מתחיל באות {אות כ}? כלב, כוכב, כדור! תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'letterWords', ch: 'כ', words: ['כלב', 'כוכב', 'כדור'], where: 'first' },
       gen: () => mix([
         [13, () => qStartsWith(draw('L12a', START_POOL))],
@@ -646,7 +635,7 @@ const LettersLevels = (() => {
     },
     {
       id: 13, name: 'מי נגמר באות?', icon: '🎪',
-      explain: 'ועכשיו עם הסוף! אני אגיד לך אות, ואתה תמצא את התמונה שהמילה שלה נגמרת באות הזאת. תגיד כל מילה עד הסוף, ותקשיב לצליל האחרון. זכור את האותיות הסופיות!',
+      explain: 'מה נגמר באות {אות נ}? בלון, שעון, ליצן! תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'letterWords', ch: 'ן', words: ['בלון', 'שעון', 'ליצן'], where: 'last' },
       gen: () => mix([
         [15, () => qEndsWith(draw('L13a', END_POOL))],
@@ -656,7 +645,7 @@ const LettersLevels = (() => {
     },
     {
       id: 14, name: 'עוד הברות', icon: '🥁',
-      explain: 'עוד משחק הברות! לפעמים תספור כמה הברות יש במילה, ולפעמים אני אגיד מספר, ואתה תמצא את התמונה שיש לה בדיוק כל כך הרבה הברות. תגיד כל מילה לאט לאט, וספור.',
+      explain: 'כמה הברות יש במילה מתנה? תופף על כל חלק.',
       demoSpec: { type: 'syllables', words: ['סוס', 'כובע', 'מתנה'] },
       gen: () => mix([
         [1, () => qSyllables(draw('L14a', SYL_HARD))],
@@ -665,49 +654,49 @@ const LettersLevels = (() => {
     },
     {
       id: 15, name: 'משלימים אות סופית', icon: '🧩',
-      explain: 'עכשיו מרכיבים מילים! רואים את המילה עם התמונה שלה, אבל האות האחרונה ברחה - וזאת אות סופית. תגיד את המילה עד הסוף, תקשיב לצליל האחרון, ומצא את האות הסופית שחסרה.',
+      explain: 'איזו אות חסרה במילה בלון? תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'missingDemo', word: 'בלון', idx: 3 },
       gen: () => qMissing(draw('L15', SHORT_FINAL), 'final')
     },
     {
       id: 16, name: 'משלימים אות פותחת', icon: '🚀',
-      explain: 'הפעם האות הראשונה של המילה חסרה. תגיד את המילה לאט, תקשיב לצליל הראשון, ושים במקום הריק את האות שלו.',
+      explain: 'איזו אות חסרה במילה כלב? תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'missingDemo', word: 'כלב', idx: 0 },
       gen: () => qMissing(draw('L16', LEN23), 'first')
     },
     {
       id: 17, name: 'משלימים אות סוגרת', icon: '🏁',
-      explain: 'עכשיו האות האחרונה חסרה. תגיד את המילה עד הסוף, ותמצא את האות של הצליל האחרון. זכור: בסוף מילה יש אותיות עם צורה מיוחדת!',
+      explain: 'איזו אות חסרה במילה ספר? תגיד את המילה לאט. מה שומעים בסוף?',
       demoSpec: { type: 'missingDemo', word: 'ספר', idx: 2 },
       gen: () => qMissing(draw('L17', LEN23), 'last')
     },
     {
       id: 18, name: 'משלימים אות באמצע', icon: '🍩',
-      explain: 'הכי מאתגר: האות שחסרה מתחבאת באמצע המילה! תגיד את המילה לאט, צליל אחרי צליל, והצבע על כל אות. איפה הצליל שאין לו אות?',
+      explain: 'איזו אות חסרה במילה כלב? תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'missingDemo', word: 'כלב', idx: 1 },
       gen: () => qMissing(draw('L18', LEN34), 'middle')
     },
     {
       id: 19, name: 'שתי אותיות חסרות', icon: '✌️',
-      explain: 'עכשיו ברחו שתי אותיות! רואים את המילה עם התמונה, ושתי משבצות ריקות. תגיד את המילה לאט, ושים כל אות במקום שלה: אפשר ללחוץ על האותיות לפי הסדר, או לגרור אות עם האצבע למשבצת שלה.',
+      explain: 'תשלים את המילה כלב. תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'buildDemo', word: 'כלב', given: [1] },
       gen: () => qBuild(draw('L19', LEN34), 2)
     },
     {
       id: 20, name: 'בונים מילים קצרות', icon: '🧱',
-      explain: 'עכשיו אתה הבנאי! תשמע מילה, ובנה אותה בעצמך מההתחלה: לחץ על האותיות לפי הסדר, מהצליל הראשון ועד האחרון. אפשר גם לגרור כל אות למשבצת שלה.',
+      explain: 'תבנה את המילה דג. תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'buildDemo', word: 'דג' },
       gen: () => qBuild(draw('L20', LEN23))
     },
     {
       id: 21, name: 'קוראים מילים!', icon: '📖',
-      explain: 'הרגע הכי גדול - אתה קורא מילה אמיתית, בלי שאומרים לך אותה! תסתכל על כל אות, תגיד את הצליל שלה, וחבר את הצלילים ביחד למילה אחת. ואז מצא את התמונה של המילה.',
+      explain: 'תקרא את המילה, ותמצא את הציור. תקרא לאט, הברה אחרי הברה. דג!',
       demoSpec: { type: 'wordReveal', word: 'דג' },
       gen: () => qReadWord(draw('L21', LEN2), 3, [2, 3])
     },
     {
       id: 22, name: 'קוראים מילים גדולות', icon: '📚',
-      explain: 'עכשיו מילים עם שלוש וארבע אותיות! קרא לאט, צליל אחרי צליל, ואז חבר הכול למילה אחת.',
+      explain: 'תקרא את המילה, ותמצא את הציור. תקרא לאט, הברה אחרי הברה. כוכב!',
       demoSpec: { type: 'wordReveal', word: 'כוכב' },
       gen: () => mix([
         [3, () => qReadWord(draw('L22a', LEN3), 4, [2, 3, 4])],
@@ -716,49 +705,49 @@ const LettersLevels = (() => {
     },
     {
       id: 23, name: 'מהתמונה למילה', icon: '🖼️',
-      explain: 'הפוך על הפוך! רואים תמונה - ומחפשים את המילה הכתובה שלה. קרא את כל המילים לאט. זהירות: יש מילים דומות שמנסות לבלבל!',
+      explain: 'איפה כתוב גמל? תקרא לאט, הברה אחרי הברה.',
       demoSpec: { type: 'wordReveal', word: 'גמל' },
       gen: () => qPickWord(draw('L23', LEN234), 3, [2, 3, 4])
     },
     {
       id: 24, name: 'אות חסרה במילה ארוכה', icon: '🧭',
-      explain: 'גם המילים הארוכות מאבדות אותיות - ובכל מקום! תגיד את המילה לאט, והצבע על כל אות עד שתמצא את החור.',
+      explain: 'איזו אות חסרה במילה חתול? תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'missingDemo', word: 'חתול', idx: 2 },
       gen: () => qMissing(draw('L24', LEN45), 'any')
     },
     {
       id: 25, name: 'שתיים חסרות במילה ארוכה', icon: '🔦',
-      explain: 'מילים ארוכות עם שתי אותיות חסרות! תגיד את המילה לאט, ושים כל אות במקום שלה - בלחיצה לפי הסדר, או בגרירה למשבצת.',
+      explain: 'תשלים את המילה בלון. תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'buildDemo', word: 'בלון', given: [0, 2] },
       gen: () => qBuild(draw('L25', LEN45), 2)
     },
     {
       id: 26, name: 'שלוש אותיות חסרות', icon: '🔥',
-      explain: 'שלוש אותיות ברחו מהמילה! רק אחת או שתיים נשארו לעזור לך. תגיד את המילה לאט לאט, צליל אחרי צליל, ומלא את המשבצות לפי הסדר.',
+      explain: 'תשלים את המילה חתול. תגיד את המילה לאט. איזה צליל חסר?',
       demoSpec: { type: 'buildDemo', word: 'חתול', given: [1] },
       gen: () => qBuild(draw('L26', LEN45), 3)
     },
     {
       id: 27, name: 'בונים מילים ארוכות', icon: '🏗️',
-      explain: 'בנאי מומחה! עכשיו בונים לבד מילים של ארבע וחמש אותיות. תגיד את המילה לאט, ולחץ על האותיות לפי הסדר.',
+      explain: 'תבנה את המילה בלון. תגיד את המילה לאט. מה שומעים קודם?',
       demoSpec: { type: 'buildDemo', word: 'בלון' },
       gen: () => qBuild(draw('L27', LEN45))
     },
     {
       id: 28, name: 'קוראים מילים ענקיות', icon: '🔭',
-      explain: 'מילים של ארבע וחמש אותיות - וקוראים אותן לבד! קרא לאט, צליל אחרי צליל, ואז מצא את התמונה.',
+      explain: 'תקרא את המילה, ותמצא את הציור. תקרא לאט, הברה אחרי הברה. טלפון!',
       demoSpec: { type: 'wordReveal', word: 'טלפון' },
       gen: () => qReadWord(draw('L28', LEN45), 4, [3, 4, 5])
     },
     {
       id: 29, name: 'מהתמונה למילה ארוכה', icon: '🏷️',
-      explain: 'רואים תמונה ומחפשים את המילה הארוכה שלה בין ארבע מילים. קרא כל מילה עד הסוף - ההתחלה לבד לא מספיקה!',
+      explain: 'איפה כתוב ציפור? תקרא לאט, הברה אחרי הברה.',
       demoSpec: { type: 'wordReveal', word: 'ציפור' },
       gen: () => qPickWord(draw('L29', LEN45), 4, [3, 4, 5])
     },
     {
       id: 30, name: 'אלוף המילים', icon: '🏆',
-      explain: 'האתגר האחרון! מילים גדולות - לפעמים תקרא ותמצא תמונה, לפעמים תמצא את המילה הכתובה, לפעמים תשלים אותיות, ולפעמים תבנה בעצמך. מי שמסיים - יודע לקרוא! אלוף אמיתי!',
+      explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: { type: 'buildDemo', word: 'טלפון' },
       gen: () => mix([
         [6, () => qBuild(draw('L30a', LEN45))],

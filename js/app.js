@@ -1,9 +1,26 @@
-/* ═══════════════ ניהול האפליקציה: מצב, מסכים, הגדרות, PWA ═══════════════ */
+/* ═══════════════ ניהול האפליקציה: מצב, מסכים, מפת הרמות, הגדרות, PWA ═══════════════ */
 
 const App = (() => {
   const STORAGE_KEY = 'kidsgames-progress-v1';
   const LETTERS_CURRICULUM = 2; // גרסת תוכנית האותיות. עולה כשרמות משתנות - ראה migrate
   const $ = id => document.getElementById(id);
+
+  /* כל המשחקים. key הוא גם שם הפרוסה ב-state, גם data-theme (הצבעים ב-style.css) */
+  const GAMES = {
+    count: { name: 'חשבון ראשון', icon: '🐸', badge: '1 2 3', engine: () => NewGames.count },
+    sounds: { name: 'צלילים ואותיות', icon: '🦜', badge: 'א ב ג', engine: () => NewGames.sounds },
+    thinking: { name: 'משחקי חשיבה', icon: '🐻', badge: '🧩', engine: () => ThinkingGame },
+    nikud: { name: 'ניקוד וקריאה', icon: '🦁', badge: 'בָּ', engine: () => NewGames.nikud },
+    grade1: { name: "חשבון לכיתה א'", icon: '🐵', badge: '5+3', engine: () => NewGames.grade1 },
+    letters: { name: 'אותיות ומילים', icon: '🦉', badge: 'אבג', engine: () => LettersGame },
+    math: { name: 'משחק החשבון', icon: '🦊', badge: '7−2', engine: () => MathGame }
+  };
+
+  /* שני ילדים. בוחרים ילד במסך הראשון; ההתקדמות של כל משחק נשמרת בנפרד ממילא */
+  const CHILDREN = {
+    3: { icon: '🧸', label: 'גיל 3', games: ['count', 'sounds', 'thinking'] },
+    6: { icon: '🎒', label: 'גיל 6', games: ['nikud', 'grade1', 'letters', 'math'] }
+  };
 
   const GAME_SLICE = () => ({
     maxLevel: 1,       // הרמה הגבוהה שנפתחה (חלון הרמות נגזר ממנה)
@@ -12,39 +29,31 @@ const App = (() => {
     totalStars: 0,
     answered: 0,
     firstTry: 0,
-    medals: [],        // רמות שהמבחן אחריהן עבר (5, 10, ...) - מדליות באלבום
+    medals: [],        // רמות שהמבחן אחריהן עבר (5, 10, ...) - מדליות במפה
     pendingTest: false, // הגיע הזמן למבחן ועוד לא נעשה (נשמר גם אם יצאו באמצע)
+    redo: [],          // תרגילים שטעו בהם ועוד יחזרו (ראה engine.js)
     curriculum: LETTERS_CURRICULUM // איזו תוכנית רמות השמירה הזאת מכירה
   });
 
-  const DEFAULT_STATE = () => ({
-    v: 2,
-    soundOn: true,
-    speechOn: true,
-    fullscreenOn: false,
-    math: GAME_SLICE(),
-    letters: GAME_SLICE(),
-    thinking: GAME_SLICE()
-  });
-
-  /* שני ילדים: הקטן (3) משחק במשחק החשיבה, הגדול (6) בחשבון ובאותיות.
-     בוחרים ילד במסך הראשון; ההתקדמות של כל משחק נשמרת בנפרד ממילא. */
-  const CHILDREN = {
-    3: { icon: '🧸', label: 'גיל 3', games: ['thinking'] },
-    6: { icon: '🎒', label: 'גיל 6', games: ['math', 'letters'] }
+  const DEFAULT_STATE = () => {
+    const st = { v: 2, soundOn: true, speechOn: true, fullscreenOn: false };
+    Object.keys(GAMES).forEach(k => { st[k] = GAME_SLICE(); });
+    return st;
   };
 
   let state = load();
   let child = null;          // 3 או 6 - הילד שנבחר במסך הראשון
   let deferredInstall = null;
   let activeEngine = null;
+  let mapGame = null;        // המשחק שהמפה שלו פתוחה
+  let wiped = false;         // אחרי איפוס לא שומרים יותר (אחרת הטעינה מחדש מחזירה הכול)
 
   /* ─── שמירה, טעינה ומיגרציה ─── */
 
   function migrate(raw) {
     if (!raw.v || raw.v === 1) {
       // גרסה 1: התקדמות החשבון ישבה בשורש - מעבירים לפרוסה, שומרים הכול
-      return {
+      raw = {
         v: 2,
         soundOn: raw.soundOn !== false,
         speechOn: raw.speechOn !== false,
@@ -56,16 +65,12 @@ const App = (() => {
           totalStars: raw.totalStars || 0,
           answered: raw.answered || 0,
           firstTry: raw.firstTry || 0
-        },
-        letters: GAME_SLICE(),
-        thinking: GAME_SLICE()
+        }
       };
     }
-    // השלמת שדות חסרים בעתיד
+    // משחקים חדשים מתחילים מהתחלה, ושדות חסרים מושלמים
     const st = Object.assign(DEFAULT_STATE(), raw);
-    st.math = Object.assign(GAME_SLICE(), raw.math);
-    st.letters = Object.assign(GAME_SLICE(), raw.letters);
-    st.thinking = Object.assign(GAME_SLICE(), raw.thinking);
+    Object.keys(GAMES).forEach(k => { st[k] = Object.assign(GAME_SLICE(), raw[k]); });
 
     // תוכנית האותיות השתנתה (הניקוד ירד, רמות 11 ומעלה חדשות, והרבה יותר תרגילים
     // בכל רמה): שמירה מהתוכנית הישנה חוזרת לרמה 10 - האותיות, הצלילים וההברות
@@ -89,6 +94,7 @@ const App = (() => {
   }
 
   function save() {
+    if (wiped) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) { /* לא נורא */ }
@@ -96,21 +102,24 @@ const App = (() => {
 
   /* ─── מסכים ─── */
 
-  function show(screenId) {
-    ['screen-who', 'screen-home', 'screen-game'].forEach(id => $(id).classList.add('hidden'));
-    $(screenId).classList.remove('hidden');
+  const SCREENS = ['screen-who', 'screen-home', 'screen-map', 'screen-game'];
+
+  function show(screenId, theme) {
+    SCREENS.forEach(id => $(id).classList.toggle('hidden', id !== screenId));
     document.body.dataset.screen = screenId;
+    document.body.dataset.theme = theme || 'home';
   }
 
   function goHome() {
     if (activeEngine) activeEngine.stop();
     activeEngine = null;
+    mapGame = null;
     if (!child) { show('screen-who'); return; }
     show('screen-home');
     refreshHome();
   }
 
-  /* בחירת ילד: מסך הבית מציג רק את המשחקים והמדבקות שלו */
+  /* בחירת ילד: מסך הבית מציג רק את המשחקים שלו */
   function chooseChild(age) {
     child = age;
     document.body.dataset.child = String(age);
@@ -128,9 +137,11 @@ const App = (() => {
     // הלחיצה על הכרטיס היא מחוות משתמש - מותר לבקש כאן מסך מלא
     if (state.fullscreenOn && fsSupported() && !fsElement()) enterFullscreen();
     activeEngine = engine;
-    $('mascot').textContent = { letters: '🦉', thinking: '🐻' }[engine.key] || '🦊';
+    mapGame = null;
+    $('mascot').textContent = GAMES[engine.key].icon;
     $('screen-game').dataset.game = engine.key;
-    show('screen-game');
+    show('screen-game', engine.key);
+    $('screen-game').scrollTop = 0;
     engine.open(opts);
   }
 
@@ -201,116 +212,174 @@ const App = (() => {
     });
 
     // מצב דביק: אם הילד יצא בטעות (מחוות "אחורה" באנדרואיד יוצאת ממסך מלא),
-    // הנגיעה הבאה במסך מחזירה אותו. כיבוי אמיתי - דרך הכפתור.
-    document.addEventListener('pointerdown', () => {
+    // הלחיצה הבאה מחזירה אותו. כיבוי אמיתי - דרך הכפתור. click ולא pointerdown:
+    // במגע, הדפדפן מרשה מסך מלא רק כשהאצבע כבר התרוממה.
+    document.addEventListener('click', ev => {
+      if (ev.target.closest && ev.target.closest('#btn-fullscreen')) return;
       if (state.fullscreenOn && !fsElement()) enterFullscreen();
     });
   }
 
-  /* ─── מסך הבית: אלבום המדבקות ─── */
+  /* ─── מסך הבית: כרטיס לכל משחק ─── */
 
-  function stickerRowFor(levels, slice, rowEl, engine = null) {
-    const testEvery = (engine && engine.TEST_EVERY) || 0;
-    rowEl.innerHTML = '';
-    levels.forEach((L, i) => {
-      const earned = i < slice.maxLevel - 1;
-      const current = i === slice.maxLevel - 1;
-      const b = document.createElement('button');
-      b.className = 'stkr ' + (earned ? 'earned' : current ? 'current' : 'locked');
-      // הטיה קבועה-אקראית לכל מדבקה, כמו באלבום אמיתי
-      b.style.setProperty('--tilt', (((i * 37) % 13) - 6) + 'deg');
-      if (earned) b.style.animationDelay = (i * 40) + 'ms';
-      b.textContent = earned || current ? L.icon : '?';
-      b.title = earned || current ? `רמה ${L.id}: ${L.name}` : 'מדבקה נעולה';
-      b.addEventListener('click', () => {
-        b.classList.remove('boing');
-        void b.offsetWidth;
-        b.classList.add('boing');
-        if (earned) {
-          Sounds.sticker();
-          Speech.speak(`רמה ${L.id}: ${L.name}!`);
-        } else if (current) {
-          Sounds.click();
-          Speech.speak(`על המדבקה הזאת אתה עובד עכשיו: ${L.name}!`);
-        } else {
-          Sounds.tick();
-        }
-      });
-      rowEl.appendChild(b);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
 
-      // אחרי כל בלוק רמות - מדליה על המבחן
-      if (testEvery && L.id % testEvery === 0) rowEl.appendChild(medalFor(L.id, testEvery, slice, engine));
+  function cardFor(key) {
+    const g = GAMES[key], slice = state[key], engine = g.engine();
+    const total = engine.LEVELS.length, L = engine.LEVELS[slice.maxLevel - 1];
+    const card = el('div', 'game-card');
+    card.dataset.game = key;
+
+    const main = el('button', 'card-main');
+    main.id = 'card-' + key;
+    const icon = el('span', 'card-icon', g.icon);
+    icon.appendChild(el('span', 'card-badge', g.badge));
+    const body = el('span', 'card-body');
+    body.appendChild(el('span', 'card-name', g.name));
+    body.appendChild(el('span', 'card-info', `רמה ${slice.maxLevel} מתוך ${total} · ${L.name}`));
+    const bar = el('span', 'card-bar'), fill = el('i');
+    // המד מתקדם גם בתוך הרמה, כדי שכל כוכב ייראה
+    const part = (slice.maxLevel - 1 + Math.min(1, slice.stars / engine.STARS_PER_LEVEL)) / total;
+    fill.style.width = Math.max(3, Math.round(part * 100)) + '%';
+    bar.appendChild(fill);
+    body.appendChild(bar);
+    main.append(icon, body);
+    main.addEventListener('click', () => openGame(engine));
+
+    const map = el('button', 'card-map', '🗺️');
+    map.title = 'המפה והמדבקות';
+    map.addEventListener('click', () => openMap(key));
+    card.append(main, map);
+    return card;
+  }
+
+  function refreshHome() {
+    // מוקשח: תקלה קוסמטית כאן לא תפיל את שאר האפליקציה
+    if (!child) return;
+    const box = $('cards');
+    box.innerHTML = '';
+    CHILDREN[child].games.forEach(key => {
+      try { box.appendChild(cardFor(key)); } catch (e) { console.error(e); }
     });
+    const total = CHILDREN[child].games.reduce((sum, k) => sum + state[k].totalStars, 0);
+    $('total-stars').textContent = total > 0 ? `⭐ ${total}` : '';
+  }
+
+  /* ─── מפת הרמות: שביל מתפתל עם מדבקה לכל רמה ─── */
+
+  const STEP_Y = 104;
+
+  function openMap(key) {
+    mapGame = key;
+    Sounds.click();
+    const g = GAMES[key];
+    $('map-title').textContent = g.name;
+    show('screen-map', key);
+    drawMap(key);
+  }
+
+  function drawMap(key) {
+    const box = $('map-path'), engine = GAMES[key].engine(), slice = state[key];
+    const every = engine.TEST_EVERY || 0;
+    box.innerHTML = '';
+
+    // כל תחנה: רמה, או מדליה שאחרי כל בלוק
+    const stops = [];
+    engine.LEVELS.forEach(L => {
+      stops.push({ L });
+      if (every && L.id % every === 0) stops.push({ medal: L.id });
+    });
+
+    const w = box.clientWidth || 340, h = 80 + stops.length * STEP_Y;
+    box.style.height = h + 'px';
+    const pos = i => ({ x: w / 2 + Math.sin(i * 0.95) * (w / 2 - 58), y: 110 + i * STEP_Y });
+    const curve = (a, b) => {
+      let d = '';
+      for (let i = a; i <= b; i++) {
+        const p = pos(i);
+        if (i === a) { d = `M${p.x} ${p.y}`; continue; }
+        const q = pos(i - 1), my = (p.y + q.y) / 2;
+        d += ` C${q.x} ${my} ${p.x} ${my} ${p.x} ${p.y}`;
+      }
+      return d;
+    };
+    let here = stops.findIndex(s => s.L && s.L.id === slice.maxLevel);
+    if (slice.pendingTest && stops[here + 1] && stops[here + 1].medal) here++;
+    const all = curve(0, stops.length - 1);
+    const road = el('div');
+    road.innerHTML = `<svg class="road" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` +
+      `<path class="road-bed" d="${all}"/><path class="road-line" d="${all}"/>` +
+      (here > 0 ? `<path class="road-done" d="${curve(0, here)}"/>` : '') + '</svg>';
+    box.appendChild(road.firstChild);
+
+    stops.forEach((s, i) => {
+      const b = s.L ? stickerFor(s.L, slice, engine) : medalFor(s.medal, every, slice, engine);
+      const p = pos(i);
+      b.style.left = p.x + 'px';
+      b.style.top = p.y + 'px';
+      box.appendChild(b);
+      if (i === here) {
+        // הדמות עומדת ליד התחנה, בצד שיש בו יותר מקום
+        const me = el('div', 'map-me', GAMES[key].icon);
+        me.style.left = p.x + (p.x > w / 2 ? -88 : 88) + 'px';
+        me.style.top = p.y + 'px';
+        box.appendChild(me);
+      }
+    });
+    const y = pos(Math.max(0, here)).y;
+    $('screen-map').scrollTop = Math.max(0, y - window.innerHeight * 0.45);
+  }
+
+  function pressed(b) {
+    b.classList.remove('boing');
+    void b.offsetWidth;
+    b.classList.add('boing');
+  }
+
+  function stickerFor(L, slice, engine) {
+    const earned = L.id < slice.maxLevel, current = L.id === slice.maxLevel;
+    const b = el('button', 'stkr ' + (earned ? 'earned' : current ? 'current' : 'locked'), L.icon);
+    b.appendChild(el('span', 'num', String(L.id)));
+    b.title = earned || current ? `רמה ${L.id}: ${L.name}` : 'מדבקה נעולה';
+    b.addEventListener('click', () => {
+      pressed(b);
+      if (current) { openGame(engine); return; }
+      if (earned) {
+        Sounds.sticker();
+        toastHint(`רמה ${L.id}: ${L.name}`);
+      } else Sounds.tick();
+    });
+    return b;
   }
 
   /* מדליית מבחן. מדליה שלא נאספה אבל הרמות שלה כבר מאחורינו (למשל ילד שהתקדם
      לפני שהמבחנים היו קיימים) נשארת פתוחה: לוחצים עליה ונכנסים ישר לאותו מבחן. */
   function medalFor(levelId, testEvery, slice, engine) {
     const got = (slice.medals || []).includes(levelId);
-    const avail = !got && engine && engine.testAvailable && engine.testAvailable(levelId);
+    const avail = !got && engine.testAvailable && engine.testAvailable(levelId);
     const lo = levelId - testEvery + 1;
-    const m = document.createElement('button');
-    m.className = 'stkr medal ' + (got ? 'earned' : avail ? 'ready' : 'locked');
-    m.textContent = '🏅';
+    const m = el('button', 'stkr medal ' + (got ? 'earned' : avail ? 'ready' : 'locked'), '🏅');
     m.title = got ? `מדליה: עברת את המבחן על רמות ${lo}-${levelId}`
       : avail ? `לחץ כדי לעשות את המבחן על רמות ${lo}-${levelId} ולקבל מדליה`
         : `מדליה נעולה: עוברים את המבחן של רמות ${lo}-${levelId}`;
     m.addEventListener('click', () => {
-      m.classList.remove('boing');
-      void m.offsetWidth;
-      m.classList.add('boing');
+      pressed(m);
       if (got) {
         Sounds.sticker();
-        Speech.speak(`מדליה! עברת את המבחן על רמות ${lo} עד ${levelId}!`);
+        toastHint(`🏅 עברת את המבחן על רמות ${lo}-${levelId}`);
       } else if (avail) {
-        Speech.speak(`המדליה הזאת מחכה לך! עושים את המבחן על רמות ${lo} עד ${levelId}.`);
         openGame(engine, { testFor: levelId });
       } else {
         Sounds.tick();
-        Speech.speak(`מדליה למי שעובר את המבחן על רמות ${lo} עד ${levelId}!`);
+        toastHint(`מדליה למי שעובר את המבחן על רמות ${lo}-${levelId}`);
       }
     });
     return m;
-  }
-
-  function refreshHome() {
-    // מוקשח: תקלה קוסמטית כאן לא תפיל את שאר האפליקציה
-    try {
-      const ML = Levels.LEVELS, LL = LettersLevels.LEVELS, TL = ThinkingLevels.LEVELS;
-
-      $('math-card-info').textContent =
-        `רמה ${state.math.maxLevel} מתוך ${ML.length} · ${ML[state.math.maxLevel - 1].name}`;
-      $('letters-card-info').textContent =
-        `רמה ${state.letters.maxLevel} מתוך ${LL.length} · ${LL[state.letters.maxLevel - 1].name}`;
-      $('thinking-card-info').textContent =
-        `רמה ${state.thinking.maxLevel} מתוך ${TL.length} · ${TL[state.thinking.maxLevel - 1].name}`;
-
-      stickerRowFor(ML, state.math, $('sticker-row-math'), MathGame);
-      stickerRowFor(LL, state.letters, $('sticker-row-letters'), LettersGame);
-      stickerRowFor(TL, state.thinking, $('sticker-row-thinking'), ThinkingGame);
-
-      // סך הכוכבים של המשחקים של הילד שנבחר
-      const games = (CHILDREN[child] || { games: ['math', 'letters', 'thinking'] }).games;
-      const total = games.reduce((sum, g) => sum + state[g].totalStars, 0);
-      $('total-stars').textContent = total > 0 ? `אספת ${total} ⭐ עד עכשיו!` : 'שחק ואסוף מדבקות וכוכבים! ✨';
-    } catch (e) { /* מסך הבית תמיד חייב להישאר לחיץ */ }
-  }
-
-  /* ─── רקע מונפש ─── */
-
-  function makeBubbles() {
-    const box = $('bg-bubbles');
-    const icons = ['⭐', '🎈', '☁️', '✨', '🔢', '➕', '💜', '🌈', 'א', 'ב', '🧩', '🐻'];
-    for (let i = 0; i < 14; i++) {
-      const b = document.createElement('span');
-      b.className = 'bubble';
-      b.textContent = icons[i % icons.length];
-      b.style.left = Math.random() * 100 + 'vw';
-      b.style.animationDuration = (14 + Math.random() * 18) + 's';
-      b.style.animationDelay = (-Math.random() * 20) + 's';
-      b.style.fontSize = (22 + Math.random() * 26) + 'px';
-      box.appendChild(b);
-    }
   }
 
   /* ─── אזור הורים (לחיצה ארוכה על גלגל השיניים) ─── */
@@ -323,6 +392,7 @@ const App = (() => {
       gear.classList.add('holding');
       holdTimer = setTimeout(() => {
         gear.classList.remove('holding');
+        holdTimer = null;
         openSettings();
       }, 1500);
     };
@@ -338,14 +408,17 @@ const App = (() => {
     gear.addEventListener('pointerdown', ev => { ev.preventDefault(); start(); });
     gear.addEventListener('pointerup', () => cancel(true));
     gear.addEventListener('pointerleave', () => cancel(false));
+    gear.addEventListener('pointercancel', () => cancel(false));
     gear.addEventListener('contextmenu', ev => ev.preventDefault());
   }
 
+  let hintTimer = null;
   function toastHint(msg) {
     const t = $('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 1800);
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => t.classList.add('hidden'), 1800);
   }
 
   function openSettings() {
@@ -361,38 +434,55 @@ const App = (() => {
     sSpeech.textContent = state.speechOn ? 'פועל 🗣️' : 'כבוי 🤐';
     sSpeech.classList.toggle('off', !state.speechOn);
 
-    $('set-lvl-val').textContent = String(state.math.maxLevel);
-    $('set-lvl2-val').textContent = String(state.letters.maxLevel);
-    $('set-lvl3-val').textContent = String(state.thinking.maxLevel);
+    Object.keys(GAMES).forEach(k => { $('set-val-' + k).textContent = String(state[k].maxLevel); });
 
-    const tAns = state.math.answered + state.letters.answered + state.thinking.answered;
-    const tFirst = state.math.firstTry + state.letters.firstTry + state.thinking.firstTry;
-    const acc = tAns ? Math.round(100 * tFirst / tAns) : 0;
-    $('set-stats').textContent =
-      `ענה על ${tAns} תרגילים · ${tFirst} נכונים בניסיון ראשון (${acc}%)`;
-    if (Speech.supported && !Speech.hasHebrewVoice()) {
-      $('set-stats').textContent += ' · ⚠️ לא נמצא קול עברי במכשיר';
-    }
+    // נתונים לכל ילד בנפרד
+    const lines = Object.keys(CHILDREN).map(age => {
+      const ks = CHILDREN[age].games;
+      const ans = ks.reduce((s, k) => s + state[k].answered, 0);
+      const first = ks.reduce((s, k) => s + state[k].firstTry, 0);
+      const redo = ks.reduce((s, k) => s + (state[k].redo || []).length, 0);
+      return `${CHILDREN[age].label}: ${ans} תרגילים` +
+        (ans ? ` · ${Math.round(100 * first / ans)}% נכון בניסיון ראשון` : '') +
+        (redo ? ` · ${redo} תרגילים שטעה בהם עוד יחזרו` : '');
+    });
+    const box = $('set-stats');
+    box.innerHTML = '';
+    lines.forEach(t => box.appendChild(el('div', '', t)));
   }
 
-  function levelAdjuster(btnDownId, btnUpId, slice, engine, maxLevels) {
-    $(btnDownId).addEventListener('click', () => {
-      if (slice().maxLevel > 1) {
-        slice().maxLevel--;
-        engine().applyLevelChange();
-        updateSettingsUI();
-      }
-    });
-    $(btnUpId).addEventListener('click', () => {
-      if (slice().maxLevel < maxLevels) {
-        slice().maxLevel++;
-        engine().applyLevelChange();
-        updateSettingsUI();
-      }
+  /* שורת התאמת רמה לכל משחק, לפי ילד */
+  function buildLevelAdjusters() {
+    const box = $('set-levels');
+    Object.keys(CHILDREN).forEach(age => {
+      box.appendChild(el('div', 'set-child', `${CHILDREN[age].icon} ${CHILDREN[age].label}: באיזו רמה מתחילים?`));
+      CHILDREN[age].games.forEach(k => {
+        const row = el('div', 'set-row');
+        const adj = el('div', 'level-adjust');
+        const down = el('button', 'btn small', '−'), up = el('button', 'btn small', '+');
+        const val = el('span', 'lvl-val', '1');
+        val.id = 'set-val-' + k;
+        down.id = 'set-down-' + k;
+        up.id = 'set-up-' + k;
+        const move = d => {
+          const next = state[k].maxLevel + d;
+          if (next < 1 || next > GAMES[k].engine().LEVELS.length) return;
+          state[k].maxLevel = next;
+          GAMES[k].engine().applyLevelChange();
+          updateSettingsUI();
+        };
+        down.addEventListener('click', () => move(-1));
+        up.addEventListener('click', () => move(1));
+        adj.append(down, val, up);
+        row.append(el('span', '', `${GAMES[k].icon} ${GAMES[k].name}`), adj);
+        box.appendChild(row);
+      });
     });
   }
 
   function setupSettings() {
+    buildLevelAdjusters();
+
     $('set-close').addEventListener('click', () => {
       $('overlay-settings').classList.add('hidden');
       refreshHome();
@@ -411,16 +501,12 @@ const App = (() => {
       Speech.setEnabled(state.speechOn);
       save();
       updateSettingsUI();
-      if (state.speechOn) Speech.speak('הדיבור פועל!');
+      if (state.speechOn) Speech.speak('כל הכבוד!');
     });
 
     $('set-test-voice').addEventListener('click', () => {
-      Speech.speak('שלום! ככה אני נשמע. בוא נלמד ביחד!');
+      Speech.speak('כל הכבוד! 1, 2, 3. כמה יש?');
     });
-
-    levelAdjuster('set-lvl-down', 'set-lvl-up', () => state.math, () => MathGame, Levels.LEVELS.length);
-    levelAdjuster('set-lvl2-down', 'set-lvl2-up', () => state.letters, () => LettersGame, LettersLevels.LEVELS.length);
-    levelAdjuster('set-lvl3-down', 'set-lvl3-up', () => state.thinking, () => ThinkingGame, ThinkingLevels.LEVELS.length);
 
     $('set-reset').addEventListener('click', () => {
       $('overlay-confirm').classList.remove('hidden');
@@ -431,6 +517,7 @@ const App = (() => {
     });
 
     $('confirm-yes').addEventListener('click', () => {
+      wiped = true;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
       location.reload();
     });
@@ -459,9 +546,17 @@ const App = (() => {
   }
 
   function registerSW() {
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => { });
-    }
+    const sw = navigator.serviceWorker;
+    if (!sw || location.protocol.indexOf('http') !== 0) return;
+    sw.register('./sw.js').catch(() => { });
+    // כשהדף כבר עלה ונרגע: לבקש ממנו להביא ברקע את כל התמונות וההקלטות, למשחק בלי אינטרנט
+    const fetchMedia = () => setTimeout(() => {
+      if (sw.controller && !(navigator.connection && navigator.connection.saveData)) {
+        sw.controller.postMessage({ type: 'media', urls: Art.files().concat(Voice.files()) });
+      }
+    }, 6000);
+    fetchMedia();
+    sw.addEventListener('controllerchange', fetchMedia); // גרסה חדשה נכנסה לפעולה
   }
 
   /* ─── אתחול ─── */
@@ -472,15 +567,24 @@ const App = (() => {
     $('who-3').addEventListener('click', () => chooseChild(3));
     $('who-6').addEventListener('click', () => chooseChild(6));
     $('btn-switch').addEventListener('click', () => { Sounds.click(); child = null; show('screen-who'); });
-    $('card-thinking').addEventListener('click', () => openGame(ThinkingGame));
-    $('card-math').addEventListener('click', () => openGame(MathGame));
-    $('card-words').addEventListener('click', () => openGame(LettersGame));
+    $('map-back').addEventListener('click', () => { Sounds.click(); goHome(); });
+    $('map-play').addEventListener('click', () => { if (mapGame) openGame(GAMES[mapGame].engine()); });
     $('btn-back').addEventListener('click', () => { Sounds.click(); goHome(); });
-    $('btn-say').addEventListener('click', () => { Sounds.click(); activeEngine && activeEngine.sayQuestion(); });
-    $('btn-help').addEventListener('click', () => { Sounds.click(); activeEngine && activeEngine.showHelp(); });
-    $('btn-explain-replay').addEventListener('click', () => { Sounds.click(); activeEngine && activeEngine.replayExplain(); });
-    $('btn-explain-start').addEventListener('click', () => { Sounds.click(); activeEngine && activeEngine.closeExplain(); });
-    $('btn-explain-cancel').addEventListener('click', () => { Sounds.click(); activeEngine && activeEngine.cancelExplain(); });
+    $('btn-say').addEventListener('click', () => { Sounds.click(); if (activeEngine) activeEngine.sayQuestion(); });
+    $('btn-help').addEventListener('click', () => { Sounds.click(); if (activeEngine) activeEngine.showHelp(); });
+    $('btn-explain-replay').addEventListener('click', () => { Sounds.click(); if (activeEngine) activeEngine.replayExplain(); });
+    $('btn-explain-start').addEventListener('click', () => { Sounds.click(); if (activeEngine) activeEngine.closeExplain(); });
+    $('btn-explain-cancel').addEventListener('click', () => { Sounds.click(); if (activeEngine) activeEngine.cancelExplain(); });
+    show('screen-who');
+
+    try { Art.start(); } catch (e) { console.error(e); } // בלי תמונות יש פשוט אמוג'י רגיל
+    // רמה שמורה שכבר לא קיימת (אם תוכנית הרמות תתקצר) חוזרת לגבולות
+    Object.keys(GAMES).forEach(k => {
+      try {
+        const n = GAMES[k].engine().LEVELS.length;
+        state[k].maxLevel = Math.min(n, Math.max(1, state[k].maxLevel));
+      } catch (e) { console.error(e); }
+    });
 
     Speech.init();
     Sounds.setEnabled(state.soundOn);
@@ -489,9 +593,6 @@ const App = (() => {
       $('mascot').classList.toggle('talking', talking);
     });
 
-    try { makeBubbles(); } catch (e) { }
-    show('screen-who');
-    refreshHome();
     setupParentGate();
     setupSettings();
     setupInstall();
@@ -499,7 +600,11 @@ const App = (() => {
     registerSW();
     MathGame.init();
 
-    document.addEventListener('pointerdown', () => Sounds.ensure(), { once: true });
+    // אחרי הנגיעה הראשונה: מעירים את השמע ומביאים את ההקלטות ברקע
+    document.addEventListener('click', () => {
+      Sounds.ensure();
+      setTimeout(() => Voice.preload(), 400);
+    }, { once: true });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { save(); Speech.stop(); }
@@ -512,7 +617,11 @@ const App = (() => {
     get state() { return state; },
     get activeEngine() { return activeEngine; },
     get child() { return child; },
+    GAMES,
+    CHILDREN,
     chooseChild,
+    openMap,
+    openGame,
     save,
     refreshHome,
     goHome
@@ -521,7 +630,7 @@ const App = (() => {
 
 /* חשיפה לבדיקות אוטומטיות */
 window.__KG = {
-  App,
+  App, NewGames, Widgets,
   get Game() { return MathGame; },
   get LettersGame() { return LettersGame; },
   get ThinkingGame() { return ThinkingGame; },

@@ -92,6 +92,34 @@ const Sounds = (() => {
 
     whoosh() { noise({ dur: 0.5, vol: 0.25, freq: 900 }); },
 
+    /* תוף: מכה נמוכה עם קצת רעש */
+    drum() {
+      tone({ freq: 190, type: 'sine', dur: 0.28, vol: 1, slide: -130 });
+      tone({ freq: 95, type: 'triangle', dur: 0.2, vol: 0.6, slide: -40 });
+      noise({ dur: 0.07, vol: 0.35, freq: 1400 });
+    },
+
+    /* בלון שמתפוצץ / משהו שקופץ החוצה */
+    pop() {
+      noise({ dur: 0.09, vol: 0.45, freq: 2600 });
+      tone({ freq: 420, type: 'square', dur: 0.07, vol: 0.2, slide: 500 });
+    },
+
+    /* ארבעה צלילים קבועים, אחד לכל חיה ב"תעשה כמוני" */
+    note(i) {
+      const f = [261.63, 329.63, 392, 523.25][i % 4];
+      tone({ freq: f, type: 'triangle', dur: 0.42, vol: 0.8 });
+      tone({ freq: f * 2, type: 'sine', dur: 0.36, vol: 0.25 });
+    },
+
+    jump() { tone({ freq: 300, type: 'triangle', dur: 0.2, vol: 0.55, slide: 420 }); },
+
+    /* טיל */
+    launch() {
+      noise({ dur: 1.3, vol: 0.4, freq: 420 });
+      tone({ freq: 110, type: 'sawtooth', dur: 1.2, vol: 0.18, slide: 700 });
+    },
+
     levelup() {
       const seq = [523.25, 523.25, 587.33, 659.25, 783.99, 1046.5, 1318.5];
       seq.forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.3, at: i * 0.13, vol: 0.75 }));

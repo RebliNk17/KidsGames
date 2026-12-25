@@ -186,7 +186,7 @@ const LettersGame = (() => {
       if (guideOn) highlightNext();
       if (filled.size === units.length) {
         Speech.speak(q.word.w + '!');
-        setTimeout(() => api.done(exprEl.querySelector('#build-slots')), 250);
+        api.done(exprEl.querySelector('#build-slots'), 250);
       }
     };
 
@@ -239,19 +239,17 @@ const LettersGame = (() => {
         const L = LL.byChar[ch];
         const kw = L.kws[0];
         row.appendChild(demoCard(ch, kw.e + ' ' + kw.w,
-          () => Speech.speak(`${L.sname}. כמו ${kw.w}!`)));
+          () => Speech.speak(`${LL.letterName(ch)}! ${kw.w}!`)));
       });
     }
 
     if (spec.type === 'pairCards') {
       spec.pairs.forEach(([a, b]) => {
         const card = demoCard(`${a} ${b}`, null, () => {
-          if (spec.speakKeywords) {
-            const ka = LL.byChar[a], kb = LL.byChar[b];
-            Speech.speak(`${ka.kws[0].w} מתחיל בזאת, ${kb.kws[0].w} מתחיל בזאת. הן דומות אבל שונות!`);
-          } else {
-            Speech.speak(`${LL.letterName(a)}. אותה אות - צורה רגילה וצורה של סוף מילה!`);
-          }
+          const say = spec.speakKeywords
+            ? ch => `${LL.letterName(ch)}. ${LL.byChar[ch].kws[0].w}!`
+            : LL.letterName;
+          Speech.speak(`${say(a)} ... ${say(b)}`);
         });
         row.appendChild(card);
       });
@@ -286,10 +284,7 @@ const LettersGame = (() => {
       spec.words.forEach(word => {
         const W = LL.wordOf(word);
         const hlIdx = spec.where === 'first' ? 0 : W.u.length - 1;
-        const say = spec.where === 'first'
-          ? `${W.w}. המילה ${W.w} מתחילה באות ${name}!`
-          : `${W.w}. המילה ${W.w} נגמרת באות ${name}!`;
-        row.appendChild(wordDemoCard(W, { hlIdx, say }));
+        row.appendChild(wordDemoCard(W, { hlIdx, say: `${W.w}! ${name}!` }));
       });
     }
 
@@ -332,22 +327,11 @@ const LettersGame = (() => {
       return `repeat(${n}, 1fr)`;
     },
     optionContent: (q, val) => String(val),
-    defaultRevealSpeech: () => 'התשובה הנכונה מהבהבת! לחץ עליה ונמשיך.',
-    champSpeech: 'סיימת את כל רמות האותיות! אתה יודע לקרוא ולבנות מילים! אלוף אמיתי! ממשיכים להתאמן.',
 
     /* מבחן קטן אחרי כל 5 רמות */
     testEvery: 5,
     testLength: 10,
-    testPass: 7,
-    testIntro: (lo, hi, len, pass) =>
-      `הגיע הזמן למבחן קטן! ${len} שאלות על מה שלמדנו ברמות ${lo} עד ${hi}. ` +
-      `במבחן יש רק ניסיון אחד לכל שאלה, אז תחשוב טוב לפני שאתה בוחר. ` +
-      `מי שעונה נכון על ${pass} שאלות - מקבל מדליה! בהצלחה!`,
-    testResult: ({ score, total, passed, retro }) => passed
-      ? `כל הכבוד! ענית נכון על ${score} מתוך ${total}! עברת את המבחן וקיבלת מדליה!` +
-        (retro ? ' המדליה שלך באלבום! ממשיכים לשחק!' : ' ממשיכים לרמה הבאה!')
-      : `ענית נכון על ${score} מתוך ${total}. כמעט! בוא נתאמן עוד קצת, ואז ננסה שוב. אתה תצליח!` +
-        (retro ? ' המדליה תמשיך לחכות לך באלבום.' : '')
+    testPass: 7
   });
 
   return engine;

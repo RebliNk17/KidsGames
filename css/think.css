@@ -1,0 +1,190 @@
+/* ═══════════════ העיצוב של js/widgets-think.js: משחק החשיבה, רמות 21 עד 40 ═══════════════ */
+
+.cshape { width: 62px; height: 62px; display: block; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.12)); }
+.w-opt.s-cshape .cshape { width: 66px; height: 66px; }
+.demo-opt .cshape { width: 40px; height: 40px; }
+
+/* ─── מי מתחבא? ─── */
+.peek { position: relative; width: 172px; height: 160px; border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, #d9f1ff, #eafbe2); box-shadow: inset 0 0 0 5px #fff, 0 5px 0 rgba(40, 60, 120, 0.13); direction: ltr; }
+.peek-e { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 122px; line-height: 1; transition: transform 0.6s ease; }
+.peek-cover { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.6s; }
+.p-half .peek-cover { width: 50%; background: linear-gradient(90deg, #9775fa, #845ef7); border-right: 6px solid #6a45d8; }
+.p-half.open .peek-cover { transform: translateX(-112%); }
+.p-fence .peek-cover { background: repeating-linear-gradient(90deg, #d59a57 0 30px, #b97c3b 30px 34px, rgba(0, 0, 0, 0) 34px 54px); }
+.p-fence.open .peek-cover { transform: translateY(105%); }
+/* חור במסך: צל ענק מסביב לעיגול שקוף */
+.p-hole .peek-cover { width: 84px; height: 84px; border-radius: 50%; left: 44px; top: 38px; box-shadow: 0 0 0 220px #4c5fd5, inset 0 0 0 5px #fff; }
+.p-hole.hx0 .peek-cover { left: 24px; top: 30px; }
+.p-hole.hx2 .peek-cover { left: 64px; top: 30px; }
+.p-hole.open .peek-cover { transform: scale(4); opacity: 0; }
+.p-zoom .peek-e { transform: scale(2.5); }
+.p-zoom .zx0 { transform-origin: 26% 36%; } .p-zoom .zx1 { transform-origin: 50% 34%; } .p-zoom .zx2 { transform-origin: 74% 40%; }
+.p-zoom .zx0.zy1 { transform-origin: 30% 68%; } .p-zoom .zx1.zy1 { transform-origin: 50% 66%; } .p-zoom .zx2.zy1 { transform-origin: 70% 64%; }
+.p-zoom .peek-cover { box-shadow: inset 0 0 0 12px #6b7ae0; border-radius: 28px; }
+.p-zoom.open .peek-e { transform: scale(1); }
+.explain-demo .peek { width: 130px; height: 118px; }
+.explain-demo .peek-e { font-size: 88px; }
+
+/* ─── מי מצטרף ─── */
+.club { display: flex; gap: 8px; direction: rtl; align-items: center; justify-content: center; }
+.club-e { width: 72px; height: 78px; border-radius: 22px; background: linear-gradient(180deg, #ffffff, #fff1cc); box-shadow: 0 5px 0 #e8c876; display: flex; align-items: center; justify-content: center; font-size: 48px; line-height: 1; animation: objPop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+.club-free, .lk-free { background: #fff3c4; border: 4px dashed #ffb03a; box-shadow: none; color: #b8860b; font-size: 38px; font-weight: 700; animation: pulseSoft 1.4s ease-in-out infinite; }
+.club-free.in, .lk-free.in { border: 4px solid #45c16b; background: #e2f9e6; font-size: 46px; animation: starFill 0.5s ease; }
+.explain-demo .club-e { width: 56px; height: 60px; font-size: 38px; }
+@media (max-width: 370px) { .club-e { width: 62px; height: 70px; font-size: 42px; } }
+
+/* ─── לוח הצורות ─── */
+.matrix { display: grid; gap: 7px; padding: 9px; border-radius: 24px; background: linear-gradient(180deg, #8d9bff, #6b7ae0); box-shadow: 0 6px 0 #4b58b8; direction: ltr; }
+.mx-cell { width: 74px; height: 74px; border-radius: 17px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.mx-cell .cshape { width: 54px; height: 54px; }
+.mx-hole { background: #fff3c4; box-shadow: inset 0 0 0 4px #ffb03a; font-size: 40px; font-weight: 700; color: #b8860b; animation: pulseSoft 1.4s ease-in-out infinite; }
+.mx-hole.in { background: #d5f8d8; box-shadow: inset 0 0 0 4px #45c16b; animation: starFill 0.5s ease; }
+.explain-demo .mx-cell { width: 54px; height: 54px; } .explain-demo .mx-cell .cshape { width: 40px; height: 40px; }
+
+/* ─── חוטים ─── */
+.tangle { width: 100%; max-width: 320px; direction: ltr; }
+.tg-row { display: flex; }
+.tg-e { flex: 1; font-size: 44px; line-height: 1.15; text-align: center; opacity: 0.55; }
+.tg-row.bot .tg-e { opacity: 1; }
+.tg-e.ask { opacity: 1; animation: mascotJump 0.7s ease 3; }
+.tg-row.top .tg-e.ask { font-size: 52px; line-height: 1; }
+.tangle .yarns { width: 100%; height: auto; display: block; }
+.yarns path { fill: none; stroke-linecap: round; }
+.yarn-edge { stroke: #ffffff; stroke-width: 13; }
+.yarn { stroke-width: 7.5; }
+.tangle.told .yarn:not(.hot) { opacity: 0.25; }
+.tangle.told .yarn.hot { stroke-width: 11; stroke-dasharray: 900; animation: drawYarn 1.1s ease-in-out; }
+@keyframes drawYarn { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
+.explain-demo .tangle { max-width: 230px; }
+.explain-demo .tg-e { font-size: 34px; }
+
+/* ─── מי כבד יותר ─── */
+.seesaws { display: flex; gap: 18px; justify-content: center; direction: ltr; width: 100%; }
+.seesaw { position: relative; width: 210px; height: 138px; }
+.seesaws.two .seesaw { width: 144px; height: 120px; }
+.ss-plank { position: absolute; left: 0; bottom: 36px; width: 100%; height: 13px; border-radius: 8px; background: linear-gradient(180deg, #ffb85c, #ea8f2a); box-shadow: 0 4px 0 #b96a13; transform: rotate(-15deg); animation: tiltL 1.1s cubic-bezier(0.3, 1.5, 0.6, 1); }
+.tilt-r .ss-plank { transform: rotate(15deg); animation-name: tiltR; }
+@keyframes tiltL { from { transform: rotate(12deg); } to { transform: rotate(-15deg); } }
+@keyframes tiltR { from { transform: rotate(-12deg); } to { transform: rotate(15deg); } }
+.ss-e { position: absolute; bottom: 9px; font-size: 58px; line-height: 1; }
+.seesaws.two .ss-e { font-size: 44px; }
+.ss-e:first-child { left: 0; } .ss-e:last-child { right: 0; }
+.ss-foot { position: absolute; left: 50%; bottom: 0; margin-left: -24px; border: 24px solid transparent; border-bottom: 38px solid #6b7ae0; border-top: none; }
+.explain-demo .seesaw { transform: scale(0.8); margin: -10px -14px; }
+
+/* ─── אותו רעיון ─── */
+.like { display: flex; flex-direction: column; gap: 10px; direction: rtl; }
+.lk-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.lk-e { width: 78px; height: 74px; border-radius: 22px; background: linear-gradient(180deg, #ffffff, #e8f2ff); box-shadow: 0 5px 0 #b9cfee; display: flex; align-items: center; justify-content: center; font-size: 50px; line-height: 1; }
+.lk-arrow { width: 42px; height: 24px; fill: none; stroke: #6b7ae0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.lk-arrow.down { width: 26px; height: 26px; stroke-width: 4; }
+.explain-demo .lk-e { width: 60px; height: 58px; font-size: 38px; }
+
+/* ─── מצא את כולם ─── */
+.hunt-ask { display: flex; align-items: center; gap: 16px; }
+.hunt-target { font-size: 78px; line-height: 1; padding: 6px 14px; border-radius: 26px; background: linear-gradient(180deg, #ffffff, #fff1cc); box-shadow: 0 6px 0 #e8c876; }
+.hunt-left { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 170px; }
+.hunt-slot { font-size: 30px; line-height: 1; opacity: 0.22; filter: grayscale(1); }
+.hunt-slot.on { opacity: 1; filter: none; animation: starFill 0.4s ease; }
+.hunt-cell { min-height: 84px; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.hunt-cell .o-emoji { font-size: 52px; font-size: clamp(38px, 13vw, 58px); }
+.hunt-cell.found, .ch-cell.found { background: linear-gradient(180deg, #d5f8d8, #a6eeae); box-shadow: 0 6px 0 #52b95a; pointer-events: none; }
+.hunt-demo { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; direction: rtl; }
+.hd { font-size: 30px; line-height: 1; padding: 6px; border-radius: 12px; background: #f4f2fb; opacity: 0.45; }
+.hd.on { opacity: 1; background: #c8f7c5; box-shadow: 0 0 0 3px #45c16b; }
+
+/* ─── תעשה כמוני ─── */
+.simon-dots { display: flex; gap: 12px; direction: rtl; padding: 10px 0; }
+.simon-dots i { width: 28px; height: 28px; border-radius: 50%; border: 4px solid #cfc8e2; background: #fff; }
+.simon-dots i.on { background: #45c16b; border-color: #2a9b4d; animation: starFill 0.35s ease; }
+.simon-pad { height: 122px; border-radius: 30px; background: var(--pc); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2), inset 0 0 0 5px rgba(255, 255, 255, 0.35); display: flex; align-items: center; justify-content: center; transition: transform 0.12s, filter 0.12s; }
+.simon-pad .o-emoji { font-size: 68px; }
+.simon-pad.lit { transform: scale(1.08); filter: brightness(1.12) saturate(1.3); box-shadow: 0 0 0 9px #fff, 0 0 34px 12px var(--pc); z-index: 2; }
+.simon-pad.guide { animation: revealPulse 0.9s ease-in-out infinite; box-shadow: 0 0 0 7px #ffd23f; }
+.simon-pad.bad { animation: badShake 0.5s ease; }
+.simon-pad.wobble, .cup.wobble, .arrow.wobble, .pz-cell.wobble, .cg.wobble, .cg-c.wobble { animation: cardShake 0.35s ease; }
+.options.bright.locked { filter: none; opacity: 1; }
+.simon-demo { display: flex; gap: 8px; direction: rtl; }
+.sd { width: 58px; height: 58px; border-radius: 18px; font-size: 36px; line-height: 58px; text-align: center; }
+
+/* ─── איפה הכדור ─── */
+.cups { position: relative; width: 100%; max-width: 340px; height: 176px; border-bottom: 12px solid #c98f4e; border-radius: 0 0 16px 16px; direction: ltr; }
+.cup { position: absolute; bottom: 0; width: 92px; height: 104px; margin-left: -46px; transition: left var(--swap, 560ms) ease-in-out; }
+.cup.front { z-index: 2; }
+.cup-art { position: relative; width: 92px; height: 100px; display: block; transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.14)); }
+.cup.up .cup-art { transform: translateY(-66px) rotate(-6deg); }
+.cup-ball { position: absolute; left: 50%; bottom: 9px; margin-left: -20px; font-size: 40px; line-height: 1; }
+.cup.ready .cup-art { animation: unlockBounce 0.4s ease; }
+.cup.guide .cup-art { animation: revealPulse 0.9s ease-in-out infinite; }
+.cup.bad { animation: badShake 0.5s ease; }
+.cups.demo { max-width: 250px; height: 130px; }
+.cups.demo .cup { width: 70px; height: 76px; margin-left: -35px; } .cups.demo .cup-art { width: 70px; height: 74px; } .cups.demo .cup.up .cup-art { transform: translateY(-46px); } .cups.demo .cup-ball { font-size: 30px; margin-left: -15px; bottom: 7px; }
+
+/* ─── מעתיקים ציור / מראה ─── */
+.copy-row { display: flex; align-items: center; justify-content: center; gap: 14px; direction: ltr; width: 100%; }
+.cg { display: grid; gap: 5px; padding: 7px; border-radius: 20px; background: #dfe5f7; }
+.copy-row .cg:first-child { background: #ffe3a8; }
+.cg-c { width: 44px; height: 44px; border-radius: 11px; background: #fff; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.06); transition: background 0.15s; }
+.cg-c.on { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.16), inset 0 4px 0 rgba(255, 255, 255, 0.35); }
+button.cg-c.on { animation: starFill 0.3s ease; }
+.cg-c.fix { box-shadow: 0 0 0 4px #ffb03a; }
+.cg-mirror { width: 9px; height: 172px; border-radius: 6px; background: linear-gradient(180deg, #d6f0ff, #8cc8ee, #e8f8ff, #8cc8ee); box-shadow: 0 0 0 3px #b8894a; }
+.copy-row.mir { gap: 9px; }
+.explain-demo .cg-c { width: 28px; height: 28px; border-radius: 8px; } .explain-demo .cg-mirror { height: 112px; }
+@media (max-width: 370px) { .cg-c { width: 39px; height: 39px; } }
+
+/* ─── מה השתנה ─── */
+.ch-before { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; direction: rtl; min-height: 60px; align-items: center; }
+.ch-eyes { font-size: 64px; line-height: 1; animation: listenPulse 1.6s ease-in-out infinite; }
+.ch-was { font-size: 34px; line-height: 1; padding: 6px; border-radius: 14px; background: #fff3c4; }
+.ch-was.new { background: #c8f7c5; box-shadow: 0 0 0 3px #45c16b; }
+.ch-cell { min-height: 98px; display: flex; align-items: center; justify-content: center; }
+.options .ch-cell .o-emoji { transition: opacity 0.25s; }
+.options.covered .ch-cell .o-emoji { opacity: 0; }
+.options.covered .ch-cell { background: linear-gradient(135deg, #9775fa, #6b7ae0); box-shadow: 0 6px 0 #4b58b8; }
+.ch-demo { display: flex; flex-direction: column; align-items: center; gap: 8px; } .ch-line { display: flex; gap: 8px; direction: rtl; }
+
+/* ─── הרובוט ─── */
+.room { position: relative; display: grid; gap: 5px; width: 100%; max-width: 300px; padding: 0; direction: ltr; }
+.room-c { position: relative; padding-bottom: 100%; border-radius: 14px; background: linear-gradient(180deg, #e9f1ff, #d3e0fb); }
+.room-c.goal { background: linear-gradient(180deg, #fff6cf, #ffe596); }
+.room-c.trail { background: linear-gradient(180deg, #dcf8dd, #b3eeb8); }
+.rm-e, .robo { font-size: 42px; font-size: clamp(34px, 11vw, 46px); line-height: 1; }
+.rm-e { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.robo { position: absolute; margin: -0.5em 0 0 -0.5em; width: 1em; height: 1em; transition: left 0.25s ease, top 0.25s ease; z-index: 3; }
+.robo.bump { animation: badShake 0.4s ease; }
+.robo.charged { filter: drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 4px #ffb800); }
+.robo.win { animation: mascotJump 0.6s ease 2; }
+.arrows { display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: 72px 72px; gap: 8px; justify-content: center; direction: ltr; }
+.arrow { border-radius: 22px; background: linear-gradient(180deg, #ffffff, var(--tint)); box-shadow: 0 6px 0 var(--edge); display: flex; align-items: center; justify-content: center; }
+.arrow:active { transform: translateY(4px); }
+.arrow svg { width: 46px; height: 46px; fill: none; stroke: var(--c1); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.a-up { grid-column: 2; grid-row: 1; } .a-left { grid-column: 1; grid-row: 2; } .a-down { grid-column: 2; grid-row: 2; } .a-right { grid-column: 3; grid-row: 2; }
+.arrow.guide { animation: revealPulse 0.9s ease-in-out infinite; box-shadow: 0 0 0 5px #ffd23f, 0 6px 0 var(--edge); }
+.arrow.bad { animation: badShake 0.5s ease; background: #ffd2d2; }
+.explain-demo .room { max-width: 190px; } .explain-demo .rm-e, .explain-demo .robo { font-size: 30px; }
+
+/* ─── פאזל ─── */
+.pz { display: grid; gap: 5px; width: 270px; margin: 0 auto; direction: ltr; transition: gap 0.4s; }
+.pz.done { gap: 0; }
+.pz-cell { position: relative; height: 132px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #ffffff, #e8f2ff); box-shadow: 0 4px 0 #b9cfee; padding: 0; }
+.pz.c3 { width: 300px; } .pz.c3 .pz-cell { height: 146px; }
+.pz-cell.ok { background: linear-gradient(180deg, #ffffff, #e2f9e6); }
+.pz-cell.sel { box-shadow: 0 0 0 6px #ffd23f; z-index: 2; }
+.pz.done .pz-cell { border-radius: 0; box-shadow: none; }
+.pz-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.pz-e { position: absolute; z-index: 0; display: flex; align-items: center; justify-content: center; font-size: 236px; line-height: 1; }
+.pz.c3 .pz-e { font-size: 268px; }
+
+.pz-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
+.pz-goal { display: flex; align-items: center; justify-content: center; }
+.pz-small { font-size: 74px; line-height: 1; padding: 8px 18px; border-radius: 24px; background: linear-gradient(180deg, #ffffff, #fff1cc); box-shadow: 0 5px 0 #e8c876; }
+.pz-demo { display: flex; align-items: center; gap: 10px; direction: rtl; }
+.pz.demo { width: 92px; gap: 3px; margin: 0; } .pz.demo .pz-cell { height: 45px; border-radius: 7px; } .pz.demo .pz-e { font-size: 80px; }
+.pz.demo.c3 { width: 108px; } .pz.demo.c3 .pz-cell { height: 52px; } .pz.demo.c3 .pz-e { font-size: 96px; }
+
+/* ─── צורות בתוך סלים ─── */
+.sort-item .cshape { width: 82px; height: 82px; margin: 0 auto; }
+.bin-got .cshape { width: 28px; height: 28px; }
+.bin-head .cshape { width: 44px; height: 44px; }
+.explain-demo .bin-got .cshape { width: 22px; height: 22px; } .explain-demo .bin-head .cshape { width: 34px; height: 34px; }

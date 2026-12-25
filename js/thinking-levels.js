@@ -80,8 +80,6 @@ const ThinkingLevels = (() => {
   const heList = names => names.length <= 1 ? names.join('')
     : names.slice(0, -1).join(', ') + ' ו' + names[names.length - 1];
   const namesOf = items => items.map(x => x.n).join(', ');
-  const on = g => ({ m: 'עליו', f: 'עליה', p: 'עליהם' })[g] || 'עליו';
-  const thisIs = g => ({ m: 'זה', f: 'זאת', p: 'אלה' })[g] || 'זה';
 
   const LISTEN = { type: 'listen', e: '👂' };
 
@@ -148,7 +146,7 @@ const ThinkingLevels = (() => {
     I('🍇', 'ענבים', 'p', ['food']),
     I('🍊', 'תפוז', 'm', ['food', 'round']),
     I('🍋', 'לימון', 'm', ['food']),
-    I('🌶️', 'פלפל חריף', 'm', ['food', 'hot']),
+    I('🌶️', 'פלפל', 'm', ['food', 'hot']),
     I('🍬', 'סוכרייה', 'f', ['food']),
     I('🍫', 'שוקולד', 'm', ['food']),
     I('☕', 'קפה חם', 'm', ['hot']),
@@ -195,7 +193,7 @@ const ThinkingLevels = (() => {
     I('☁️', 'ענן', 'm', ['nature', 'sky', 'body']),
     I('🌵', 'קקטוס', 'm', ['nature', 'ground', 'body']),
     I('🌻', 'חמנייה', 'f', ['nature', 'body']),
-    I('❄️', 'פתית שלג', 'm', ['nature', 'cold', 'body']),
+    I('❄️', 'שלג', 'm', ['nature', 'cold', 'body']),
     I('⛄', 'איש שלג', 'm', ['cold', 'body']),
     I('🧊', 'קרח', 'm', ['cold', 'angular', 'body']),
     I('🔥', 'אש', 'f', ['hot', 'body']),
@@ -214,7 +212,7 @@ const ThinkingLevels = (() => {
     I('🔨', 'פטיש', 'm', ['thing', 'body', 'faces']),
     I('📕', 'ספר', 'm', ['thing', 'angular', 'body']),
     I('📏', 'סרגל', 'm', ['thing', 'angular', 'body']),
-    I('🧱', 'לבנה', 'f', ['thing', 'angular']),
+    I('🧱', 'קיר', 'm', ['thing', 'angular']),
     I('✏️', 'עיפרון', 'm', ['thing', 'body', 'faces']),
     I('🕯️', 'נר', 'm', ['thing', 'hot', 'body']),
     I('📦', 'קופסה', 'f', ['thing', 'angular']),
@@ -300,8 +298,10 @@ const ThinkingLevels = (() => {
     [D('🐶', 'כלב', 'כלבים', 'm'), D('🐺', 'זאב', 'זאבים', 'm')]
   ];
 
-  const three = g => (g === 'f' ? 'שלוש' : 'שלושה');
-  const oneOf = g => (g === 'f' ? 'אחת' : 'אחד');
+  /* המשפטים שחוזרים בהרבה תרגילים (מוקלטים פעם אחת) */
+  const HERE = 'הנה התשובה! תלחץ עליה.';
+  const ONE_NOT = 'שלוש אותו דבר, ואחת לא.';
+  const REMEMBER = 'תזכור מה ראית, ואיפה.';
 
   /* ארבע תמונות: שלוש זהות ואחת מזוג "דומה". הערך של כל כפתור כולל את
      המיקום שלו, כי שלושת הזהים חייבים להיות שונים זה מזה בשביל המנוע. */
@@ -314,9 +314,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'spotDiff', variant: 'color', key: `sd:${maj.e}${odd.e}:${idx}`, optStyle: 'cells',
       prompt: 'מי שונה מכולם?',
-      speech: 'ארבע תמונות: שלוש בדיוק אותו דבר, ואחת קצת שונה. תסתכל טוב טוב, ומצא את השונה!',
-      hint: 'תסתכל על הצבע ועל הפרטים הקטנים. שלוש זהות לגמרי - ואחת לא.',
-      revealSpeech: `${three(maj.g)} ${maj.p}, ו${odd.s} ${oneOf(odd.g)}! לחץ ${on(odd.g)}.`,
+      speech: 'תמצא את השונה!',
+      hint: ONE_NOT,
+      revealSpeech: HERE,
       answer: enc(cells[idx], idx), options: cells.map(enc), visual: LISTEN, cells, oddIdx: idx
     });
   }
@@ -327,13 +327,12 @@ const ThinkingLevels = (() => {
     const idx = ri(0, 3);
     const cells = [0, 1, 2, 3].map(i => ({ e: it.e, flip: i === idx }));
     const enc = (c, i) => `${i}:${c.e}:${c.flip ? 1 : 0}`;
-    const rev = it.g === 'f' ? 'ההפוכה' : 'ההפוך';
     return finish({
       kind: 'pick', type: 'spotDiff', variant: 'mirror', key: `sm:${it.e}:${idx}`, optStyle: 'cells',
       prompt: 'מי מסתכל לצד השני?',
-      speech: `ארבע תמונות של ${it.n}. שלוש מסתכלות לאותו צד, ואחת התהפכה ומסתכלת לצד השני! מצא אותה.`,
-      hint: 'תסתכל לאן כל אחד מסתכל. שלוש פונות לצד אחד, ואחת לצד השני.',
-      revealSpeech: `כולם מסתכלים לאותו צד, חוץ מאחד שהתהפך! לחץ על ה${it.n} ${rev}.`,
+      speech: 'מי מסתכל לצד השני?',
+      hint: ONE_NOT,
+      revealSpeech: HERE,
       answer: enc(cells[idx], idx), options: cells.map(enc), visual: LISTEN, cells, oddIdx: idx, item: it
     });
   }
@@ -347,9 +346,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'shadow', key: `sh:${it.e}:${others.map(x => x.e).join('')}`, optStyle: 'emoji',
       prompt: 'של מי הצל?',
-      speech: `זה צל שחור. של מי הצל הזה? ${namesOf(opts)}. תסתכל על הצורה!`,
-      hint: 'תסתכל טוב על הקווים של הצל, והשווה לכל תמונה. למי יש בדיוק אותה צורה?',
-      revealSpeech: `זה הצל של ה${it.n}! לחץ על ה${it.n}.`,
+      speech: `של מי הצל הזה? ${namesOf(opts)}.`,
+      hint: 'תסתכל על הצורה.',
+      revealSpeech: `${it.n}! ${HERE}`,
       answer: it.e, options: opts.map(x => x.e), visual: { type: 'shadow', e: it.e }, item: it, items: opts
     });
   }
@@ -361,9 +360,9 @@ const ThinkingLevels = (() => {
     const cards = shuffle([...items, ...items]);
     return finish({
       kind: 'build', type: 'memory', key: `mem:${items.map(x => x.e).sort().join('')}`,
-      prompt: `מצא את הזוגות! ${nPairs} זוגות`,
-      speech: `משחק זיכרון! הפוך שני כרטיסים. אם יש בהם אותה תמונה - זה זוג, והם נשארים פתוחים. אם לא - הם נסגרים, אז תזכור איפה כל תמונה. יש ${nPairs} זוגות.`,
-      hint: 'תזכור איפה ראית כל תמונה. הפוך כרטיס, ותחשוב: איפה ראיתי את זה קודם?',
+      prompt: `תמצא את הזוגות! ${nPairs} זוגות`,
+      speech: 'תמצא את הזוגות!',
+      hint: REMEMBER,
       revealSpeech: '',
       answer: items.map(x => x.e).sort().join(''), options: [],
       memory: { cards: cards.map(x => x.e), pairs: nPairs }, visual: null, items
@@ -381,10 +380,10 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'build', type: 'vanish', key: `vn:${shown.map(x => x.e).join('')}:${gone.e}`,
       prompt: 'מה נעלם?',
-      speech: `תסתכל טוב על ${n === 4 ? 'ארבע' : 'שש'} התמונות: ${namesOf(shown)}. תזכור אותן! עוד רגע אחת תיעלם.`,
-      afterSpeech: `אחת נעלמה! מה נעלם? ${namesOf(opts)}.`,
-      hint: `תסתכל על התמונות שנשארו, ותחשוב מה היה שם קודם ועכשיו אין. ${namesOf(opts)}?`,
-      revealSpeech: `${thisIs(gone.g)} ${gone.n} ${gone.g === 'f' ? 'נעלמה' : 'נעלם'}! לחץ על ה${gone.n}.`,
+      speech: `תסתכל טוב! ${namesOf(shown)}. עוד רגע אחת תיעלם.`,
+      afterSpeech: `מה נעלם? ${namesOf(opts)}.`,
+      hint: `תסתכל טוב! מה נעלם? ${namesOf(opts)}.`,
+      revealSpeech: `${gone.n}! ${HERE}`,
       answer: gone.e, options: opts.map(x => x.e),
       vanish: { shown: shown.map(x => x.e), gone: gone.e, lookMs: n === 4 ? 4500 : 6000 },
       visual: null, items: shown, gone, choices: opts
@@ -400,15 +399,11 @@ const ThinkingLevels = (() => {
     let tiles = shuffle(asc);
     let guard = 0;
     while (tiles.join() === expected.join() && guard++ < 10) tiles = shuffle(asc);
-    const big = it.g === 'f' ? 'גדולה' : 'גדול', small = it.g === 'f' ? 'קטנה' : 'קטן';
-    const speech = dir === 'asc'
-      ? `יש ${it.n} ב${n === 3 ? 'שלושה' : 'ארבעה'} גדלים. סדר מהקטן לגדול: לחץ קודם על ה${it.n} הכי ${small}, אחר כך על ה${big} יותר, וככה עד הכי ${big}.`
-      : `יש ${it.n} ב${n === 3 ? 'שלושה' : 'ארבעה'} גדלים. הפעם הפוך - מהגדול לקטן: לחץ קודם על ה${it.n} הכי ${big}, אחר כך על ה${small} יותר, וככה עד הכי ${small}.`;
     return finish({
       kind: 'build', type: 'order', dir, key: `ord:${it.e}:${n}:${dir}:${tiles.join('')}`,
-      prompt: dir === 'asc' ? 'סדר מהקטן לגדול' : 'סדר מהגדול לקטן',
-      speech,
-      hint: dir === 'asc' ? 'תמצא את הכי קטן. אחריו - את הקטן הבא בתור.' : 'תמצא את הכי גדול. אחריו - את הגדול הבא בתור.',
+      prompt: dir === 'asc' ? 'תסדר מהקטן לגדול' : 'תסדר מהגדול לקטן',
+      speech: dir === 'asc' ? 'תסדר מהקטן לגדול.' : 'תסדר מהגדול לקטן.',
+      hint: dir === 'asc' ? 'מי הכי קטן? הוא ראשון.' : 'מי הכי גדול? הוא ראשון.',
       revealSpeech: '',
       answer: expected.join(','), options: [],
       order: { tiles, expected }, visual: null, item: it
@@ -421,15 +416,15 @@ const ThinkingLevels = (() => {
   const CATS = [
     { key: 'animal', yes: 'הם חיות', members: it => has(it, 'animal'), oddTags: ['food', 'vehicle', 'clothes', 'toy', 'thing'], never: ['teddy'] },
     { key: 'food', yes: 'הם אוכל', members: it => has(it, 'food'), oddTags: ['vehicle', 'clothes', 'toy', 'thing'], never: ['hot'] },
-    { key: 'vehicle', yes: 'הם כלי רכב שנוסעים', members: it => has(it, 'vehicle'), oddTags: ['animal', 'food', 'clothes', 'toy', 'thing'], never: [] },
-    { key: 'clothes', yes: 'הם בגדים שלובשים', members: it => has(it, 'clothes'), oddTags: ['animal', 'food', 'vehicle', 'toy', 'thing'], never: [] },
+    { key: 'vehicle', yes: 'הם נוסעים', members: it => has(it, 'vehicle'), oddTags: ['animal', 'food', 'clothes', 'toy', 'thing'], never: [] },
+    { key: 'clothes', yes: 'הם בגדים', members: it => has(it, 'clothes'), oddTags: ['animal', 'food', 'vehicle', 'toy', 'thing'], never: [] },
     { key: 'toy', yes: 'הם צעצועים', members: it => has(it, 'toy'), oddTags: ['animal', 'food', 'vehicle', 'clothes'], never: [] },
-    { key: 'fly', yes: 'עפים בשמיים', members: it => has(it, 'fly'), oddTags: ['ground', 'water'], never: [] },
-    { key: 'water', yes: 'גרים במים', members: it => has(it, 'water') && has(it, 'animal'), oddTags: ['ground', 'fly'], never: ['water'] },
-    { key: 'hot', yes: 'חמים', members: it => has(it, 'hot'), oddTags: ['cold', 'thing', 'clothes'], never: ['hot'] },
-    { key: 'cold', yes: 'קרים', members: it => has(it, 'cold'), oddTags: ['hot', 'thing', 'clothes'], never: ['cold'] },
-    { key: 'sky', yes: 'נמצאים בשמיים', members: it => has(it, 'sky'), oddTags: ['ground', 'thing', 'food', 'clothes'], never: ['fly', 'sky'] },
-    { key: 'round', yes: 'עגולים', members: it => has(it, 'round'), oddTags: ['angular'], never: ['round'] }
+    { key: 'fly', yes: 'הם עפים', members: it => has(it, 'fly'), oddTags: ['ground', 'water'], never: [] },
+    { key: 'water', yes: 'הם גרים במים', members: it => has(it, 'water') && has(it, 'animal'), oddTags: ['ground', 'fly'], never: ['water'] },
+    { key: 'hot', yes: 'הם חמים', members: it => has(it, 'hot'), oddTags: ['cold', 'thing', 'clothes'], never: ['hot'] },
+    { key: 'cold', yes: 'הם קרים', members: it => has(it, 'cold'), oddTags: ['hot', 'thing', 'clothes'], never: ['cold'] },
+    { key: 'sky', yes: 'הם בשמיים', members: it => has(it, 'sky'), oddTags: ['ground', 'thing', 'food', 'clothes'], never: ['fly', 'sky'] },
+    { key: 'round', yes: 'הם עגולים', members: it => has(it, 'round'), oddTags: ['angular'], never: ['round'] }
   ];
   CATS.forEach(c => {
     c.items = ITEMS.filter(c.members);
@@ -443,9 +438,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'odd', cat: cat.key, key: `odd:${group.map(x => x.e).join('')}:${odd.e}`, optStyle: 'emoji',
       prompt: 'מי לא שייך?',
-      speech: `מי לא שייך? ${namesOf(opts)}. שלוש תמונות הולכות ביחד, ואחת לא!`,
-      hint: `תחשוב מה משותף: ${heList(group.map(x => x.n))} ${cat.yes}. ומי לא?`,
-      revealSpeech: `${heList(group.map(x => x.n))} ${cat.yes}, אבל ${odd.n} - לא! לחץ על ה${odd.n}.`,
+      speech: `מי לא שייך? ${namesOf(opts)}.`,
+      hint: 'שלוש הולכות ביחד, ואחת לא.',
+      revealSpeech: `[${namesOf(group)}. ${cat.yes}!] ${HERE}`,
       answer: odd.e, options: opts.map(x => x.e), visual: LISTEN, items: opts, group, odd
     });
   }
@@ -472,7 +467,7 @@ const ThinkingLevels = (() => {
     { a: N('🐦', 'ציפור'), b: N('🌳', 'עץ'), why: 'הציפור גרה על העץ', grp: 'animal' },
     { a: N('🛏️', 'מיטה'), b: N('🌙', 'ירח'), why: 'בלילה, כשהירח בשמיים, ישנים במיטה', grp: 'home' },
     { a: N('🎂', 'עוגה'), b: N('🕯️', 'נר'), why: 'על עוגת יום הולדת שמים נר', grp: 'party' },
-    { a: N('🚗', 'מכונית'), b: N('⛽', 'תחנת דלק'), why: 'המכונית ממלאת דלק בתחנת הדלק', grp: 'car' }
+    { a: N('🚗', 'מכונית'), b: N('⛽', 'דלק'), why: 'המכונית ממלאת דלק בתחנת הדלק', grp: 'car' }
   ];
 
   function qPair(optCount = 4) {
@@ -482,9 +477,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'pair', key: `pr:${p.a.e}:${others.map(x => x.e).join('')}`, optStyle: 'emoji',
       prompt: `מה הולך ביחד עם ה${p.a.n}?`,
-      speech: `הנה ${p.a.n}. מה הולך ביחד עם ה${p.a.n}? ${namesOf(opts)}.`,
-      hint: `תחשוב: מה עושים עם ${p.a.n}? עם מי הוא נפגש?`,
-      revealSpeech: `${p.why}! לחץ על ה${p.b.n}.`,
+      speech: `${p.a.n}! מה הולך ביחד? ${namesOf(opts)}.`,
+      hint: `${p.a.n}! מה עושים עם זה?`,
+      revealSpeech: `${p.a.n}, ${p.b.n}! ${HERE}`,
       answer: p.b.e, options: opts.map(x => x.e), visual: { type: 'emoji', e: p.a.e }, pair: p, items: opts
     });
   }
@@ -499,13 +494,13 @@ const ThinkingLevels = (() => {
     [{ e: '😀', adj: 'שמח', n: 'הפרצוף השמח' }, { e: '😢', adj: 'עצוב', n: 'הפרצוף העצוב' }],
     [{ e: '⬆️', adj: 'למעלה', n: 'החץ למעלה' }, { e: '⬇️', adj: 'למטה', n: 'החץ למטה' }],
     [{ e: '📖', adj: 'פתוח', n: 'הספר הפתוח' }, { e: '📕', adj: 'סגור', n: 'הספר הסגור' }],
-    [{ e: '🧱', adj: 'כבד', n: 'הלבנה' }, { e: '🎈', adj: 'קל', n: 'הבלון' }],
+    [{ e: '🧱', adj: 'כבד', n: 'הקיר' }, { e: '🎈', adj: 'קל', n: 'הבלון' }],
     [{ css: 'glass-full', adj: 'מלא', n: 'הכוס המלאה' }, { css: 'glass-empty', adj: 'ריק', n: 'הכוס הריקה' }],
     [{ e: '🍬', adj: 'מתוק', n: 'הסוכרייה' }, { e: '🍋', adj: 'חמוץ', n: 'הלימון' }],
     [{ e: '🌳', adj: 'גבוה', n: 'העץ הגבוה' }, { e: '🌱', adj: 'נמוך', n: 'הנבט הנמוך' }],
     [{ e: '📢', adj: 'רועש', n: 'הרמקול' }, { e: '🤫', adj: 'שקט', n: 'הילד השקט' }]
   ];
-  const OPP_SIDES = OPPOSITES.flat();
+  const OPP_SIDES = OPPOSITES.reduce((a, p) => a.concat(p), []);
 
   function qOpposite() {
     const pair = draw('opp', OPPOSITES);
@@ -517,9 +512,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'opposite', key: `op:${a.adj}:${others.map(x => x.adj).join(',')}`, optStyle: 'opp',
       prompt: `מה ההפך מ${a.adj}?`,
-      speech: `${a.adj}. מה ההפך מ${a.adj}? ${opts.map(x => x.adj).join(', ')}.`,
-      hint: `${a.n} ${a.adj}. תחשוב מה בדיוק להפך.`,
-      revealSpeech: `ההפך מ${a.adj} זה ${b.adj}! לחץ על ${b.n}.`,
+      speech: `${a.adj}. מה ההפך? ${opts.map(x => x.adj).join(', ')}.`,
+      hint: `תקשיב טוב! ${a.adj}. מה ההפך?`,
+      revealSpeech: `${a.adj}, ${b.adj}! ${HERE}`,
       answer: b.adj, options: opts.map(x => x.adj), visual: a.e ? { type: 'emoji', e: a.e } : { type: 'css', css: a.css },
       from: a, to: b, sides
     });
@@ -549,9 +544,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'pattern', unit, key: `pat:${unit}:${len}:${missIdx}:${items.map(x => x.key).join(',')}`, optStyle: 'pattern',
       prompt: hole ? 'מה חסר בסדרה?' : 'מה בא אחר כך?',
-      speech: `${hole ? 'מה חסר בסדרה?' : 'מה בא אחר כך?'} תסתכל: ${read}`,
-      hint: `תגיד את הסדרה בקול, לאט: ${read}. היא חוזרת על עצמה שוב ושוב!`,
-      revealSpeech: `${read.replace('מה?', answer.n)}! במקום החסר בא ${answer.n}. לחץ על ה${answer.n}.`,
+      speech: `${hole ? 'מה חסר?' : 'מה בא אחר כך?'} ${read}`,
+      hint: `תגיד את הסדרה בקול, לאט. ${read}`,
+      revealSpeech: `${read.replace('מה?', answer.n)}! ${HERE}`,
       answer: answer.key, options: opts.map(x => x.key),
       visual: { type: 'pattern', seq, missIdx }, items: byKey, pattern: { unit, len, missIdx, full }
     });
@@ -561,41 +556,41 @@ const ThinkingLevels = (() => {
   /* pool - מסיחים בטוחים (שהחידה לא מתאימה להם) */
   const R = (e, text, pool) => ({ e, text, pool });
   const RIDDLES = [
-    R('🐰', 'יש לי אוזניים ארוכות, אני קופץ, ואוהב לאכול גזר. מי אני?', ['🐢', '🐘', '🐟', '🐮', '🐍']),
-    R('🐘', 'אני ענק ואפור, ויש לי חדק ארוך. מי אני?', ['🐰', '🐱', '🐥', '🐟', '🐝']),
-    R('🦒', 'יש לי צוואר ארוך ארוך, ואני אוכלת עלים מהעצים הגבוהים. מי אני?', ['🐷', '🐢', '🐟', '🐭', '🦀']),
-    R('🐮', 'אני אומרת מו, ונותנת חלב. מי אני?', ['🐱', '🐸', '🦋', '🐍', '🐧']),
-    R('🐶', 'אני נובח, מכשכש בזנב, ואוהב לשחק עם ילדים. מי אני?', ['🐟', '🐢', '🐝', '🐮', '🐘']),
-    R('🐱', 'אני אומר מיאו, ואוהב לישון בשמש. מי אני?', ['🐮', '🐸', '🐟', '🐘', '🦆']),
-    R('🐸', 'אני ירוקה, קופצת, ואומרת קווה קווה. מי אני?', ['🐱', '🐶', '🐘', '🐑', '🐫']),
-    R('🐟', 'אני שוחה במים כל היום, ויש לי סנפירים. מי אני?', ['🐶', '🐱', '🐘', '🦒', '🐎']),
-    R('🐝', 'אני קטנה, מזמזמת, ומכינה דבש. מי אני?', ['🐘', '🐢', '🐟', '🐎', '🐫']),
-    R('🦋', 'יש לי כנפיים צבעוניות, ופעם הייתי זחל. מי אני?', ['🐢', '🐟', '🐘', '🐍', '🐷']),
-    R('🐢', 'אני הולך לאט לאט, ויש לי בית על הגב. מי אני?', ['🐶', '🐎', '🦋', '🐦', '🐭']),
-    R('🐧', 'אני ציפור בשחור ולבן. אני לא עפה, אבל שוחה מצוין בקור. מי אני?', ['🐘', '🦒', '🐫', '🐷', '🐰']),
-    R('🦁', 'אני מלך החיות, ויש לי רעמה גדולה. מי אני?', ['🐭', '🐥', '🐟', '🐢', '🐸']),
-    R('🐵', 'אני מטפס על עצים, ואוהב בננות. מי אני?', ['🐟', '🐢', '🐮', '🐑', '🐊']),
-    R('🍌', 'אני צהובה וארוכה, וקופים אוהבים אותי. מה אני?', ['🍎', '🥕', '🍕', '🍪', '🧀']),
-    R('🍎', 'אני עגול ואדום, גדל על עץ, ובריא לאכול אותי. מה אני?', ['🍌', '🥕', '🍞', '🧀', '🍕']),
-    R('🥕', 'אני כתום וארוך, גדל באדמה, וארנבים אוהבים אותי. מה אני?', ['🍎', '🍌', '🍞', '🍕', '🧀']),
-    R('🍕', 'אני עגולה, עם גבינה ורוטב, ומחלקים אותי למשולשים. מה אני?', ['🍎', '🍌', '🥕', '🍦', '🥚']),
-    R('🍦', 'אני קרה ומתוקה, ונמסה בשמש. מה אני?', ['🍞', '🥕', '🍕', '🧀', '🥚']),
-    R('🚗', 'יש לי ארבעה גלגלים, ואני נוסעת בכביש. מה אני?', ['✈️', '⛵', '🚲', '🚁', '🚀']),
-    R('✈️', 'אני טס גבוה בשמיים, ולוקח אנשים למקומות רחוקים. מה אני?', ['🚗', '🚂', '⛵', '🚲', '🚜']),
-    R('🚂', 'אני ארוכה, נוסעת על פסים, ועושה טו טו. מה אני?', ['🚗', '⛵', '🚲', '✈️', '🚁']),
-    R('⛵', 'אני שטה על המים, ויש לי מפרש. מה אני?', ['🚗', '🚂', '🚲', '🚜', '🚌']),
-    R('🚲', 'יש לי שני גלגלים, ורוכבים עליי עם הרגליים. מה אני?', ['🚗', '🚂', '⛵', '✈️', '🚌']),
-    R('☀️', 'אני עגולה וחמה, ומאירה ביום. מה אני?', ['🌙', '☁️', '🌈', '🌳', '🌸']),
-    R('🌙', 'אני מאיר בלילה. לפעמים אני עגול ולפעמים דק. מה אני?', ['☀️', '☁️', '🌈', '🌳', '🌸']),
-    R('☂️', 'פותחים אותי כשיורד גשם, כדי לא להתרטב. מה אני?', ['🔑', '👟', '⚽', '🧢', '🛏️']),
-    R('👟', 'שמים אותי על הרגליים לפני שיוצאים לגן. מה אני?', ['🧢', '🧤', '🔑', '⚽', '☂️']),
-    R('🧢', 'שמים אותי על הראש כשהשמש חזקה. מה אני?', ['👟', '🧦', '🔑', '⚽', '☂️']),
-    R('🔑', 'אני קטן, ואיתי פותחים את הדלת. מה אני?', ['⚽', '👟', '🧢', '🛏️', '☂️']),
-    R('⚽', 'אני עגול, ובועטים בי ברגל. מה אני?', ['🔑', '👟', '🎁', '🎲', '🥁']),
-    R('🛏️', 'ישנים עליי בלילה, עם כרית ושמיכה. מה אני?', ['🔑', '⚽', '☂️', '🚪', '⏰']),
-    R('🎂', 'אוכלים אותי ביום הולדת, אחרי שמכבים את הנרות. מה אני?', ['🍞', '🥕', '🧀', '🥚', '🍋']),
-    R('🌈', 'אני מופיעה בשמיים אחרי הגשם, בהרבה צבעים. מה אני?', ['☀️', '🌙', '🌳', '🌸', '☁️']),
-    R('⛄', 'בונים אותי משלג, עם אף מגזר. מה אני?', ['🌳', '🌸', '⚽', '🔑', '🛏️'])
+    R('🐰', 'אני קופץ. אני אוהב גזר. מי אני?', ['🐢', '🐘', '🐟', '🐮', '🐍']),
+    R('🐘', 'אני גדול. יש לי חדק. מי אני?', ['🐰', '🐱', '🐥', '🐟', '🐝']),
+    R('🦒', 'יש לי צוואר ארוך. מי אני?', ['🐷', '🐢', '🐟', '🐭', '🦀']),
+    R('🐮', 'אני אומרת מו. מי אני?', ['🐱', '🐸', '🦋', '🐍', '🐧']),
+    R('🐶', 'אני אומר הב הב. אני אוהב עצם. מי אני?', ['🐟', '🐢', '🐝', '🐮', '🐘']),
+    R('🐱', 'אני אומר מיאו. אני אוהב חלב. מי אני?', ['🐮', '🐸', '🐟', '🐘', '🦆']),
+    R('🐸', 'אני אומרת קווה קווה. מי אני?', ['🐱', '🐶', '🐘', '🐑', '🐫']),
+    R('🐟', 'אני גר במים. מי אני?', ['🐶', '🐱', '🐘', '🦒', '🐎']),
+    R('🐝', 'אני אומרת בזזז. מי אני?', ['🐘', '🐢', '🐟', '🐎', '🐫']),
+    R('🦋', 'יש לי כנפיים צבעוניות. מי אני?', ['🐢', '🐟', '🐘', '🐍', '🐷']),
+    R('🐢', 'הבית שלי על הגב. מי אני?', ['🐶', '🐎', '🦋', '🐦', '🐭']),
+    R('🐧', 'אני אוהב שלג. מי אני?', ['🐘', '🦒', '🐫', '🐷', '🐰']),
+    R('🦁', 'אני מלך החיות. מי אני?', ['🐭', '🐥', '🐟', '🐢', '🐸']),
+    R('🐵', 'אני אוהב בננה. מי אני?', ['🐟', '🐢', '🐮', '🐑', '🐊']),
+    R('🍌', 'הקוף אוהב אותי. מה אני?', ['🍎', '🥕', '🍕', '🍪', '🧀']),
+    R('🍎', 'אני אדום. אני על עץ. מה אני?', ['🍌', '🥕', '🍞', '🧀', '🍕']),
+    R('🥕', 'הארנב אוהב אותי. מה אני?', ['🍎', '🍌', '🍞', '🍕', '🧀']),
+    R('🍕', 'אני עיגול. יש לי גבינה. מה אני?', ['🍎', '🍌', '🥕', '🍦', '🥚']),
+    R('🍦', 'אני קרה ומתוקה. מה אני?', ['🍞', '🥕', '🍕', '🧀', '🥚']),
+    R('🚗', 'יש לי ארבעה גלגלים. מה אני?', ['✈️', '⛵', '🚲', '🚁', '🚀']),
+    R('✈️', 'אני טס בשמיים. מה אני?', ['🚗', '🚂', '⛵', '🚲', '🚜']),
+    R('🚂', 'אני אומרת טו טו. מה אני?', ['🚗', '⛵', '🚲', '✈️', '🚁']),
+    R('⛵', 'אני שטה בים. מה אני?', ['🚗', '🚂', '🚲', '🚜', '🚌']),
+    R('🚲', 'יש לי שני גלגלים. מה אני?', ['🚗', '🚂', '⛵', '✈️', '🚌']),
+    R('☀️', 'אני מאירה ביום. מה אני?', ['🌙', '☁️', '🌈', '🌳', '🌸']),
+    R('🌙', 'אני מאיר בלילה. מה אני?', ['☀️', '☁️', '🌈', '🌳', '🌸']),
+    R('☂️', 'פותחים אותי בגשם. מה אני?', ['🔑', '👟', '⚽', '🧢', '🛏️']),
+    R('👟', 'שמים אותי על הרגל. מה אני?', ['🧢', '🧤', '🔑', '⚽', '☂️']),
+    R('🧢', 'שמים אותי על הראש. מה אני?', ['👟', '🧦', '🔑', '⚽', '☂️']),
+    R('🔑', 'אני פותח את הדלת. מה אני?', ['⚽', '👟', '🧢', '🛏️', '☂️']),
+    R('⚽', 'בועטים בי ברגל. מה אני?', ['🔑', '👟', '🎁', '🎲', '🥁']),
+    R('🛏️', 'ישנים עליי בלילה. מה אני?', ['🔑', '⚽', '☂️', '🚪', '⏰']),
+    R('🎂', 'אוכלים אותי ביום הולדת. מה אני?', ['🍞', '🥕', '🧀', '🥚', '🍋']),
+    R('🌈', 'אני בשמיים אחרי הגשם. מה אני?', ['☀️', '🌙', '🌳', '🌸', '☁️']),
+    R('⛄', 'בונים אותי משלג. מה אני?', ['🌳', '🌸', '⚽', '🔑', '🛏️'])
   ];
 
   function qRiddle() {
@@ -606,9 +601,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'riddle', key: `rd:${r.e}:${others.map(x => x.e).join('')}`, optStyle: 'emoji',
       prompt: r.text,
-      speech: `חידה! ${r.text} ${namesOf(opts)}.`,
-      hint: `תקשיב שוב לרמזים: ${r.text}`,
-      revealSpeech: `${thisIs(it.g)} ${it.n}! לחץ ${on(it.g)}.`,
+      speech: `${r.text} ${namesOf(opts)}.`,
+      hint: `תקשיב טוב! ${r.text}`,
+      revealSpeech: `${it.n}! ${HERE}`,
       answer: it.e, options: opts.map(x => x.e), visual: { type: 'listen', e: '🤔' }, item: it, items: opts, riddle: r,
       replayRate: 0.8
     });
@@ -631,10 +626,10 @@ const ThinkingLevels = (() => {
     const phrase = POS_PHRASE[pos](prop.n);
     return finish({
       kind: 'pick', type: 'position', pos, key: `pos:${an.e}:${prop.key}:${pos}`, optStyle: 'scene',
-      prompt: `איפה ה${an.n} ${phrase}?`,
-      speech: `לחץ על התמונה שבה ה${an.n} ${phrase}!`,
-      hint: `תסתכל בכל תמונה איפה ה${an.n} נמצא${an.g === 'f' ? 'ת' : ''}: למעלה, למטה, בצד או בפנים. איפה ${an.g === 'f' ? 'היא' : 'הוא'} ${phrase}?`,
-      revealSpeech: `כאן ה${an.n} ${phrase}! לחץ על התמונה הזאת.`,
+      prompt: `איפה יש ${an.n} ${phrase}?`,
+      speech: `איפה יש ${an.n} ${phrase}?`,
+      hint: `תסתכל טוב! ${phrase}.`,
+      revealSpeech: HERE,
       answer: pos, options: shuffle(prop.pos), visual: LISTEN, scene: { prop: prop.key, propName: prop.n, e: an.e }, animal: an
     });
   }
@@ -642,12 +637,12 @@ const ThinkingLevels = (() => {
   /* ─── 12. מה קורה קודם? ─── */
   const S = (e, n, g) => ({ e, n, g });
   const STORIES = [
-    [S('🥚', 'ביצה', 'f'), S('🐣', 'אפרוח בוקע', 'm'), S('🐔', 'תרנגולת', 'f')],
-    [S('🌱', 'נבט קטן', 'm'), S('🌿', 'צמח', 'm'), S('🌳', 'עץ גדול', 'm')],
-    [S('👶', 'תינוק', 'm'), S('🧒', 'ילד', 'm'), S('🧑', 'איש גדול', 'm')],
+    [S('🥚', 'ביצה', 'f'), S('🐣', 'אפרוח', 'm'), S('🐔', 'תרנגולת', 'f')],
+    [S('🌱', 'נבט', 'm'), S('🌿', 'צמח', 'm'), S('🌳', 'עץ', 'm')],
+    [S('👶', 'תינוק', 'm'), S('🧒', 'ילד', 'm'), S('🧑', 'איש', 'm')],
     [S('☁️', 'ענן', 'm'), S('🌧️', 'גשם', 'm'), S('🌈', 'קשת', 'f')],
     [S('🌅', 'בוקר', 'm'), S('☀️', 'צהריים', 'm'), S('🌙', 'לילה', 'm')],
-    [S('🛒', 'קונים אוכל', 'p'), S('🍳', 'מבשלים', 'p'), S('🍽️', 'אוכלים', 'p')],
+    [S('🛒', 'קונים', 'p'), S('🍳', 'מבשלים', 'p'), S('🍽️', 'אוכלים', 'p')],
     [S('🛁', 'אמבטיה', 'f'), S('🛏️', 'מיטה', 'f'), S('😴', 'שינה', 'f')],
     [S('🐛', 'זחל', 'm'), S('🦋', 'פרפר', 'm')],
     [S('🧦', 'גרב', 'm'), S('👟', 'נעל', 'f')],
@@ -663,9 +658,9 @@ const ThinkingLevels = (() => {
     while (order(tiles) === order(steps) && guard++ < 20) tiles = shuffle(steps);
     return finish({
       kind: 'build', type: 'story', key: `st:${idx}:${tiles.map(x => x.e).join('')}`,
-      prompt: 'מה קורה קודם? סדר לפי הסדר',
-      speech: `מה קורה קודם? יש פה ${namesOf(tiles)}. לחץ קודם על מה שקורה ראשון, ואחר כך על מה שבא אחריו.`,
-      hint: `תחשוב מה קורה בהתחלה, ומה קורה בסוף. ${namesOf(steps)} - זה הסדר.`,
+      prompt: 'מה קורה קודם? תסדר לפי הסדר',
+      speech: `מה קורה קודם? ${namesOf(tiles)}.`,
+      hint: `מה קורה קודם? ${steps[0].n}!`,
       revealSpeech: '',
       answer: steps.map(x => x.e).join(''), options: [],
       story: { steps, tiles }, visual: null, doneSpeech: steps.map(x => x.n).join(', ואז ') + '!'
@@ -683,9 +678,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'compare', mode, key: `cmp:${it.e}:${a}:${b}:${mode}`, optStyle: 'qty',
       prompt: `איפה יש ${word} ${it.p}?`,
-      speech: `בשני הכרטיסים יש ${it.p}. לחץ על הכרטיס שיש בו ${word}! תקשיב טוב: ${word}.`,
-      hint: `תסתכל איפה יש הרבה ואיפה מעט. אפשר גם לספור בכל כרטיס. איפה יש ${word}?`,
-      revealSpeech: `בכרטיס הזה יש ${countPhrase(answer, it)} - זה ${word}! לחץ עליו.`,
+      speech: `איפה יש ${word}?`,
+      hint: 'ספור בכל צד.',
+      revealSpeech: `${answer}! ${HERE}`,
       answer, options: shuffle([a, b]), visual: LISTEN, item: it, counts: [a, b]
     });
   }
@@ -698,10 +693,10 @@ const ThinkingLevels = (() => {
     const options = numOptions(answer, { count: 3, min: 1, max: 10, prefer: [other, n] });
     return finish({
       kind: 'pick', type: 'beforeAfter', mode, key: `ba:${n}:${mode}`, optStyle: 'num',
-      prompt: mode === 'after' ? `מה בא אחרי ${n}?` : `מה בא לפני ${n}?`,
-      speech: mode === 'after' ? `המספרים צועדים בסדר. מה המספר שבא אחרי ${n}?` : `המספרים צועדים בסדר. מה המספר שבא לפני ${n}?`,
-      hint: mode === 'after' ? `ספור בקול מ-1, ותעצור אחרי ${n}. איזה מספר אמרת אחר כך?` : `ספור בקול מ-1 עד ${n}. איזה מספר אמרת ממש לפני ${n}?`,
-      revealSpeech: mode === 'after' ? `אחרי ${n} בא ${answer}! לחץ על ${answer}.` : `לפני ${n} בא ${answer}! לחץ על ${answer}.`,
+      prompt: mode === 'after' ? `איזה מספר בא אחרי ${n}?` : `איזה מספר בא לפני ${n}?`,
+      speech: mode === 'after' ? `איזה מספר בא אחרי ${n}?` : `איזה מספר בא לפני ${n}?`,
+      hint: 'ספור לאט מההתחלה.',
+      revealSpeech: `${answer}! לחץ על ${answer}.`,
       answer, options, visual: { type: 'numArrow', n, mode }, n
     });
   }
@@ -715,9 +710,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'hidden', key: `hd:${it.e}:${total}:${k}`, optStyle: 'num',
       prompt: 'כמה מתחבאים בקופסה?',
-      speech: `יש ${countPhrase(total, it)}. אופס! כמה מהם נכנסו לקופסה ומתחבאים. ספור כמה נשארו בחוץ, ותחשוב: כמה יש בקופסה?`,
-      hint: `היו ${total}. ספור כמה נשארו בחוץ, ותחשוב כמה חסרים עד ${total}. אלה שחסרים - בקופסה!`,
-      revealSpeech: `היו ${total}. בחוץ נשארו ${visible}, אז בקופסה מתחבאים ${k}! לחץ על ${k}.`,
+      speech: `היו ${total}. כמה מתחבאים בקופסה?`,
+      hint: `ספור כמה חסר, עד ${total}.`,
+      revealSpeech: `${visible} ועוד ${k} זה ${total}! לחץ על ${k}.`,
       answer: k, options: numOptions(k, { count: 3, min: 1, max: 10, prefer: [visible, total] }),
       visual: { type: 'hidden', emoji: it.e, total, k }, item: it, total, k
     });
@@ -734,9 +729,9 @@ const ThinkingLevels = (() => {
     return finish({
       kind: 'pick', type: 'share', key: `shr:${it.e}:${kids}:${each}`, optStyle: 'num',
       prompt: `${countPhrase(total, it)} ל${kidsHe}. כמה מקבל כל ילד?`,
-      speech: `יש ${countPhrase(total, it)} ו${kidsHe}. מחלקים שווה בשווה: כל ילד מקבל אותו מספר. כמה ${it.p} מקבל כל ילד?`,
-      hint: `תן ${it.n} ${it.g === 'f' ? 'אחת' : 'אחד'} לכל ילד, ושוב ${it.g === 'f' ? 'אחת' : 'אחד'} לכל ילד, עד שנגמרים. ספור כמה קיבל ילד אחד.`,
-      revealSpeech: `${countPhrase(total, it)} ל${kidsHe}: כל ילד מקבל ${each}! לחץ על ${each}.`,
+      speech: 'מחלקים שווה בשווה. כמה מקבל כל ילד?',
+      hint: 'אחת לכל ילד, עד שנגמר.',
+      revealSpeech: `${each}! לחץ על ${each}.`,
       answer: each, options: numOptions(each, { count: 3, min: 1, max: 12, prefer: [total, kids] }),
       visual: { type: 'share', emoji: it.e, kids: KIDS.slice(0, kids).map(k => k.e), total, each }, item: it, kids, total, each
     });
@@ -754,121 +749,121 @@ const ThinkingLevels = (() => {
   const LEVELS = [
     {
       id: 1, name: 'מי שונה?', icon: '🔍',
-      explain: 'בוא נשחק בבלשים! ארבע תמונות: שלוש בדיוק אותו דבר, ואחת קצת שונה - בצבע, בפרט קטן, או שהיא מסתכלת לצד השני. תסתכל טוב טוב, ומצא את השונה!',
-      demoSpec: { type: 'spotDemo', cells: ['🍎', '🍎', '🍏', '🍎'], oddIdx: 2, say: 'שלושה תפוחים אדומים ותפוח ירוק אחד. הירוק שונה!' },
+      explain: 'תמצא את השונה! שלוש אותו דבר, ואחת לא.',
+      demoSpec: { type: 'spotDemo', cells: ['🍎', '🍎', '🍏', '🍎'], oddIdx: 2, say: 'שלוש אותו דבר, ואחת לא.' },
       gen: () => mix([[3, qSpotColor], [2, qSpotMirror]])
     },
     {
       id: 2, name: 'של מי הצל?', icon: '🌑',
-      explain: 'לכל דבר יש צל! הצל שחור, אבל הצורה שלו מגלה מי הוא. תסתכל על הצל, ומצא לאיזו תמונה הוא שייך.',
+      explain: 'של מי הצל הזה? תסתכל על הצורה.',
       demoSpec: { type: 'shadowDemo', e: '🐘', n: 'פיל' },
       gen: qShadow
     },
     {
       id: 3, name: 'משחק זיכרון', icon: '🧠',
-      explain: 'משחק זיכרון! כל הכרטיסים הפוכים. הפוך שניים: אם יש בהם אותה תמונה - זה זוג, והם נשארים פתוחים. אם לא - הם נסגרים, אז תזכור איפה כל תמונה!',
+      explain: 'תמצא את הזוגות! תזכור מה ראית, ואיפה.',
       demoSpec: { type: 'memoryDemo', items: ['🐶', '🍎'] },
       gen: () => qMemory(3)
     },
     {
       id: 4, name: 'מה נעלם?', icon: '🙈',
-      explain: 'תראה ארבע תמונות. תסתכל טוב ותזכור אותן, כי עוד רגע אחת תיעלם! ואז תגיד לי: מה נעלם?',
+      explain: 'תסתכל טוב! עוד רגע אחת תיעלם. מה נעלם?',
       demoSpec: { type: 'vanishDemo', items: ['🐶', '🍎', '🚗', '⭐'], goneIdx: 2 },
       gen: () => qVanish(4, 3)
     },
     {
       id: 5, name: 'סדר לפי גודל', icon: '📏',
-      explain: 'מסדרים לפי גודל! אותה חיה בכמה גדלים. לחץ קודם על הכי קטנה, אחר כך על הגדולה יותר, וככה עד הכי גדולה. ולפעמים הפוך: מהגדול לקטן! תקשיב מה מבקשים.',
+      explain: 'תסדר מהקטן לגדול. מי הכי קטן? הוא ראשון.',
       demoSpec: { type: 'orderDemo', e: '🐘' },
       gen: () => mix([[5, () => qOrder(3, 'asc')], [2, () => qOrder(3, 'desc')], [2, () => qOrder(4, 'asc')], [1, () => qOrder(4, 'desc')]])
     },
     {
       id: 6, name: 'מי לא שייך?', icon: '🕵️',
-      explain: 'ארבע תמונות. שלוש הולכות ביחד - למשל שלוש חיות, או שלושה דברים שעפים - ואחת לא שייכת! תחשוב מה משותף לשלוש, ומצא את זאת שלא.',
-      demoSpec: { type: 'oddDemo', items: ['🐶', '🐱', '🚗', '🐮'], oddIdx: 2, say: 'כלב, חתול ופרה הם חיות, אבל מכונית - לא!' },
+      explain: 'מי לא שייך? שלוש הולכות ביחד, ואחת לא.',
+      demoSpec: { type: 'oddDemo', items: ['🐶', '🐱', '🚗', '🐮'], oddIdx: 2, say: 'שלוש הולכות ביחד, ואחת לא.' },
       gen: () => qOdd(draw('cats', CATS))
     },
     {
       id: 7, name: 'מה הולך ביחד?', icon: '🧦',
-      explain: 'יש דברים שהולכים ביחד: גרב ונעל, מפתח ומנעול, דבורה ודבש. תראה תמונה, ומצא מה הולך איתה. לחץ על הזוגות למעלה כדי לשמוע למה.',
+      explain: 'מה הולך ביחד? גרב, נעל! מפתח, מנעול! דבורה, דבש!',
       demoSpec: { type: 'pairDemo', pairs: ['🧦', '🔑', '🐝'] },
       gen: () => qPair(4)
     },
     {
       id: 8, name: 'הפכים', icon: '🔥',
-      explain: 'הפכים! חם וקר, יום ולילה, גדול וקטן, מהיר ואיטי. אני אגיד מילה, ואתה תמצא את ההפך שלה. לחץ על הזוגות למעלה כדי לשמוע.',
+      explain: 'מה ההפך? חם, קר! יום, לילה! גדול, קטן! מלא, ריק!',
       demoSpec: { type: 'oppDemo', adjs: ['חם', 'יום', 'גדול', 'מלא'] },
       gen: qOpposite
     },
     {
       id: 9, name: 'מה בא אחר כך?', icon: '🎵',
-      explain: 'סדרה! תפוח, בננה, תפוח, בננה... ומה בא אחר כך? תפוח! הסדרה חוזרת על עצמה. תגיד אותה בקול, ותדע מה בא.',
+      explain: 'מה בא אחר כך? תפוח, בננה, תפוח, בננה, מה? תגיד את הסדרה בקול, לאט. תפוח!',
       demoSpec: { type: 'patternDemo', unit: 'AB', items: ['🍎', '🍌'], len: 4 },
       gen: () => mix([[7, () => qPattern({ unit: 'AB', len: pick([4, 5]), optCount: 3 })], [3, () => qPattern({ unit: 'ABC', len: pick([5, 6]), optCount: 3 })]])
     },
     {
       id: 10, name: 'חידות', icon: '🤔',
-      explain: 'חידות! אני אספר על משהו בלי להגיד מה הוא, ואתה תנחש. למשל: יש לי אוזניים ארוכות ואני אוהב גזר. מי אני? ארנב! תקשיב טוב לכל הרמזים.',
-      demoSpec: { type: 'riddleDemo', e: '🐰', text: 'יש לי אוזניים ארוכות, אני קופץ, ואוהב לאכול גזר. מי אני?', answer: 'ארנב' },
+      explain: 'תקשיב טוב! מי אני? מה אני?',
+      demoSpec: { type: 'riddleDemo', e: '🐰', text: 'אני קופץ. אני אוהב גזר. מי אני?', answer: 'ארנב' },
       gen: qRiddle
     },
     {
       id: 11, name: 'איפה החתול?', icon: '🐱',
-      explain: 'איפה החתול? על השולחן, מתחת לשולחן, או לידו? בתוך הקופסה או עליה? תקשיב טוב למילה, ומצא את התמונה הנכונה. לחץ על התמונות למעלה כדי לשמוע.',
+      explain: 'איפה יש חתול על השולחן? איפה יש חתול מתחת לשולחן? תסתכל טוב!',
       demoSpec: { type: 'positionDemo', e: '🐱', prop: 'table', positions: ['on', 'under', 'next'] },
       gen: qPosition
     },
     {
       id: 12, name: 'מה קורה קודם?', icon: '🐣',
-      explain: 'מה קורה קודם? ביצה, אחר כך אפרוח בוקע, ואחר כך תרנגולת! תראה תמונות מעורבבות, ותסדר אותן לפי הסדר: לחץ קודם על מה שקורה ראשון.',
+      explain: 'מה קורה קודם? ביצה, ואז אפרוח, ואז תרנגולת!',
       demoSpec: { type: 'storyDemo', story: 0 },
       gen: qStory
     },
     {
       id: 13, name: 'איפה יש יותר?', icon: '⚖️',
-      explain: 'שני כרטיסים עם תמונות. באיזה יש יותר? ובאיזה פחות? תקשיב מה שואלים, תסתכל טוב, ואפשר גם לספור.',
+      explain: 'איפה יש יותר? ספור בכל צד.',
       demoSpec: { type: 'compareDemo', e: '🍎', counts: [3, 7] },
       gen: () => qCompare(draw('cmpMode', ['more', 'more', 'less']))
     },
     {
       id: 14, name: 'לפני ואחרי', icon: '🔢',
-      explain: 'המספרים צועדים בסדר: אחת, שתיים, שלוש... מה בא אחרי שש? שבע! ומה בא לפני ארבע? שלוש! תספור בקול, ותמצא.',
+      explain: 'איזה מספר בא אחרי 6? ספור לאט מההתחלה. 7!',
       demoSpec: { type: 'numLineDemo', from: 4, to: 8, mark: 6 },
       gen: () => qBeforeAfter(draw('baMode', ['after', 'after', 'before']))
     },
     {
       id: 15, name: 'כמה מתחבאים?', icon: '📦',
-      explain: 'היו חמישה תפוחים. כמה מהם נכנסו לקופסה ומתחבאים! ספור כמה נשארו בחוץ, ותחשוב: כמה יש בקופסה?',
+      explain: 'היו 5. כמה מתחבאים בקופסה? ספור כמה חסר, עד 5. 3 ועוד 2 זה 5!',
       demoSpec: { type: 'hiddenDemo', e: '🍎', total: 5, k: 2 },
       gen: qHidden
     },
     {
       id: 16, name: 'סדרות קשות', icon: '🎼',
-      explain: 'סדרות קשות יותר! לפעמים משהו מופיע פעמיים: תפוח, תפוח, בננה, תפוח, תפוח, בננה. ולפעמים החור באמצע הסדרה! תגיד את הסדרה לאט בקול.',
+      explain: 'מה בא אחר כך? תפוח, תפוח, בננה, תפוח, תפוח, בננה, מה? תגיד את הסדרה בקול, לאט. תפוח!',
       demoSpec: { type: 'patternDemo', unit: 'AAB', items: ['🍎', '🍌'], len: 6 },
       gen: () => qPattern({ unit: draw('hardUnit', HARD_UNITS), len: pick([6, 7]), optCount: 4, hole: Math.random() < 0.4 })
     },
     {
       id: 17, name: 'חלוקה שווה', icon: '🍬',
-      explain: 'מחלקים שווה בשווה! יש שש סוכריות ושני ילדים: סוכרייה לזה, סוכרייה לזה, ושוב, עד שנגמרות. כל ילד קיבל שלוש! כמה מקבל כל ילד?',
+      explain: 'מחלקים שווה בשווה. כמה מקבל כל ילד? אחת לכל ילד, עד שנגמר.',
       demoSpec: { type: 'shareDemo', e: '🍬', kids: 2, each: 3 },
       gen: qShare
     },
     {
       id: 18, name: 'זיכרון גדול', icon: '🃏',
-      explain: 'משחק זיכרון גדול, עם הרבה זוגות! תזכור טוב איפה כל תמונה.',
+      explain: 'תמצא את הזוגות! תזכור מה ראית, ואיפה.',
       demoSpec: { type: 'memoryDemo', items: ['🐱', '🍌', '⭐'] },
       gen: () => qMemory(draw('bigMem', [5, 6]))
     },
     {
       id: 19, name: 'מה נעלם? עם שש', icon: '🔦',
-      explain: 'עכשיו שש תמונות! תסתכל טוב, תזכור את כולן, ואחת תיעלם. מה נעלם?',
+      explain: 'תסתכל טוב! עוד רגע אחת תיעלם. מה נעלם?',
       demoSpec: { type: 'vanishDemo', items: ['🐶', '🍎', '🚗', '⭐', '🐸', '🎈'], goneIdx: 4 },
       gen: () => qVanish(6, 4)
     },
     {
       id: 20, name: 'אלוף החשיבה', icon: '🏆',
-      explain: 'האתגר הגדול! כל המשחקים הקשים בערבוב: זיכרון, מה נעלם, סדרות, חידות, ומספרים. מי שמסיים - אלוף החשיבה!',
+      explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: { type: 'champDemo' },
       gen: () => mix([
         [2, () => qVanish(6, 4)],
