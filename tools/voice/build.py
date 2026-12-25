@@ -1,6 +1,6 @@
 """חותך את ההקלטות לקטעים קצרים ובונה מהם את קובצי הקול של האתר (audio/ ו-js/voice-index.js).
 
-    python3 -I tools/voice/build.py <תיקיית הקלטות> [--check]
+    python3 -I tools/voice/build.py <תיקיית הקלטות> [--effects=<תיקיית צלילים>] [--check]
 
 בתיקיית ההקלטות יש לכל הקלטה שני קבצים: <שם>.mp3 מ-ElevenLabs, ו-<שם>.items.json שכתב batch.js.
 אפשר להוסיף <שם>.cuts.json: {"מפתח": [התחלה, סוף]} בשניות, כדי לתקן חיתוך ביד (null = לוותר על הקטע).
@@ -8,6 +8,7 @@
 רק מה שכתוב היום ב-clips.js נכנס לאתר: משפט שנמחק משם נעלם גם מההקלטות.
 קטעים שכבר נמצאים באתר ואין להם הקלטה בתיקייה נשארים כמו שהם - אז אפשר להוסיף מילים חדשות
 בלי ההקלטות הישנות. --check רק מדפיס את החיתוך, בלי לכתוב.
+צלילים (כלב נובח, מחיאות כפיים): קובץ אחד לכל צליל, <שם>.mp3 בתיקיית הצלילים נכנס לאתר בתור {שם}.
 
 צריך ffmpeg, node ו-numpy. האתר עצמו לא צריך את הכלי הזה."""
 import sys, os, re, json, glob, hashlib, subprocess
@@ -116,7 +117,21 @@ def align(items, db, hop):
     return rows
 
 
-def cut(x, db, hop, a, b, before, after):
+def burst(db, hop, j, key, until):
+    """ "אחת", "דק": העיצור האחרון הוא שתיקה קצרה ואחריה פיצוץ קטן, והוא שייך למילה. מחזיר איפה הוא נגמר, או את j.
+    until: תחילת הפריט הבא. "פיצוץ" שנגמר אחריה הוא כבר המילה הבאה"""
+    if not re.search('[תטקדגבפךכ]$', key):
+        return j
+    q = j + 1
+    while q < len(db) and db[q] <= -52 and (q - j) * hop < 0.16:
+        q += 1
+    r = q
+    while r < len(db) and db[r] > -52:
+        r += 1
+    return r if 0.02 <= (r - q) * hop < 0.3 and r * hop < until - 0.04 and db[q:r].max() > -48 else j
+
+
+def cut(x, db, hop, a, b, before, after, key=''):
     """מרחיב מעט את הגבולות כדי לא לבלוע עיצור חלש בהתחלה או בסוף"""
     i, j = int(a / hop), int(b / hop)
     lo, hi = max(0.0, a - min(0.3, before * 0.6)), b + min(0.3, after * 0.6)   # "פֶה", "אלף": ה-פ הרפה שקטה וארוכה
@@ -124,6 +139,8 @@ def cut(x, db, hop, a, b, before, after):
         i -= 1
     while j < len(db) - 1 and j * hop < hi and db[j + 1] > -52:
         j += 1
+    if after:
+        j = burst(db, hop, j, key, b + after)
     s, e = max(0, int((i * hop - 0.004) * SR)), min(len(x), int((j * hop + 0.03) * SR))
     y = x[s:e].copy()
     f, g = int(0.004 * SR), int(0.025 * SR)
@@ -142,6 +159,27 @@ def level(y):
     return y * (PEAK / peak) if peak > PEAK else y
 
 
+LONG = {'party': 5.2, 'cheer': 2.6, 'level': 2.6}      # שאר הצלילים נחתכים אחרי 2.2 שניות
+
+
+def effect(path, name):
+    """צליל אחד: בלי השקט שמסביב, לא ארוך מדי, ובעוצמה דומה לזאת של הדיבור"""
+    x = load(path)
+    x = x * (0.9 / max(1e-6, np.abs(x).max()))
+    db, hop = loudness(x)
+    on = np.flatnonzero(db > db.max() - 34)
+    a, b = max(0.0, on[0] * hop - 0.01), on[-1] * hop + 0.06
+    end = min(b, a + LONG.get(name, 2.2))
+    y = x[int(a * SR):int(end * SR)].copy()
+    f, g = int(0.004 * SR), int((0.05 if end == b else 0.3) * SR)
+    y[:f] *= np.linspace(0, 1, f)
+    y[-g:] *= np.linspace(1, 0, g) ** 2
+    db, _ = loudness(y)
+    y = y * 10 ** ((TARGET_DB - 1 - 10 * np.log10(np.mean(10 ** (db[db > db.max() - 14] / 10)))) / 20)
+    peak = np.abs(y).max()
+    return y * (PEAK / peak) if peak > PEAK else y
+
+
 def encode(y):
     return subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', str(OUT_SR),
                            '-c:a', 'libmp3lame', '-b:a', OUT_RATE, '-write_xing', '0', '-id3v2_version', '0', '-map_metadata', '-1',
@@ -153,6 +191,12 @@ def wanted():
     js = ("const V = require('./js/voice.js'); console.log(JSON.stringify("
           "[].concat(...require('./tools/voice/clips.js').map(g => g.texts.map(V.keyOf)))))")
     return set(json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, check=True, text=True).stdout))
+
+
+def effects():
+    """[(קובץ, מפתח)] של הצלילים שב-clips.js"""
+    js = "console.log(JSON.stringify([].concat(...require('./tools/voice/clips.js').filter(g => g.effects).map(g => g.texts.map(t => [g.pack, t])))))"
+    return json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, check=True, text=True).stdout)
 
 
 def old_index():
@@ -167,6 +211,7 @@ def old_index():
 def main():
     raw, check = sys.argv[1], '--check' in sys.argv
     only = [a for a in sys.argv[2:] if not a.startswith('--')]
+    fx = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--effects=')), None)
     clips = {}                                    # מפתח ← (קובץ, דגימות)
     for f in sorted(glob.glob(os.path.join(raw, '*.items.json'))):
         name = os.path.basename(f)[:-len('.items.json')]
@@ -196,8 +241,18 @@ def main():
             if check:
                 print(f'{"??" if odd else "  "} {a:7.2f} {b:7.2f}  {b - a:4.2f}  x{ratio:4.2f}  בפנים {inside:4.2f}  אחרי {min(after, 9):4.2f}  {it["key"]}')
             before = a - rows[i - 1][1] if i and not manual else 0.2
-            clips[it['key']] = (it['pack'], level(cut(x, db, hop, a, b, 0.0 if hand else before, 0.0 if hand else after)))
+            if it['key'] == '-':                      # פתיחה שלא נכנסת לאתר, ראה batch.js
+                continue
+            clips[it['key']] = (it['pack'], level(cut(x, db, hop, a, b, 0.0 if hand else before, 0.0 if hand else after, it['key'])))
         print(f'{name}: {len(items)} קטעים, {len(x) / SR:.1f} שניות' + (f', לבדוק {bad}' if bad else ''))
+    for pack, key in (effects() if fx else []):
+        mp3 = os.path.join(fx, key[1:-1] + '.mp3')
+        if not os.path.exists(mp3):
+            print(f'!! {key}: אין קובץ צליל')
+            continue
+        clips[key] = (pack, effect(mp3, key[1:-1]))
+        if check:
+            print(f'   {key} {len(clips[key][1]) / SR:4.2f} שניות')
     if check:
         return
 
@@ -243,4 +298,5 @@ def main():
     print(f'{len(index)} הקלטות')
 
 
-main()
+if __name__ == '__main__':
+    main()

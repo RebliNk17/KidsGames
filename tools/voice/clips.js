@@ -14,7 +14,30 @@ const words = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
 const SYLLABLES = [];
 'bgdztyklmnsqpcrjvfx'.split('').forEach(c => 'aeiou'.split('').forEach(v => { if (c + v !== 'ju') SYLLABLES.push(`{${c}${v}}`); }));
 
+/* ─── משפטי חשבון שלמים ───
+ * "שתיים ועוד שלוש" בהקלטה אחת נשמע כמו משפט. שלוש הקלטות מחוברות נשמעות כמו רובוט.
+ * כאן התרגילים שנשמעים הכי הרבה. כל השאר מתחבר משלושה חלקים לכל היותר: [23] [ועוד 4] [זה 27]. */
+const count = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const TENS = count(1, 9).map(n => n * 10);
+const SMALL = count(1, 20).concat(30, 40);                  // המספרים שנשמעים הכי הרבה
+const TWO = count(21, 99).filter(n => n % 10);              // 21, 22 ... 99, בלי עשרות שלמות
+/* תבנית אחת להרבה מספרים. לפני שם עצם אומרים "שתי ציפורים" ולא "שתיים ציפורים" */
+const each = (tpl, ns) => ns.map(n => tpl.replace('#', n === 2 && /^# (?!גדול|ועוד|פחות|וחצי|הלכו)[א-ת]/.test(tpl) ? 'שתי' : n));
+const pairs = (as, bs, ok) => [].concat(...as.map(a => bs.filter(b => ok(a, b)).map(b => [a, b])));
+const plus = pairs(count(1, 10), count(1, 10), () => true).concat(pairs(count(11, 19), count(1, 8), (a, b) => a + b <= 20),
+  pairs(TENS, TENS, (a, b) => a + b <= 100 && a + b > 20 && b < 90), [[17, 8], [23, 4], [23, 14]]);
+const minus = pairs(count(1, 20), count(1, 10), (a, b) => a >= b && a + b > 2).concat(pairs(TENS, TENS, (a, b) => a > b));
+const times = pairs([2, 3, 4, 5, 10], count(2, 10), (a, b) => b < 10 && (a === 2 || a === 5 || a === 10 || b <= 5));
+
 module.exports = [
+  /* צלילים אמיתיים, לא דיבור: כל אחד הוא קובץ בפני עצמו (ראה --effects ב-build.py).
+   * fx = חיות וחפצים שהמשחקים משמיעים בתוך משפט, play = הצלילים של המשחק עצמו (js/sounds.js) */
+  { pack: 'fx', effects: true, texts: words(`
+    dog, cat, cow, sheep, frog, duck, rooster, bird, bee, owl, horse, lion, elephant, monkey, snake, hen, wolf,
+    train, car, clock, bell, drum, firetruck, rain, phone, plane, helicopter, motorcycle, ship, tractor,
+    bikebell, knock, camera, scissors, ball, baby, guitar, piano, trumpet, violin`).map(x => `{${x}}`) },
+  { pack: 'play', effects: true, texts: words('good1, good2, good3, oops, star, level, cheer, prize, boing, pop, party, toytrain').map(x => `{${x}}`) },
+
   { pack: 'numbers', texts: words(`
     אפס, אחת, שתיים, שלוש, ארבע, חמש, שש, שבע, שמונה, תשע, עשר,
     אחת עשרה, שתים עשרה, שלוש עשרה, ארבע עשרה, חמש עשרה, שש עשרה, שבע עשרה, שמונה עשרה, תשע עשרה,
@@ -45,7 +68,27 @@ module.exports = [
     מבחן קטן! עשר שאלות, וניסיון אחד לכל שאלה. תחשוב טוב! בהצלחה!
     לא נורא! ממשיכים.
     עברת את המבחן! קיבלת מדליה!
-    כמעט! נתאמן עוד קצת, וננסה שוב.`) },
+    כמעט! נתאמן עוד קצת, וננסה שוב.
+    נהדר!
+    בדיוק!
+    מצוין!
+    איזה ראש!
+    יופי של תשובה!
+    כן! נכון!
+    ידעתי שתצליח!
+    חמש ברצף! איזה אלוף!
+    עשר ברצף! וואו!
+    זה קצת קשה, אבל אתה יכול!
+    תחשוב עוד רגע, ותנסה שוב.
+    מה נשחק היום?
+    איזה כיף שחזרת!
+    חשבון ראשון!
+    צלילים ואותיות!
+    משחקי חשיבה!
+    ניקוד וקריאה!
+    חשבון לכיתה א'!
+    אותיות ומילים!
+    משחק החשבון!`) },
 
   /* מה שיותר ממשחק אחד אומר */
   { pack: 'shared', texts: lines(`
@@ -121,6 +164,29 @@ module.exports = [
 
   /* הברות */
   { pack: 'syllables', texts: SYLLABLES },
+
+  /* משפטי חשבון שלמים */
+  { pack: 'plus', texts: plus.map(([a, b]) => `${a} ועוד ${b}.`) },
+  { pack: 'minus', texts: minus.map(([a, b]) => `${a} פחות ${b}.`) },
+  { pack: 'plus', texts: times.map(([a, b]) => `${a} כפול ${b}.`) },
+  { pack: 'numbers', texts: each('#.', TWO) },
+  { pack: 'numbers', texts: each('זה #!', count(0, 90).concat(100)) },
+  { pack: 'plus', texts: each('ועוד #.', [0].concat(SMALL)) },
+  { pack: 'minus', texts: each('פחות #.', [0].concat(SMALL)) },
+  { pack: 'plus', texts: each('# ועוד כמה…', count(1, 20)) },
+  { pack: 'minus', texts: each('# פחות כמה…', count(4, 18)) },
+  { pack: 'numbers', texts: each('לחץ על #.', [0].concat(SMALL)) },
+  { pack: 'numbers', texts: each('איפה המספר #?', SMALL) },
+  { pack: 'numbers', texts: each('עד #.', SMALL).concat(['ספור כמה חסר,', 'ספור אחורה,']) },
+  { pack: 'numbers', texts: each('# גדול יותר!', count(2, 20)) },
+  { pack: 'grade1', texts: each('השעה #!', count(1, 12)).concat(each('# וחצי.', count(1, 12)), each('כל פעם מוסיפים #.', [2, 3, 4, 5, 10]),
+    each('כל פעם יורדים #.', [2, 3, 5, 10]), each('תמצא זוגות שהם ביחד #.', [8, 9, 10]), each('בכל צלחת יש #.', [2, 3, 4, 5, 10]), each('# צלעות.', [3, 4, 5, 6]),
+    ['זה זוגי!', 'זה אי זוגי!', 'אני ועוד אני…']) },
+  { pack: 'things', texts: [].concat(...['ציפורים', 'מכוניות', 'עוגיות', 'מדבקות', 'בננות', 'מתנות', 'עגבניות'].map(x => each(`# ${x}.`, count(2, 18))),
+    ...['עוגות', 'ביצים', 'סוכריות'].map(x => each(`# ${x}.`, count(2, 8)))) },
+  { pack: 'count', texts: each('# קפיצות.', [2, 3, 4, 5]).concat(each('# קפיצות אחורה.', [2, 3, 4, 5]), each('# קוביות.', count(3, 7)), each('# הלכו!', [2, 3]),
+    ['איפה יש יותר?', 'איפה יש פחות?']) },
+  { pack: 'thinking', texts: each('היו #.', [3, 4, 5, 6]) },
 
   /* חשבון ראשון (גיל 3-4) */
   { pack: 'count', texts: lines(`
@@ -276,6 +342,22 @@ module.exports = [
 
   /* ניקוד */
   { pack: 'nikud', texts: lines(`
+    תקרא את המילה,
+    תקרא את החידה. מה התשובה?
+    תקרא את הסיפור, ותענה על השאלה.
+    תקרא את המשפט.
+    תקרא את ההברה.
+    קמץ הוא קו עם רגל קטנה.
+    פתח הוא קו ישר.
+    חיריק הוא נקודה אחת למטה.
+    חוֹלָם הוא נקודה למעלה.
+    דגש הוא נקודה בתוך האות.
+    סֶגוֹל הוא משולש של נקודות.
+    שווא הוא שתי נקודות, זו מעל זו.
+    צֵירֵי הוא שתי נקודות, זו ליד זו.
+    שורוק הוא וָאו עם נקודה באמצע.
+    קובוץ הוא שלוש נקודות באלכסון.
+    איפה יש דגש?
     איפה כתוב…
     תקרא
     את המילה,
@@ -330,7 +412,12 @@ module.exports = [
     תבנה את המילה…`) },
 
   /* צלילים ואותיות ראשונות */
+  { pack: 'words', texts: ['אופנוע', 'חצוצרה', 'כינור'] },
   { pack: 'sounds', texts: lines(`
+    מי עושה ככה?
+    מה עושה ככה?
+    איזה קול שמעת?
+    תקשיב עוד פעם:
     מי עושה…
     הב הב!
     מיאו!
