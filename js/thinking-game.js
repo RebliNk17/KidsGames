@@ -1,5 +1,5 @@
 /* ═══════════════ משחק החשיבה - רנדור, אינטראקציות וחיבור למנוע ═══════════════
- * כאן מצוירות רמות 1 עד 20. תרגילים עם q.w (רמות 21 והלאה) מצוירים ב-Widgets.
+ * כאן מצוירות הרמות של thinking-levels.js. תרגילים עם q.w (thinking-more.js) מצוירים ב-Widgets.
  * שאלות בחירה (kind: 'pick') - המנוע מצייר את הכפתורים ואנחנו רק את התוכן.
  * שאלות פעולה (kind: 'build') - כאן: זיכרון, מה נעלם, סדר לפי גודל, מה קורה קודם.
  * הכול אמוג'י ו-CSS: צלליות (filter), היפוך (scaleX), כוסות, שולחן וקופסה. */
@@ -49,18 +49,6 @@ const ThinkingGame = (() => {
     return s;
   }
 
-  /* חפצים לספירה בלחיצה (אותה מחלקה .obj כמו בחשבון - הספירה בלחיצה משותפת) */
-  function objRow(emoji, count, cls = 'obj-grid') {
-    const grid = el('div', cls);
-    grid.style.gridTemplateColumns = `repeat(${Math.min(count, 5)}, auto)`;
-    for (let i = 0; i < count; i++) {
-      const o = el('span', 'obj', emoji);
-      o.style.animationDelay = (i * 70) + 'ms';
-      grid.appendChild(o);
-    }
-    return grid;
-  }
-
   /* טיימר שמתבטל אם השאלה התחלפה או שיצאו מהמשחק */
   function later(q, ms, fn) {
     setTimeout(() => {
@@ -104,65 +92,6 @@ const ThinkingGame = (() => {
       });
       visualEl.appendChild(row);
     }
-
-    if (v.type === 'numArrow') {
-      const row = el('div', 'seq-row');
-      const nBox = el('div', 'seq-box', String(v.n));
-      const qBox = el('div', 'seq-box missing', reveal ? String(q.answer) : '?');
-      if (reveal) qBox.classList.add('revealed');
-      const arrow = el('span', 'seq-arrow-ltr', '→');
-      if (v.mode === 'after') row.append(nBox, arrow, qBox);
-      else row.append(qBox, arrow, nBox);
-      visualEl.appendChild(row);
-    }
-
-    if (v.type === 'hidden') {
-      const scene = el('div', 'hidden-scene');
-      const out = objRow(v.emoji, v.total, 'obj-grid hs-out');
-      const box = el('div', 'hs-box');
-      const inner = el('div', 'hs-inner');
-      for (let i = 0; i < v.k; i++) inner.appendChild(el('span', 'hs-e', v.emoji));
-      box.appendChild(inner);
-      box.appendChild(el('div', 'lid', '?'));
-      scene.append(out, box);
-      visualEl.appendChild(scene);
-      const hide = () => {
-        const objs = [...out.querySelectorAll('.obj')];
-        objs.slice(v.total - v.k).forEach((o, i) => {
-          o.classList.add('ghost');            // לא נספר יותר בלחיצה
-          setTimeout(() => o.classList.add('to-box'), i * 120);
-        });
-        box.classList.add('closed');
-      };
-      if (reveal) { hide(); box.classList.add('open'); }
-      else later(q, 2200, () => { Sounds.whoosh(); hide(); });
-    }
-
-    if (v.type === 'share') {
-      const scene = el('div', 'share-scene');
-      if (reveal) {
-        scene.appendChild(pilesNode(v));
-      } else {
-        const kids = el('div', 'share-kids');
-        v.kids.forEach(k => kids.appendChild(el('span', 'share-kid', k)));
-        scene.appendChild(kids);
-        scene.appendChild(objRow(v.emoji, v.total, 'obj-grid share-items'));
-      }
-      visualEl.appendChild(scene);
-    }
-  }
-
-  function pilesNode(v) {
-    const piles = el('div', 'share-piles');
-    v.kids.forEach(k => {
-      const p = el('div', 'pile');
-      p.appendChild(el('span', 'share-kid', k));
-      const items = el('div', 'pile-items');
-      for (let i = 0; i < v.each; i++) items.appendChild(el('span', 'pile-e', v.emoji));
-      p.appendChild(items);
-      piles.appendChild(p);
-    });
-    return piles;
   }
 
   /* חשיפה עדינה כשנענתה נכון */
@@ -177,23 +106,11 @@ const ThinkingGame = (() => {
       const miss = visualEl.querySelector('.pattern-item.missing');
       if (miss) { miss.textContent = ''; miss.appendChild(patternItemNode(q.pattern.full[v.missIdx])); miss.classList.add('revealed'); }
     }
-    if (v.type === 'numArrow') {
-      const miss = visualEl.querySelector('.seq-box.missing');
-      if (miss) { miss.textContent = String(q.answer); miss.classList.add('revealed'); }
-    }
-    if (v.type === 'hidden') {
-      const box = visualEl.querySelector('.hs-box');
-      if (box) { box.classList.add('closed'); box.classList.add('open'); }
-    }
-    if (v.type === 'share') {
-      const scene = visualEl.querySelector('.share-scene');
-      if (scene) { scene.innerHTML = ''; scene.appendChild(pilesNode(v)); }
-    }
   }
 
   /* ─── תוכן הכפתורים ─── */
   const OPT_CLASS = {
-    emoji: 'think-opt emoji-opt', cells: 'think-opt cell-opt', num: 'num-opt', qty: 'qty-opt',
+    emoji: 'think-opt emoji-opt', cells: 'think-opt cell-opt', qty: 'qty-opt',
     scene: 'scene-opt', pattern: 'pat-opt', opp: 'think-opt opp-opt'
   };
 
@@ -520,39 +437,15 @@ const ThinkingGame = (() => {
       row.appendChild(card(qtyNode(S.e, a), 'פחות', `${a}. פחות!`));
       row.appendChild(card(qtyNode(S.e, b), 'יותר', `${b}. יותר!`, 'demo-odd'));
     }
-    if (S.type === 'numLineDemo') {
-      const nrow = el('div', 'seq-row');
-      for (let n = S.from; n <= S.to; n++) nrow.appendChild(el('div', 'seq-box' + (n === S.mark ? ' revealed' : ''), String(n)));
-      row.appendChild(card(nrow, `לפני ${S.mark} בא ${S.mark - 1}, אחרי ${S.mark} בא ${S.mark + 1}`,
-        Array.from({ length: S.to - S.from + 1 }, (_, i) => S.from + i).join(', ') + '!', 'wide'));
-    }
-    if (S.type === 'hiddenDemo') {
-      const scene = el('div', 'hidden-scene demo');
-      scene.appendChild(objRow(S.e, S.total - S.k, 'obj-grid hs-out'));
-      const bx = el('div', 'hs-box closed open');
-      const inner = el('div', 'hs-inner');
-      for (let i = 0; i < S.k; i++) inner.appendChild(el('span', 'hs-e', S.e));
-      bx.appendChild(inner);
-      bx.appendChild(el('div', 'lid', '?'));
-      scene.appendChild(bx);
-      row.appendChild(card(scene, `${S.total} בסך הכול: ${S.total - S.k} בחוץ, ${S.k} בקופסה`,
-        `${S.total - S.k} ועוד ${S.k} זה ${S.total}!`, 'wide'));
-    }
-    if (S.type === 'shareDemo') {
-      const it = TL.COUNT_ITEMS.find(c => c.e === S.e);
-      const v = { emoji: S.e, kids: TL.KIDS.slice(0, S.kids).map(k => k.e), each: S.each };
-      row.appendChild(card(pilesNode(v), `${TL.countPhrase(S.kids * S.each, it)} לשני ילדים: ${S.each} לכל אחד`,
-        `${S.each}!`, 'wide'));
-    }
     if (S.type === 'champDemo') {
-      ['🧠', '🙈', '🎼', '🤔', '📦'].forEach(e => row.appendChild(card(e, '', 'הכול בערבוב!')));
+      ['🧠', '🙈', '🎼', '🤔'].forEach(e => row.appendChild(card(e, '', 'הכול בערבוב!')));
     }
   }
 
   TL.LEVELS.forEach(L => { if (L.demoSpec) L.demoRender = box => renderDemoSpec(L.demoSpec, box); });
 
   /* ─── חיבור למנוע ─── */
-  /* תרגיל של הרמות החדשות הולך ל-Widgets, וכל השאר לציורים שבקובץ הזה */
+  /* תרגיל של thinking-more.js הולך ל-Widgets, וכל השאר לציורים שבקובץ הזה */
   const W = Widgets.engine;
   const by = (mine, theirs) => (q, ...rest) => (q.w ? theirs : mine)(q, ...rest);
 

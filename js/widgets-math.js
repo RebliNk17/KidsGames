@@ -150,6 +150,26 @@
       return w;
     },
 
+    /* היו n, ו-k האחרונים נכנסים לקופסה. המספר שכותבים מופיע על המכסה, וכשהוא נכון היא נפתחת */
+    hide(v, q, o) {
+      const w = el('div', 'hidden-scene'), box = el('div', 'hs-box'), inner = el('div', 'hs-inner'), lid = el('div', 'hs-lid');
+      const out = objGrid(v.e, o.reveal ? v.n - v.k : v.n, { cols: 5, cls: 'hs-out' });
+      range(1, v.k).forEach(() => inner.appendChild(el('span', '', v.e)));
+      lid.appendChild(slot('hs-n', q, o));
+      box.append(inner, lid);
+      w.append(out, box);
+      if (o.reveal) box.classList.add('open');
+      else later(1900, () => {
+        Sounds.whoosh();
+        Array.from(out.children).slice(v.n - v.k).forEach((x, i) => {
+          x.classList.add('ghost'); // לא נספר יותר בנגיעה
+          setTimeout(() => x.classList.add('to-box'), i * 120);
+        });
+        box.classList.add('closed');
+      });
+      return w;
+    },
+
     /* n חפצים, ו-b האחרונים מחוקים */
     cross(v) {
       const g = objGrid(v.e, v.n, { cols: 5 });
@@ -237,19 +257,20 @@
     /* מחלקים לשני ילדים: כל נגיעה נותנת אחד, פעם לזה ופעם לזה */
     halve(v, q, o) {
       const w = el('div', 'halve'), kids = el('div', 'hv-kids'), pile = el('div', 'hv-pile');
-      const boxes = ['👦', '👧'].map(k => {
+      const boxes = ['👦', '👧', '🧒', '👶'].slice(0, v.kids || 2).map(k => {
         const c = el('div', 'hv-kid'), b = el('div', 'hv-box');
         c.append(el('span', 'hv-face', k), b);
         kids.appendChild(c);
         return b;
       });
       let k = 0;
-      const give = x => { if (x) x.remove(); boxes[k % 2].appendChild(el('span', 'hv-got', v.e)); k++; };
+      const give = x => { if (x) x.remove(); boxes[k % boxes.length].appendChild(el('span', 'hv-got', v.e)); k++; };
       w.append(kids, pile);
       range(1, v.n).forEach(() => {
         if (o.reveal) { give(); return; }
         const x = el('button', 'hv-item', v.e);
-        x.addEventListener('click', () => { Sounds.pop(); give(x); });
+        x.give = () => give(x);
+        x.addEventListener('click', () => { Sounds.pop(); x.give(); });
         pile.appendChild(x);
       });
       if (o.reveal) pile.remove();
@@ -353,6 +374,12 @@
 
   /* ═══════════ מה משתנה כשענו נכון (המקום הריק מתמלא לבד, ב-Widgets) ═══════════ */
   Object.assign(solve, {
+    hide(root) {
+      const b = root.querySelector('.hs-box');
+      if (b) b.classList.add('open');
+      root.querySelectorAll('.need').forEach(c => c.appendChild(el('span', 'tf-dot p1'))); // ובעזר: המקומות החסרים מתמלאים
+    },
+    halve(root) { Array.from(root.querySelectorAll('.hv-item')).forEach((x, i) => later(i * 70, x.give)); }, // מחלקים את מה שנשאר
     balance(root) { const b = root.querySelector('.balance'); if (b) b.classList.add('level'); },
     machine(root) { const m = root.querySelector('.machine'); if (m) m.classList.add('run'); },
     ruler(root, q) { const w = root.querySelector('.ruler'); if (w && !w.querySelector('.rl-arcs path')) hopRuler(w, q.visual, false); else if (w) placeRabbit(w, q.visual, q.visual.to); },

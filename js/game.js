@@ -65,10 +65,6 @@ const MathGame = (() => {
     }
     if (deferred) return;
 
-    if (v.type === 'objects') {
-      container.appendChild(buildObjGrid(v.emoji, v.count));
-    }
-
     if (v.type === 'sub') {
       container.appendChild(buildObjGrid(v.emoji, v.total, { flyLast: v.take }));
       setTimeout(() => {
@@ -173,19 +169,9 @@ const MathGame = (() => {
     renderQuestion,
     revealAnswer,
     revealAid,
-    optionClass: qq => (qq.kind === 'compare' ? 'compare-card' : ''),
+    optionClass: () => '',
     optionColumns: qq => (qq.options.length === 3 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)'),
-    optionContent: (qq, val) => {
-      if (qq.kind === 'compare') {
-        const wrap = el('span');
-        wrap.appendChild(el('span', 'cmp-num', String(val)));
-        const dots = el('span', 'cmp-dots');
-        for (let i = 0; i < val; i++) dots.appendChild(el('span', 'cmp-dot'));
-        wrap.appendChild(dots);
-        return wrap;
-      }
-      return String(val);
-    },
+    optionContent: (qq, val) => String(val),
     defaultRevealSpeech: qq => `${qq.answer}! לחץ על ${qq.answer}.`
   });
 

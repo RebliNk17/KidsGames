@@ -7,9 +7,9 @@ let fails = 0;
 const err = msg => { fails++; console.error('  ✗ ' + msg); };
 
 /* רמות החיבור והחיסור: הציורים לא מוצגים עם התרגיל אלא רק אחרי טעויות (aidAfter),
- * עם הסבר "איך פותרים" (strategy) ופתרון מוקרא (revealSpeech). בספירה (1-3) ובקבוצות
- * השוות (17) הציורים הם עצם התרגיל ומוצגים מיד. */
-const DEFERRED_AID = new Set([5, 6, 7, 8, 11, 12, 14, 15, 16, 19, 20]);
+ * עם הסבר "איך פותרים" (strategy) ופתרון מוקרא (revealSpeech). בקבוצות השוות (11)
+ * הציורים הם עצם התרגיל ומוצגים מיד. */
+const DEFERRED_AID = new Set([1, 2, 5, 6, 8, 9, 10, 13, 14, 15]);
 
 function checkQuestion(L, q, i) {
   const tag = `רמה ${L.id} (${L.name}) #${i}`;
@@ -55,11 +55,6 @@ function checkQuestion(L, q, i) {
   if (q.speech.includes('מהמסך')) err(`${tag}: ההקראה מתייחסת לציורים שעוד לא על המסך`);
 
   // בדיקות לפי סוג
-  if (q.kind === 'count') {
-    if (q.visual.count !== q.answer) err(`${tag}: ספירה - visual ${q.visual.count} != answer ${q.answer}`);
-    if (q.answer < 1 || q.answer > 10) err(`${tag}: ספירה מחוץ לטווח: ${q.answer}`);
-  }
-
   if (q.kind === 'expr') {
     const t = q.tokens;
     if (!t || t.length < 5) err(`${tag}: tokens חסרים`);
@@ -77,13 +72,6 @@ function checkQuestion(L, q, i) {
       else err(`${tag}: אופרטור לא מוכר ${op}`);
     }
     if (val !== right) err(`${tag}: הביטוי לא מסתדר: ${solved.join(' ')} (יצא ${val})`);
-  }
-
-  if (q.kind === 'compare') {
-    const { a, b, mode } = q.compare;
-    const expected = mode === 'big' ? Math.max(a, b) : Math.min(a, b);
-    if (q.answer !== expected) err(`${tag}: השוואה שגויה a=${a} b=${b} mode=${mode} answer=${q.answer}`);
-    if (a === b) err(`${tag}: השוואה עם מספרים שווים`);
   }
 
   if (q.kind === 'seq') {
@@ -113,11 +101,15 @@ function checkQuestion(L, q, i) {
         err(`${tag}: בלוקים מחוץ לטווח: ${JSON.stringify(p)}`);
       }
     });
+    // הציור הוא התרגיל עצמו. בחיסור מוחקים עשרות ואחדות מהמספר הראשון, אז אין פריטה
+    const [a, b] = q.visual.parts, n = p => p.tens * 10 + p.units, minus = q.visual.op === '−';
+    if (n(a) !== q.tokens[0] || n(b) !== q.tokens[2] || q.visual.op !== q.tokens[1]) err(`${tag}: הבלוקים לא תואמים לתרגיל ${q.tokens.join(' ')}`);
+    if (minus && (b.units > a.units || b.tens > a.tens)) err(`${tag}: חיסור עם פריטה: ${q.tokens.join(' ')}`);
   }
 }
 
 console.log(`בודק ${LEVELS.length} רמות, 400 תרגילים לכל רמה...`);
-if (LEVELS.length !== 20) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
+if (LEVELS.length !== 15) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
 
 for (const L of LEVELS) {
   if (!L.name || !L.icon || !L.explain) err(`רמה ${L.id}: חסרים שם/אייקון/הסבר`);

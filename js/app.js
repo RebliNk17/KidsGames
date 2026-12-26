@@ -2,7 +2,7 @@
 
 const App = (() => {
   const STORAGE_KEY = 'kidsgames-progress-v1';
-  const LETTERS_CURRICULUM = 2; // גרסת תוכנית האותיות. עולה כשרמות משתנות - ראה migrate
+  const BEFORE_KEY = 'kidsgames-progress-before'; // עותק של ההתקדמות מלפני שהרמות הסתדרו מחדש
   const $ = id => document.getElementById(id);
 
   /* כל המשחקים. key הוא גם שם הפרוסה ב-state, גם data-theme (הצבעים ב-style.css).
@@ -41,7 +41,8 @@ const App = (() => {
     medals: [],        // רמות שהמבחן אחריהן עבר (5, 10, ...) - מדליות במפה
     pendingTest: false, // הגיע הזמן למבחן ועוד לא נעשה (נשמר גם אם יצאו באמצע)
     redo: [],          // תרגילים שטעו בהם ועוד יחזרו (ראה engine.js)
-    curriculum: LETTERS_CURRICULUM // איזו תוכנית רמות השמירה הזאת מכירה
+    album: [],         // מדבקות ומדליות שאסף ברמות שכבר אין במפה
+    curriculum: Progress.CURRICULUM // איזו תוכנית רמות השמירה הזאת מכירה (progress.js)
   });
 
   const DEFAULT_STATE = () => {
@@ -78,27 +79,28 @@ const App = (() => {
         }
       };
     }
-    // משחקים חדשים מתחילים מהתחלה, ושדות חסרים מושלמים
+    // משחקים חדשים מתחילים מהתחלה, ושדות חסרים מושלמים. ואם הרמות הסתדרו מחדש
+    // מאז השמירה - ההתקדמות עוברת למספרים של היום
     const st = Object.assign(DEFAULT_STATE(), raw);
-    Object.keys(GAMES).forEach(k => { st[k] = Object.assign(GAME_SLICE(), raw[k]); });
-
-    // תוכנית האותיות השתנתה (הניקוד ירד, רמות 11 ומעלה חדשות, והרבה יותר תרגילים
-    // בכל רמה): שמירה מהתוכנית הישנה חוזרת לרמה 10 - האותיות, הצלילים וההברות
-    // שהילד באמת למד נשארים, ואת החומר החדש הוא פוגש עם ההסברים שלו.
-    // הכוכבים שנאספו והמדליות לא נוגעים בהם.
-    if (!(raw.letters && raw.letters.curriculum)) {
-      const L = st.letters;
-      if (L.maxLevel > 10) { L.maxLevel = 10; L.stars = 0; L.pendingTest = false; }
-      L.explainedUpTo = Math.min(L.explainedUpTo, L.maxLevel - 1); // ההסבר של הרמה הנוכחית יוצג שוב
-      L.curriculum = LETTERS_CURRICULUM;
-    }
+    Object.keys(GAMES).forEach(k => {
+      st[k] = Object.assign(GAME_SLICE(), raw[k]);
+      if (raw[k]) Progress.upgrade(k, st[k], raw[k].curriculum);
+    });
     return st;
+  }
+
+  /* אם משהו ישתבש במעבר, יש ממה לשחזר */
+  function keepCopy(raw) {
+    try { localStorage.setItem(BEFORE_KEY, raw); } catch (e) { /* אין מקום - ממשיכים בלי */ }
   }
 
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return migrate(JSON.parse(raw));
+      if (raw) {
+        if (raw.indexOf('"curriculum":' + Progress.CURRICULUM) < 0) keepCopy(raw);
+        return migrate(JSON.parse(raw));
+      }
     } catch (e) { /* אחסון חסום - משחקים בלי שמירה */ }
     return DEFAULT_STATE();
   }
@@ -361,6 +363,7 @@ const App = (() => {
     const box = $('map-path'), engine = GAMES[key].engine(), slice = state[key];
     const every = engine.TEST_EVERY || 0;
     box.innerHTML = '';
+    drawAlbum(slice.album);
 
     // כל תחנה: רמה, או מדליה שאחרי כל בלוק
     const stops = [];
@@ -405,8 +408,22 @@ const App = (() => {
         box.appendChild(me);
       }
     });
-    const y = pos(Math.max(0, here)).y;
+    const y = box.offsetTop + pos(Math.max(0, here)).y; // המסלול מתחיל מתחת לפס המדבקות, אם יש
     $('screen-map').scrollTop = Math.max(0, y - window.innerHeight * 0.45);
+  }
+
+  /* מעל המפה: מה שאסף ברמות שירדו ממנה */
+  function drawAlbum(album) {
+    const box = $('map-album');
+    box.innerHTML = '';
+    box.classList.toggle('hidden', !album.length);
+    if (!album.length) return;
+    box.appendChild(el('h3', '', 'מַדְבֵּקוֹת שֶׁכְּבָר אָסַפְתָּ'));
+    album.forEach(icon => {
+      const b = el('button', 'stkr earned', icon);
+      b.addEventListener('click', () => { pressed(b); Sounds.sticker(); });
+      box.appendChild(b);
+    });
   }
 
   function pressed(b) {
@@ -593,7 +610,7 @@ const App = (() => {
 
     $('confirm-yes').addEventListener('click', () => {
       wiped = true;
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+      try { [STORAGE_KEY, BEFORE_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) { }
       location.reload();
     });
   }

@@ -1,14 +1,15 @@
-/* ═══════════════ משחק החשיבה - 20 רמות לגיל 3 עד 5 ═══════════════
+/* ═══════════════ משחק החשיבה, לגיל 3 עד 5: 17 הרמות הראשונות שנכתבו ═══════════════
  * משחק לילד שכבר מכיר צבעים, צורות וסופר עד 10 - ועדיין לא קורא.
- * הרמות מפתחות תפיסה חזותית, זיכרון, מיון והסקה. מספרים מופיעים רק
- * כהסקה (יותר/פחות, לפני/אחרי, כמה מתחבאים, חלוקה שווה), בלי ספירה סתמית.
+ * הרמות מפתחות תפיסה חזותית, זיכרון, מיון והסקה. מספרים יש רק ב"איפה יש יותר":
+ * לפני ואחרי, כמה מתחבאים וחלוקה שווה הם חשבון, והם במשחק של כיתה א' (grade1-levels.js).
  *
- *   עיניים וזיכרון (1-5):   מי שונה, של מי הצל, זיכרון, מה נעלם, סדר לפי גודל
- *   חושבים (6-12):          מי לא שייך, מה הולך ביחד, הפכים, סדרות, חידות,
- *                           איפה החתול (מיקום), מה קורה קודם (סידור סיפור)
- *   מספרים לחושבים (13-17): איפה יש יותר, לפני ואחרי, כמה מתחבאים,
- *                           סדרות קשות, חלוקה שווה
- *   סיום (18-20):           זיכרון גדול, מה נעלם עם שש תמונות, אלוף החשיבה
+ *   עיניים וזיכרון (1-5):  מי שונה, של מי הצל, זיכרון, מה נעלם, סדר לפי גודל
+ *   חושבים (6-13):         מי לא שייך, מה הולך ביחד, הפכים, סדרות, חידות,
+ *                          איפה החתול (מיקום), מה קורה קודם (סידור סיפור), איפה יש יותר
+ *   הקשות (14-17):         סדרות קשות, זיכרון גדול, מה נעלם עם שש תמונות, אלוף החשיבה
+ *
+ * ארבע הקשות לא באות מיד אחרי 13: thinking-more.js מפזר אותן בין הרמות שלו,
+ * ושם נקבע הסדר של כל 37 הרמות של המשחק.
  *
  * עקרונות:
  * - הילד לא קורא: כל ההוראות בקול. הטקסט על המסך מיועד להורה.
@@ -241,37 +242,15 @@ const ThinkingLevels = (() => {
     { key: 'c:purple', kind: 'dot', hex: '#9b5de5', n: 'סגול' }
   ];
 
-  /* ─── דברים לספירה (יותר/פחות, מתחבאים, חלוקה) ─── */
-  /* n יחיד, p רבים, g מין - כדי להגיד "שני תפוחים" ו"שתי עוגיות" נכון */
-  const C = (e, n, g, p) => ({ e, n, g, p });
+  /* ─── דברים לספירה (איפה יש יותר) - n יחיד, p רבים ─── */
+  const C = (e, n, p) => ({ e, n, p });
   const COUNT_ITEMS = [
-    C('🍎', 'תפוח', 'm', 'תפוחים'), C('🍓', 'תות', 'm', 'תותים'), C('🍪', 'עוגייה', 'f', 'עוגיות'),
-    C('🎈', 'בלון', 'm', 'בלונים'), C('⭐', 'כוכב', 'm', 'כוכבים'), C('🐟', 'דג', 'm', 'דגים'),
-    C('🌸', 'פרח', 'm', 'פרחים'), C('🍬', 'סוכרייה', 'f', 'סוכריות'), C('🐥', 'אפרוח', 'm', 'אפרוחים'),
-    C('⚽', 'כדור', 'm', 'כדורים'), C('🚗', 'מכונית', 'f', 'מכוניות'), C('🦋', 'פרפר', 'm', 'פרפרים'),
-    C('🍦', 'גלידה', 'f', 'גלידות')
+    C('🍎', 'תפוח', 'תפוחים'), C('🍓', 'תות', 'תותים'), C('🍪', 'עוגייה', 'עוגיות'),
+    C('🎈', 'בלון', 'בלונים'), C('⭐', 'כוכב', 'כוכבים'), C('🐟', 'דג', 'דגים'),
+    C('🌸', 'פרח', 'פרחים'), C('🍬', 'סוכרייה', 'סוכריות'), C('🐥', 'אפרוח', 'אפרוחים'),
+    C('⚽', 'כדור', 'כדורים'), C('🚗', 'מכונית', 'מכוניות'), C('🦋', 'פרפר', 'פרפרים'),
+    C('🍦', 'גלידה', 'גלידות')
   ];
-  const SHARE_ITEMS = COUNT_ITEMS.filter(c => ['🍬', '🍪', '🍓', '🎈', '🍎'].includes(c.e));
-
-  const NUM_M = ['', 'אחד', 'שניים', 'שלושה', 'ארבעה', 'חמישה', 'שישה', 'שבעה', 'שמונה', 'תשעה', 'עשרה'];
-  const NUM_F = ['', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר'];
-
-  /* "תפוח אחד", "שני תפוחים", "שלוש עוגיות" */
-  function countPhrase(n, it) {
-    if (n === 1) return `${it.n} ${it.g === 'f' ? 'אחת' : 'אחד'}`;
-    if (n === 2) return `${it.g === 'f' ? 'שתי' : 'שני'} ${it.p}`;
-    return `${(it.g === 'f' ? NUM_F : NUM_M)[n]} ${it.p}`;
-  }
-
-  /* אפשרויות מספריות: התשובה + מסיחים מועדפים, ואם צריך - שכנים */
-  function numOptions(answer, { count = 3, min = 1, max = 10, prefer = [] } = {}) {
-    const set = new Set([answer]);
-    const tryAdd = v => { if (Number.isInteger(v) && v >= min && v <= max && !set.has(v)) set.add(v); };
-    prefer.forEach(tryAdd);
-    let d = 1;
-    while (set.size < count && d < 12) { tryAdd(answer + d); tryAdd(answer - d); d++; }
-    return shuffle([...set].slice(0, count));
-  }
 
   /* ─── 1. מי שונה? זוגות דומים (צבע / פרט קטן) ─── */
   /* s יחיד, p רבים - "שלושה תפוחים אדומים ותפוח ירוק אחד" */
@@ -353,7 +332,7 @@ const ThinkingLevels = (() => {
     });
   }
 
-  /* ─── 3 / 18. זיכרון ─── */
+  /* ─── 3 / 15. זיכרון ─── */
   function qMemory(nPairs) {
     const first = draw('memFirst', FAMILIAR);
     const items = [first, ...take(FAMILIAR, nPairs - 1, [first])];
@@ -369,7 +348,7 @@ const ThinkingLevels = (() => {
     });
   }
 
-  /* ─── 4 / 19. מה נעלם? ─── */
+  /* ─── 4 / 16. מה נעלם? ─── */
   /* מציגים n תמונות, אחת נעלמת, ובוחרים מבין optCount: הנעלמת + תמונות שלא היו */
   function qVanish(n, optCount) {
     const first = draw('vanFirst', FAMILIAR);
@@ -520,7 +499,7 @@ const ThinkingLevels = (() => {
     });
   }
 
-  /* ─── 9 / 16. סדרות ─── */
+  /* ─── 9 / 14. סדרות ─── */
   /* unit - התבנית (AB, AAB, ABC...), len - כמה פריטים מוצגים, hole - החור באמצע ולא בסוף */
   function qPattern({ unit, len, optCount = 3, hole = false }) {
     const useDots = Math.random() < 0.4;
@@ -685,58 +664,6 @@ const ThinkingLevels = (() => {
     });
   }
 
-  /* ─── 14. לפני ואחרי ─── */
-  function qBeforeAfter(mode) {
-    const n = draw('ba:' + mode, mode === 'after' ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : [2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    const answer = mode === 'after' ? n + 1 : n - 1;
-    const other = mode === 'after' ? n - 1 : n + 1;
-    const options = numOptions(answer, { count: 3, min: 1, max: 10, prefer: [other, n] });
-    return finish({
-      kind: 'pick', type: 'beforeAfter', mode, key: `ba:${n}:${mode}`, optStyle: 'num',
-      prompt: mode === 'after' ? `איזה מספר בא אחרי ${n}?` : `איזה מספר בא לפני ${n}?`,
-      speech: mode === 'after' ? `איזה מספר בא אחרי ${n}?` : `איזה מספר בא לפני ${n}?`,
-      hint: 'ספור לאט מההתחלה.',
-      revealSpeech: `${answer}! לחץ על ${answer}.`,
-      answer, options, visual: { type: 'numArrow', n, mode }, n
-    });
-  }
-
-  /* ─── 15. כמה מתחבאים? ─── */
-  function qHidden() {
-    const it = draw('hide', COUNT_ITEMS);
-    const total = ri(3, 6);
-    const k = ri(1, Math.min(3, total - 1));
-    const visible = total - k;
-    return finish({
-      kind: 'pick', type: 'hidden', key: `hd:${it.e}:${total}:${k}`, optStyle: 'num',
-      prompt: 'כמה מתחבאים בקופסה?',
-      speech: `היו ${total}. כמה מתחבאים בקופסה?`,
-      hint: `ספור כמה חסר, עד ${total}.`,
-      revealSpeech: `${visible} ועוד ${k} זה ${total}! לחץ על ${k}.`,
-      answer: k, options: numOptions(k, { count: 3, min: 1, max: 10, prefer: [visible, total] }),
-      visual: { type: 'hidden', emoji: it.e, total, k }, item: it, total, k
-    });
-  }
-
-  /* ─── 17. חלוקה שווה ─── */
-  const KIDS = [{ e: '👧', n: 'ילדה' }, { e: '👦', n: 'ילד' }, { e: '🧒', n: 'ילד' }];
-  function qShare() {
-    const kids = pick([2, 2, 3]);
-    const each = ri(1, kids === 2 ? 4 : 3);
-    const total = kids * each;
-    const it = draw('share', SHARE_ITEMS);
-    const kidsHe = kids === 2 ? 'שני ילדים' : 'שלושה ילדים';
-    return finish({
-      kind: 'pick', type: 'share', key: `shr:${it.e}:${kids}:${each}`, optStyle: 'num',
-      prompt: `${countPhrase(total, it)} ל${kidsHe}. כמה מקבל כל ילד?`,
-      speech: 'מחלקים שווה בשווה. כמה מקבל כל ילד?',
-      hint: 'אחת לכל ילד, עד שנגמר.',
-      revealSpeech: `${each}! לחץ על ${each}.`,
-      answer: each, options: numOptions(each, { count: 3, min: 1, max: 12, prefer: [total, kids] }),
-      visual: { type: 'share', emoji: it.e, kids: KIDS.slice(0, kids).map(k => k.e), total, each }, item: it, kids, total, each
-    });
-  }
-
   /* ברירות מחדל לכל תרגיל */
   function finish(q) {
     if (!q.replayRate) q.replayRate = 0.85;
@@ -826,55 +753,34 @@ const ThinkingLevels = (() => {
       gen: () => qCompare(draw('cmpMode', ['more', 'more', 'less']))
     },
     {
-      id: 14, name: 'לִפְנֵי וְאַחֲרֵי', icon: '🔢',
-      explain: 'איזה מספר בא אחרי 6? ספור לאט מההתחלה. 7!',
-      demoSpec: { type: 'numLineDemo', from: 4, to: 8, mark: 6 },
-      gen: () => qBeforeAfter(draw('baMode', ['after', 'after', 'before']))
-    },
-    {
-      id: 15, name: 'כַּמָּה מִתְחַבְּאִים?', icon: '📦',
-      explain: 'היו 5. כמה מתחבאים בקופסה? ספור כמה חסר, עד 5. 3 ועוד 2 זה 5!',
-      demoSpec: { type: 'hiddenDemo', e: '🍎', total: 5, k: 2 },
-      gen: qHidden
-    },
-    {
-      id: 16, name: 'סְדָרוֹת קָשׁוֹת', icon: '🎼',
+      id: 14, name: 'סְדָרוֹת קָשׁוֹת', icon: '🎼',
       explain: 'מה בא אחר כך? תפוח, תפוח, בננה, תפוח, תפוח, בננה, מה? תגיד את הסדרה בקול, לאט. תפוח!',
       demoSpec: { type: 'patternDemo', unit: 'AAB', items: ['🍎', '🍌'], len: 6 },
       gen: () => qPattern({ unit: draw('hardUnit', HARD_UNITS), len: pick([6, 7]), optCount: 4, hole: Math.random() < 0.4 })
     },
     {
-      id: 17, name: 'חֲלֻקָּה שָׁוָה', icon: '🍬',
-      explain: 'מחלקים שווה בשווה. כמה מקבל כל ילד? אחת לכל ילד, עד שנגמר.',
-      demoSpec: { type: 'shareDemo', e: '🍬', kids: 2, each: 3 },
-      gen: qShare
-    },
-    {
-      id: 18, name: 'זִכָּרוֹן גָּדוֹל', icon: '🃏',
+      id: 15, name: 'זִכָּרוֹן גָּדוֹל', icon: '🃏',
       explain: 'תמצא את הזוגות! תזכור מה ראית, ואיפה.',
       demoSpec: { type: 'memoryDemo', items: ['🐱', '🍌', '⭐'] },
       gen: () => qMemory(draw('bigMem', [5, 6]))
     },
     {
-      id: 19, name: 'מָה נֶעֱלַם? עִם שֵׁשׁ', icon: '🔦',
+      id: 16, name: 'מָה נֶעֱלַם? עִם שֵׁשׁ', icon: '🔦',
       explain: 'תסתכל טוב! עוד רגע אחת תיעלם. מה נעלם?',
       demoSpec: { type: 'vanishDemo', items: ['🐶', '🍎', '🚗', '⭐', '🐸', '🎈'], goneIdx: 4 },
       gen: () => qVanish(6, 4)
     },
     {
-      id: 20, name: 'אַלּוּף הַחֲשִׁיבָה', icon: '🏆',
+      id: 17, name: 'אַלּוּף הַחֲשִׁיבָה', icon: '🏆',
       explain: 'הכול בערבוב! בוא נראה מה אתה יודע.',
       demoSpec: { type: 'champDemo' },
       gen: () => mix([
         [2, () => qVanish(6, 4)],
         [2, () => qMemory(5)],
         [2, () => qPattern({ unit: draw('champUnit', HARD_UNITS), len: pick([6, 7]), optCount: 4, hole: Math.random() < 0.5 })],
-        [2, qHidden],
-        [2, qShare],
         [2, qRiddle],
         [1, qPosition],
         [1, () => qCompare(pick(['more', 'less']))],
-        [1, () => qBeforeAfter(pick(['after', 'before']))],
         [1, qSpotMirror],
         [1, () => qOrder(4, pick(['asc', 'desc']))],
         [1, qStory]
@@ -884,7 +790,7 @@ const ThinkingLevels = (() => {
 
   return {
     LEVELS, ITEMS, itemOf, COUNT_ITEMS, DOTS, DIFF_PAIRS, CATS, PAIRS, OPPOSITES, RIDDLES,
-    STORIES, PROPS, POS_PHRASE, KIDS, SIZES, countPhrase, heList, makeDeck, shuffle
+    STORIES, PROPS, POS_PHRASE, SIZES, heList, makeDeck, shuffle
   };
 })();
 

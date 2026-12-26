@@ -1,11 +1,12 @@
 /* ═══════════════ חשבון לכיתה א' - 60 רמות ═══════════════
- *   1-5    המספרים עד 10: לפני ואחרי, קפיצות, סימנים, סדר, השלמה ל-5
- *   6-15   חיבור וחיסור עד 10: בית המספרים, השלמה ל-10, סיפורים, כפולים, זוגי ואי זוגי
- *   16-25  עד 20: עשר ועוד, קו המספרים, מה חסר, שלושה מספרים, צורות, קפיצות של 2
- *   26-35  לעבור את העשר, שעון, כסף, מאזניים, מכונת המספרים
- *   36-45  עד 100: עשרות ואחדות, לוח המאה, חצי, חצי שעה, עוד עשר
+ *   1-5    המספרים עד 10: סימנים, סדר, בית המספרים, כמה מתחבאים, השלמה ל-10
+ *   6-13   חיבור וחיסור עד 10: סיפורים, כפולים, זוגי ואי זוגי
+ *   14-23  עד 20: עשר ועוד, קו המספרים, שכנים, מה חסר, שלושה מספרים, צורות, קפיצות של 2
+ *   24-33  לעבור את העשר, שעון, כסף, מאזניים, מכונת המספרים
+ *   34-45  עד 100: עשרות ואחדות, לוח המאה, שכנים, חצי וחלוקה שווה, חצי שעה, עוד עשר
  *   46-60  חיבור וחיסור בעשרות, סדרות, קבוצות שוות, חידות, תרשים, אלוף
  * אחרי כל 5 רמות יש מבחן קטן ומדליה.
+ * ספירה, מי בא אחרי, קפיצות הצפרדע והשלמה ל-5 הם במשחק של גיל 3 (count-levels.js).
  *
  * עקרונות:
  * - הרבה תרגילים עונים במקלדת מספרים (pad) ולא מתוך תשובות מוכנות: אי אפשר לנחש.
@@ -34,19 +35,10 @@ const Grade1Levels = (() => {
     const n = draw(`nn${lo}${hi}${mode}`, range(lo + (mode === 'after' ? 1 : mode === 'between' ? 1 : 0), hi - (mode === 'after' ? 0 : 1)));
     const seq = mode === 'after' ? [n - 1, null] : mode === 'before' ? [null, n + 1] : [n - 1, null, n + 1];
     const speech = mode === 'after' ? `איזה מספר בא אחרי ${n - 1}?` : mode === 'before' ? `איזה מספר בא לפני ${n + 1}?` : 'איזה מספר חסר?';
+    const hint = mode === 'before' ? `${n + 1} פחות 1. כמה זה?` : `${n - 1} ועוד 1. כמה זה?`; // עד מאה כבר לא סופרים מההתחלה
     return byPick({
-      type: 'next', mode, key: `nx:${mode}:${n}`, prompt: speech, speech, hint: 'ספור לאט מההתחלה.', answer: n, sayRight: `${n}!`, visual: { t: 'seq', seq }
-    }, { count: 3, min: lo, max: hi, prefer: [n - 2, n + 2] });
-  }
-
-  /* הצפרדע קופצת על אבנים, עד 10 */
-  function qFrog(back) {
-    const n = ri(2, 5), from = back ? ri(n + 1, 10) : ri(1, 10 - n), to = back ? from - n : from + n;
-    return Q({
-      kind: 'build', type: 'frog', key: `frog:${from}:${to}`, prompt: back ? `מ-${from}, ${n} קפיצות אחורה` : `מ-${from}, ${n} קפיצות`,
-      speech: `הצפרדע קופצת ${many(n)} קפיצות${back ? ' אחורה' : ''}. איפה היא תנחת?`, hint: 'ספור כל קפיצה.', revealSpeech: '',
-      answer: to, options: [], line: { min: 1, max: 10, from, to, e: '🐸', stones: true }
-    });
+      type: 'next', mode, key: `nx:${mode}:${n}`, prompt: speech, speech, hint, answer: n, sayRight: `${n}!`, visual: { t: 'seq', seq }
+    }, hi > 20 ? { count: 4, min: lo, max: hi, prefer: [n + 10, n - 10, n + 2, n - 2] } : { count: 3, min: lo, max: hi, prefer: [n - 2, n + 2] });
   }
 
   function qSign(hi, near) {
@@ -115,14 +107,23 @@ const Grade1Levels = (() => {
     }, 0.4, { count: 3, max: total, prefer: [a] });
   }
 
-  /* השלמה ל-5 או ל-10, עם מסגרת */
-  function qFill(size, pad = 0.4, hidden) {
-    const n = draw('fl' + size + !!hidden, range(size === 5 ? 1 : 2, size - 1)), miss = size - n;
+  /* היו n, וכמה מהם נכנסו לקופסה. מתחבאים לפחות שניים, ונשארים בחוץ לפחות שניים */
+  function qHidden(lo, hi) {
+    const n = draw(`hi${lo}${hi}`, range(lo, hi)), k = ri(2, n - 2), out = n - k;
     return ask({
-      type: 'fill', key: `fl:${size}:${n}:${!!hidden}`, prompt: `כמה חסר עד ${size}?`, speech: `${n} ועוד כמה זה ${size}?`, tokens: [n, '+', '?', '=', size],
-      hint: 'ספור את המקומות הריקים.', answer: miss, sayRight: `${n} ועוד ${miss} זה ${size}!`, visual: { t: 'frame', n, size, e: hidden ? null : draw('fe', THINGS) },
+      type: 'hidden', key: `hi:${n}:${k}`, listen: true, prompt: 'כמה מתחבאים בקופסה?', speech: `היו ${n}. כמה מתחבאים בקופסה?`, strategy: `${out} ועוד כמה זה ${n}?`, hint: `ספור כמה חסר, עד ${n}.`,
+      answer: k, sayRight: `${out} ועוד ${k} זה ${n}!`, visual: { t: 'hide', e: draw('hie', THINGS), n, k }, aid: { t: 'frames', ns: [out], total: n }, aidAfter: 2
+    }, 0.5, { count: 4, min: 1, max: n, prefer: [out, k + 1, k - 1] });
+  }
+
+  /* השלמה ל-10, עם מסגרת */
+  function qFill(pad = 0.4, hidden) {
+    const n = draw('fl' + !!hidden, range(2, 9)), miss = 10 - n;
+    return ask({
+      type: 'fill', key: `fl:${n}:${!!hidden}`, prompt: 'כמה חסר עד 10?', speech: `${n} ועוד כמה זה 10?`, tokens: [n, '+', '?', '=', 10],
+      hint: 'ספור את המקומות הריקים.', answer: miss, sayRight: `${n} ועוד ${miss} זה 10!`, visual: { t: 'frame', n, size: 10, e: hidden ? null : draw('fe', THINGS) },
       hideVisual: !!hidden, aidAfter: hidden ? 1 : 0
-    }, pad, { count: 3, min: 0, max: size, prefer: [n] });
+    }, pad, { count: 3, min: 0, max: 10, prefer: [n] });
   }
 
   /* ─── סיפורים ─── */
@@ -260,18 +261,22 @@ const Grade1Levels = (() => {
     }, 0.6, { max: hi + 2, prefer: [a + b, n - 1, n + 1] });
   }
 
-  /* ─── צורות ─── */
+  /* ─── צורות ───
+     עיגול ומשולש כבר מכירים. שואלים על השאר, ותמיד יש בין התשובות אחת שקל להתבלבל בה.
+     ריבוע הוא גם מלבן, אז כששואלים איפה יש מלבן אין ריבוע */
   const SHAPES = { tri: ['משולש', 3], sq: ['ריבוע', 4], rect: ['מלבן', 4], circ: ['עיגול', 0], pent: ['מחומש', 5], hex: ['משושה', 6] };
+  const LOOKS_LIKE = { sq: 'rect', rect: 'tri', pent: 'hex', hex: 'pent' };
   function qShape() {
-    const s = draw('shape', Object.keys(SHAPES)), [name, sides] = SHAPES[s];
-    if (sides && Math.random() < 0.5) {
+    if (Math.random() < 0.5) {
+      const s = draw('sides', Object.keys(SHAPES).filter(x => SHAPES[x][1])), [name, sides] = SHAPES[s];
       return byPick({
         type: 'sides', key: `sd:${s}`, prompt: 'כמה צלעות יש לצורה?', speech: 'כמה צלעות יש לצורה?', hint: 'ספור כל קו.', answer: sides, sayRight: `${name}! ${sides} צלעות.`, visual: { t: 'shape', s }
       }, { count: 3, min: 3, max: 7 });
     }
+    const s = draw('shape', Object.keys(LOOKS_LIKE)), name = SHAPES[s][0], like = LOOKS_LIKE[s];
     return Q({
-      type: 'shape', key: `sh:${s}`, optStyle: 'shape', mix: true, prompt: `איפה יש ${name}?`, speech: `איפה יש ${name}?`, hint: sides ? 'ספור כל קו.' : 'תסתכל טוב!', revealSpeech: REVEAL, sayRight: `${name}!`,
-      answer: s, options: shuffle([s, ...take(Object.keys(SHAPES), 3, [s])]), visual: { t: 'ear' }
+      type: 'shape', key: `sh:${s}`, optStyle: 'shape', mix: true, prompt: `איפה יש ${name}?`, speech: `איפה יש ${name}?`, hint: 'ספור כל קו.', revealSpeech: REVEAL, sayRight: `${name}!`,
+      answer: s, options: shuffle([s, like, ...take(Object.keys(SHAPES), 2, s === 'rect' ? [s, like, 'sq'] : [s, like])]), visual: { t: 'ear' }
     });
   }
 
@@ -374,7 +379,8 @@ const Grade1Levels = (() => {
   }
   const big = plus => () => {
     if (plus) { const a = ri(11, 58), b = 10 * ri(1, 3) + ri(1, Math.max(1, 9 - a % 10)); return a % 10 + b % 10 > 9 ? big(true)() : Object.assign(qAdd(a, b, 0.7), { strategy: `ספור עשרות, ואז אחדות. ${a - a % 10} ועוד ${b - b % 10} זה ${a - a % 10 + b - b % 10}.` }); }
-    const a = ri(31, 98), b = 10 * ri(1, Math.floor(a / 10) - 1) + ri(0, a % 10);
+    // האחדות של השני קטנות יותר: בלי פריטה, וגם העשרות לבד הן עוד לא התשובה
+    const t = ri(3, 9), u = ri(1, 9), a = 10 * t + u, b = 10 * ri(1, t - 1) + ri(0, u - 1);
     return Object.assign(qSub(a, b, 0.7), { strategy: `ספור עשרות, ואז אחדות. ${a - a % 10} פחות ${b - b % 10} זה ${a - a % 10 - (b - b % 10)}.` });
   };
 
@@ -392,6 +398,14 @@ const Grade1Levels = (() => {
       type: 'half', key: `hn:${n}`, prompt: 'כמה מקבל כל ילד?', speech: 'מחלקים שווה בשווה. כמה מקבל כל ילד?', hint: 'אחת לכל ילד, עד שנגמר.', answer: n / 2, sayRight: `${n / 2} ועוד ${n / 2} זה ${n}!`,
       visual: { t: 'halve', n, e: draw('he', ['🍪', '🍓', '🍬', '⭐']) }
     }, 0.5, { max: 14, prefer: [n, n / 2 + 1, n / 2 - 1] });
+  }
+  /* מחלקים לשלושה או לארבעה ילדים */
+  function qShare() {
+    const kids = draw('shk', [3, 3, 4]), each = draw('she' + kids, range(2, kids === 3 ? 6 : 5)), n = kids * each;
+    return ask({
+      type: 'share', key: `shr:${kids}:${each}`, prompt: 'כמה מקבל כל ילד?', speech: 'מחלקים שווה בשווה. כמה מקבל כל ילד?', hint: 'אחת לכל ילד, עד שנגמר.', answer: each, sayRight: `${range(1, kids).map(() => each).join(' ועוד ')} זה ${n}!`,
+      visual: { t: 'halve', kids, n, e: draw('he', ['🍪', '🍓', '🍬', '⭐']) }
+    }, 0.5, { min: 1, max: 14, prefer: [kids, each + 1, each - 1] });
   }
   function qGroups() {
     const each = draw('ge', [2, 2, 3, 4, 5, 5, 10]), k = ri(2, each === 10 ? 5 : each > 3 ? 4 : 5), n = k * each;
@@ -450,55 +464,55 @@ const Grade1Levels = (() => {
   const M = rows => () => mix(rows);
 
   const LEVELS = levels([
-    ['מִי בָּא אַחֲרֵי?', '🐥', talk, () => qNext(1, 10)],
-    ['הַצְּפַרְדֵּעַ קוֹפֶצֶת', '🐸', talk, M([[3, () => qFrog(Math.random() < 0.35)], [1, () => qNext(1, 10)]])],
-    ['גָּדוֹל, קָטָן, שָׁוֶה', '🐊', talk, M([[4, () => qSign(10)], [1, () => qFrog(false)]])],
-    ['מְסַדְּרִים מִסְפָּרִים', '🪜', talk, M([[3, () => qOrder(1, 10, ri(4, 5))], [1, () => qSign(10)], [1, () => qNext(1, 10, ['between'])]])],
-    ['מַשְׁלִימִים לְחָמֵשׁ', '✋', talk, M([[3, () => qFill(5)], [1, () => qOrder(1, 10, 5)], [1, () => qFrog(true)]])],
+    ['גָּדוֹל, קָטָן, שָׁוֶה', '🐊', talk, M([[3, () => qSign(10)], [1, () => qOrder(1, 10, 4)]])],
+    ['מְסַדְּרִים מִסְפָּרִים', '🪜', talk, M([[3, () => qOrder(1, 10, ri(4, 5))], [2, () => qSign(10)]])],
+    ['בֵּית הַמִּסְפָּרִים', '🏠', talk, M([[4, () => qHouse(4, 8)], [1, () => qOrder(1, 10, 5)]])],
+    ['כַּמָּה מִתְחַבְּאִים?', '🎁', talk, M([[4, () => qHidden(5, 10)], [1, () => qHouse(5, 8)]])],
+    ['מַשְׁלִימִים לְעֶשֶׂר', '🎳', talk, M([[4, () => qFill()], [1, () => qHouse(6, 9)]])],
 
-    ['בֵּית הַמִּסְפָּרִים', '🏠', talk, M([[4, () => qHouse(3, 7)], [1, () => qFill(5)]])],
-    ['מַשְׁלִימִים לְעֶשֶׂר', '🎳', talk, M([[4, () => qFill(10)], [1, () => qHouse(6, 9)]])],
-    ['חִבּוּר עַד עֶשֶׂר', '🍎', talk, M([[4, add10(3, 9)], [1, () => qFill(10)]])],
+    ['חִבּוּר עַד עֶשֶׂר', '🍎', talk, M([[4, add10(3, 9)], [1, () => qFill()]])],
     ['חִסּוּר עַד עֶשֶׂר', '🍂', talk, M([[4, sub10(9)], [1, add10(4, 10)]])],
     ['סִפּוּרֵי חִבּוּר', '🐦', talk, M([[3, () => qTale('add', 10)], [1, sub10(10)], [1, add10(5, 10)]])],
-
     ['סִפּוּרֵי חִסּוּר', '🍌', talk, M([[3, () => qTale('sub', 10)], [1, () => qTale('add', 10)], [1, sub10(10)]])],
     ['כְּפוּלִים', '🦋', q => 'כפולים! ' + talk(q), M([[4, () => qDouble(1, 5)], [1, add10(5, 10, 0.8)]])],
-    ['זוּגִי וְאִי זוּגִי', '🧦', talk, M([[4, () => qEven(10)], [1, () => qDouble(2, 5)]])],
-    ['זוּגוֹת שֶׁל עֶשֶׂר', '🤝', talk, M([[3, () => qPairs(10)], [1, () => qFill(10, 0.6, true)], [1, () => qEven(10)]])],
-    ['מִי שָׁוֶה?', '🎯', talk, M([[3, () => qSameAs(10)], [1, () => qPairs(pick([8, 9, 10]))], [1, sub10(10, 0.8)]])],
 
+    ['זוּגִי וְאִי זוּגִי', '🧦', talk, M([[4, () => qEven(10)], [1, () => qDouble(2, 5)]])],
+    ['זוּגוֹת שֶׁל עֶשֶׂר', '🤝', talk, M([[3, () => qPairs(10)], [1, () => qFill(0.6, true)], [1, () => qEven(10)]])],
+    ['מִי שָׁוֶה?', '🎯', talk, M([[3, () => qSameAs(10)], [1, () => qPairs(pick([8, 9, 10]))], [1, sub10(10, 0.8)]])],
     ['עֶשֶׂר וְעוֹד', '🧱', talk, M([[4, qTeen], [1, () => qBlocks(11, 19)]])],
     ['שׁוֹמְעִים מִסְפָּר', '🎧', talk, M([[3, () => qHear(9, 20)], [2, qTeen]])],
+
     ['קַו הַמִּסְפָּרִים', '🐇', talk, M([[4, () => qRuler(20, Math.random() < 0.4)], [1, () => qHear(11, 20)]])],
     ['שְׁכֵנִים עַד עֶשְׂרִים', '🚂', talk, M([[3, () => qNext(9, 20)], [1, () => qOrder(8, 20, 5)], [1, () => qRuler(20)]])],
     ['סִימָנִים עַד עֶשְׂרִים', '🐍', talk, M([[3, () => qSign(20, true)], [1, () => qOrder(8, 20, 5)], [1, () => qBlocks(11, 20)]])],
-
     ['מָה חָסֵר בַּחִבּוּר?', '🕵️', talk, M([[4, () => qMissAdd(10)], [1, () => qHouse(7, 10)]])],
     ['מָה חָסֵר בַּחִסּוּר?', '🔍', talk, M([[3, () => qMissSub(10)], [1, () => qMissAdd(10)], [1, sub10(10, 0.8)]])],
+
     ['שְׁלוֹשָׁה מִסְפָּרִים', '🚦', talk, M([[4, () => qThree(12)], [1, () => qPairs(10)]])],
     ['צוּרוֹת', '🔺', talk, M([[4, qShape], [1, () => qThree(12)]])],
     ['קְפִיצוֹת שֶׁל שְׁתַּיִם', '🐰', talk, M([[4, () => qSkip(2, 20)], [1, () => qEven(20)]])],
-
-    ['עוֹבְרִים אֶת הָעֶשֶׂר', '🌉', q => 'קודם משלימים לעשר. ' + talk(q), M([[4, bridge], [1, () => qFill(10, 0.8, true)]])],
+    ['עוֹבְרִים אֶת הָעֶשֶׂר', '🌉', q => 'קודם משלימים לעשר. ' + talk(q), M([[4, bridge], [1, () => qFill(0.8, true)]])],
     ['חִבּוּר עַד עֶשְׂרִים', '🎢', talk, M([[4, add20], [1, () => qThree(18)]])],
+
     ['חִסּוּר עַד עֶשְׂרִים', '🪁', talk, M([[4, sub20], [1, bridge]])],
     ['חִסּוּר דֶּרֶךְ הָעֶשֶׂר', '⛷️', q => 'קודם יורדים לעשר. ' + talk(q), M([[3, subBridge], [1, sub20], [1, bridge]])],
     ['סִפּוּרִים עַד עֶשְׂרִים', '🎪', talk, M([[2, () => qTale('add', 18, 9)], [2, () => qTale('sub', 18, 9)], [1, subBridge]])],
-
     ['מָה הַשָּׁעָה?', '🕒', talk, M([[4, () => qClock(false)], [1, add20]])],
     ['בַּחֲנוּת', '🛒', talk, M([[4, () => qMoney(3, 10)], [1, () => qClock(false)]])],
+
     ['מֹאזְנַיִם', '⚖️', talk, M([[4, () => qBalance(12)], [1, () => qMoney(4, 10)]])],
     ['מְכוֹנַת הַמִּסְפָּרִים', '🤖', talk, M([[4, () => qMachine(12)], [1, () => qBalance(12)]])],
     ['כְּפוּלִים גְּדוֹלִים', '👯', q => 'כפולים! ' + talk(q), M([[3, () => qDouble(5, 10)], [1, () => qMachine(20)], [1, () => qMissAdd(20)]])],
-
     ['עֲשָׂרוֹת', '📦', talk, M([[3, () => qSkip(10, 100)], [2, () => qBlocks(20, 60)]])],
     ['עֲשָׂרוֹת וַאֲחָדוֹת', '🏗️', talk, M([[3, () => qMakeNum(12, 59)], [2, () => qBlocks(21, 69)], [1, () => qHear(21, 69)]])],
+
     ['לוּחַ הַמֵּאָה', '🗺️', talk, M([[4, qHundred], [1, () => qHear(21, 99)]])],
+    ['שְׁכֵנִים עַד מֵאָה', '🚃', talk, M([[4, () => qNext(20, 100)], [1, qHundred]])],
     ['קְפִיצוֹת שֶׁל חָמֵשׁ', '🦘', talk, M([[3, () => qSkip(5, 60)], [1, () => qSkip(10, 100, true)], [1, qHundred]])],
     ['מַשְׁוִים עַד מֵאָה', '🏔️', talk, M([[3, () => qSign(99, true)], [1, () => qOrder(11, 99, 5)], [1, () => qMakeNum(21, 99)]])],
-
     ['חֲצִי', '🍕', talk, M([[4, qHalf], [1, () => qSign(99, true)]])],
+
+    ['חֲלֻקָּה שָׁוָה', '🍬', talk, M([[4, qShare], [1, qHalf]])],
     ['וָחֵצִי', '⏰', talk, M([[4, () => qClock(true)], [1, qHalf]])],
     ['קוֹנִים עוֹד', '💰', talk, M([[4, () => qMoney(9, 20)], [1, () => qClock(true)]])],
     ['עֶשֶׂר יוֹתֵר, עֶשֶׂר פָּחוֹת', '🛗', talk, M([[4, qTenMore], [1, qHundred]])],

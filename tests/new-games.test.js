@@ -1,10 +1,11 @@
-/* בדיקת חמשת המשחקים החדשים: חשבון ראשון, צלילים, חשבון לכיתה א', ניקוד, וחשיבה 21-40.
+/* בדיקת חמשת המשחקים החדשים: חשבון ראשון, צלילים, חשבון לכיתה א', ניקוד, והרמות של thinking-more.js.
  * לכל רמה מייצרים מאות תרגילים, ו"פותר" נפרד (SOLVE) מחשב מה התשובה לפי מה שהילד רואה
  * ושומע בלבד. אם המשחק חושב אחרת, או שיש שתי תשובות נכונות - הבדיקה נכשלת.
  * הרצה:  node tests/new-games.test.js [כמה תרגילים לכל רמה]
  */
 const Kit = global.Kit = require('../js/kit.js');
 const TL = global.ThinkingLevels = require('../js/thinking-levels.js');
+const BASE = TL.LEVELS.slice();
 const TM = require('../js/thinking-more.js');
 const Count = require('../js/count-levels.js');
 const Sounds = require('../js/sounds-levels.js');
@@ -124,7 +125,9 @@ const SOLVE = {
   },
   grade1: {
     next: near, skip2: near, skip3: near, skip5: near, skip10: near,
-    frog: q => SOLVE.count.jump(q), fill: tokensOk, add: tokensOk, sub: tokensOk, double: tokensOk, missAdd: tokensOk, missSub: tokensOk, three: tokensOk, tenMore: tokensOk, tens: tokensOk, family: tokensOk,
+    hidden: q => (q.visual.n === nums(q.speech)[0] && q.visual.n - q.visual.k >= 2 && q.aid.ns[0] === q.visual.n - q.visual.k && q.aid.total === q.visual.n ? nums(q.speech)[0] - nums(q.strategy)[0] : NaN),
+    share: q => (q.visual.kids >= 3 && q.visual.kids <= 4 ? q.visual.n / q.visual.kids : NaN),
+    fill: tokensOk, add: tokensOk, sub: tokensOk, double: tokensOk, missAdd: tokensOk, missSub: tokensOk, three: tokensOk, tenMore: tokensOk, tens: tokensOk, family: tokensOk,
     sign: q => (q.visual.a > q.visual.b ? '>' : q.visual.a < q.visual.b ? '<' : '='),
     order: q => ordered(q.order.seq, q.speech.includes('מהקטן')) && same(q.order.seq, q.order.tiles),
     house: q => q.visual.total - q.visual.a,
@@ -136,7 +139,7 @@ const SOLVE = {
     hearNum: q => Number(q.speech.match(/\d+/)[0]),
     ruler: q => { const n = nums(q.speech), v = q.visual; return v.from === n[0] && v.to >= v.lo && v.to <= v.hi ? n[0] + (q.speech.includes('אחורה') ? -n[1] : n[1]) : NaN; },
     sides: q => ({ tri: 3, sq: 4, rect: 4, pent: 5, hex: 6 }[q.visual.s]),
-    shape: q => ({ ריבוע: 'sq', משולש: 'tri', מלבן: 'rect', עיגול: 'circ', מחומש: 'pent', משושה: 'hex' }[q.speech.match(/[א-ת]+(?=\?)/)[0]]),
+    shape: q => (q.speech.includes('מלבן') && q.options.includes('sq') ? null : { ריבוע: 'sq', משולש: 'tri', מלבן: 'rect', עיגול: 'circ', מחומש: 'pent', משושה: 'hex' }[q.speech.match(/[א-ת]+(?=\?)/)[0]]),
     clock: q => `${Math.floor(q.visual.m / 60) || 12}:${String(q.visual.m % 60).padStart(2, '0')}`,
     clockFind: q => { const [h, m] = q.visual.text.split(':').map(Number); return String(h * 60 + m); },
     money: q => sum(q.visual.coins),
@@ -246,6 +249,8 @@ function general(at, q) {
   }
   if (q.pad && Number(q.pad.answer) !== Number(q.answer)) err(`${at}: מקלדת עם תשובה אחרת`);
   if (q.type !== 'trueMath') ['speech', 'sayRight', 'hint', 'strategy', 'revealSpeech'].forEach(k => { if (q[k]) equations(q[k]).forEach(e => err(`${at}: משוואה לא נכונה ב-${k}: ${e}`)); });
+  // העזרה לא אומרת את התשובה עצמה
+  if (q.type !== 'trueMath') ['strategy', 'hint'].forEach(k => { if (q[k] && new RegExp(`זה ${q.answer}(\\D|$)`).test(q[k])) err(`${at}: ה-${k} אומר את התשובה: ${q[k]}`); });
   // "3 ועוד 4. כמה זה?" בדיבור = התשובה
   const m = q.speech.match(/^(\d+)((?: (?:ועוד|פחות) \d+)+)\. כמה/);
   if (m) { let s = Number(m[1]); m[2].replace(/(ועוד|פחות) (\d+)/g, (_, op, b) => { s += op === 'ועוד' ? Number(b) : -Number(b); }); if (s !== q.answer) err(`${at}: נאמר "${q.speech}" והתשובה ${q.answer}`); }
@@ -253,10 +258,10 @@ function general(at, q) {
 
 const GAMES = {
   count: { name: 'חשבון ראשון', levels: Count.LEVELS, n: 40, max: 10 },
-  sounds: { name: 'צלילים', levels: Sounds.LEVELS, n: 37 },
+  sounds: { name: 'צלילים', levels: Sounds.LEVELS, n: 38 },
   grade1: { name: "כיתה א'", levels: Grade1.LEVELS, n: 60, max: 100 },
   nikud: { name: 'ניקוד', levels: Nikud.LEVELS, n: 50 },
-  thinking: { name: 'חשיבה 21-40', levels: TM.MORE, n: 20 }
+  thinking: { name: 'חשיבה', levels: TL.LEVELS.filter(L => TM.MORE.includes(L)), n: 20 }
 };
 
 Object.keys(GAMES).forEach(key => {
@@ -264,11 +269,11 @@ Object.keys(GAMES).forEach(key => {
   if (G.levels.length !== G.n) err(`${G.name}: ${G.levels.length} רמות במקום ${G.n}`);
   const window = [];
   G.levels.forEach((L, i) => {
-    const id = key === 'thinking' ? 21 + i : i + 1;
-    if (L.id !== id) err(`${G.name}: רמה ${i + 1} עם מספר ${L.id}`);
+    const id = L.id;
+    if (key !== 'thinking' && id !== i + 1) err(`${G.name}: רמה ${i + 1} עם מספר ${id}`);
     if (!L.name || !L.icon) err(`${G.name} רמה ${id}: חסר שם או אייקון`);
-    if (names.has(L.name)) err(`${G.name}: שתי רמות בשם "${L.name}"`);
-    names.add(L.name);
+    if (names.has(L.name) || names.has(L.icon)) err(`${G.name}: שתי רמות בשם "${L.name}" או עם המדבקה ${L.icon}`);
+    names.add(L.name).add(L.icon);
     for (let j = 0; j < 20; j++) { const d = L.demo(), t = typeof L.explain === 'function' ? L.explain(d) : L.explain; if (!t || /undefined|NaN/.test(t)) err(`${G.name} רמה ${id}: הסבר שבור`); }
     const keys = new Set(), mine = new Set();
     for (let j = 0; j < N; j++) {
@@ -299,6 +304,10 @@ Object.keys(GAMES).forEach(key => {
   window.forEach((_, i) => { if (i >= 4) { const t = new Set([].concat(...window.slice(i - 4, i + 1).map(s => [...s]))); if (t.size < 3) err(`${G.name} רמות ${i - 3}-${i + 1}: רק ${t.size} סוגי תרגילים`); } });
   console.log(`  ${G.name}: ${G.levels.length} רמות, ${types.size} סוגי תרגילים`);
 });
+
+/* ─── משחק החשיבה הוא שני קבצים שהשתלבו: כל רמה פעם אחת, במספר של המקום שלה ─── */
+if (TL.LEVELS.length !== 37 || new Set(TL.LEVELS).size !== 37 || BASE.concat(TM.MORE).some(L => !TL.LEVELS.includes(L))) err(`חשיבה: חסרה או כפולה רמה (${TL.LEVELS.length})`);
+TL.LEVELS.forEach((L, i) => { if (L.id !== i + 1) err(`חשיבה: רמה ${i + 1} עם מספר ${L.id}`); });
 
 /* ─── המילים עצמן ─── */
 Nikud.WORDS.forEach(w => {
