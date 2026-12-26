@@ -10,8 +10,8 @@
  * קבצים מאותה גרסה בדיוק, ודפדפן עם מטמון ישן לא מערבב קוד ישן עם HTML חדש.
  * tests/site.test.js נכשל אם שכחו. */
 
-const VERSION = 15;
-const HASH = 'd1f77f23cb9f';                      // טביעת אצבע של הקבצים שברשימה למטה
+const VERSION = 16;
+const HASH = '0e1f0511f4a8';                      // טביעת אצבע של הקבצים שברשימה למטה
 const CACHE = 'kidsgames-v' + VERSION;
 const MEDIA = 'kidsgames-media-1';
 const V = '?v=' + VERSION;

@@ -30,11 +30,15 @@ const SAY = {
   'פחות שמונה': 'פחות /ʃmoˈne/.', 'שמונה פחות כמה': '/ʃmoˈne/ פחות כמה…', 'תמצא זוגות שהם ביחד שמונה': 'תמצא זוגות שהם ביחד /ʃmoˈne/.',
   'איפה המספר תשע עשרה': 'איפה המספר /tʃa esˈʁe/?'
 };
+/* שמות הסימנים, בכל מקום שהם מופיעים. בלי זה הקריינית בחרה מילה אחרת עם אותן אותיות:
+ * "קמץ" יצא kametz, "דגש" יצא degesh (כמו הדגשה), ו"פתח" יצא ptach (כמו: פתח את הדלת) */
+const SIGNS = { 'קמץ': '/kaˈmats/', 'פתח': '/paˈtaχ/', 'דגש': '/daˈɡeʃ/' };
+const signs = t => t.replace(/(^| )(קמץ|פתח|דגש)(?=[ ,.!?…]|$)/g, (m, sp, w) => sp + SIGNS[w]);
 /* מספרים במילים, וניקוד רק במה שאפשר לקרוא אחרת: שמונֶה ולא שמונָה, עֶשר ולא עָשָׂר.
  * המקף ב"שלוש־עשרה" מונע הפסקה באמצע המספר ("ועוד שלוש... עשרה") */
 const numbers = t => t.replace(/\d+/g, n => V.numWords(Number(n))
   .replace(/שמונה/, 'שמונֶה').replace(/(^| )עשר$/, '$1עֶשר').replace(/ עשרה$/, '־עֶשרֵה'));
-const saidText = t => SAY[V.keyOf(t)] || (/^\{([vfpj][aeiou]|yi)\}$/.test(t) ? `/${IPA[t[1]]}${t[2]}/` : numbers(V.plain(t)));
+const saidText = t => SAY[V.keyOf(t)] || (/^\{([vfpj][aeiou]|yi)\}$/.test(t) ? `/${IPA[t[1]]}${t[2]}/` : signs(numbers(V.plain(t))));
 
 const [dir, name, ...want] = process.argv.slice(2);
 const have = new Set(Object.keys(V.CLIPS));
