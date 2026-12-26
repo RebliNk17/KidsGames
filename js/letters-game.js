@@ -214,16 +214,15 @@ const LettersGame = (() => {
   }
 
   /* כרטיס מילה רחב: המילה הכתובה + התמונה. לחיצה מקריאה את המילה (או טקסט אחר) */
-  function wordDemoCard(W, { hlIdx = -1, blankIdx = -1, rate = 0.8, extra = null, say = null } = {}) {
+  function wordDemoCard(W, { hlIdx = -1, blankIdx = -1, say = null } = {}) {
     const wrap = el('div', 'word-wrap');
     wrap.appendChild(wordCardEl(W.u, { hlIdx, blankIdx, revealBlank: blankIdx >= 0 }));
     wrap.appendChild(el('div', 'word-side-emoji', W.e));
     const btn = el('button', 'demo-card wide');
     btn.appendChild(wrap);
-    if (extra) btn.appendChild(extra);
     btn.addEventListener('click', () => {
       Sounds.click();
-      Speech.speak(say || W.w, { rate });
+      Speech.speak(say || W.w, { rate: 0.8 });
     });
     return btn;
   }
@@ -234,24 +233,9 @@ const LettersGame = (() => {
     const row = el('div', 'demo-cards');
     box.appendChild(row);
 
-    if (spec.type === 'letterCards') {
-      spec.chars.forEach(ch => {
-        const L = LL.byChar[ch];
-        const kw = L.kws[0];
-        row.appendChild(demoCard(ch, kw.e + ' ' + kw.w,
-          () => Speech.speak(`${LL.letterName(ch)}! ${kw.w}!`)));
-      });
-    }
-
     if (spec.type === 'pairCards') {
       spec.pairs.forEach(([a, b]) => {
-        const card = demoCard(`${a} ${b}`, null, () => {
-          const say = spec.speakKeywords
-            ? ch => `${LL.letterName(ch)}. ${LL.byChar[ch].kws[0].w}!`
-            : LL.letterName;
-          Speech.speak(`${say(a)} ... ${say(b)}`);
-        });
-        row.appendChild(card);
+        row.appendChild(demoCard(`${a} ${b}`, null, () => Speech.speak(`${LL.letterName(a)} ... ${LL.letterName(b)}`)));
       });
     }
 
@@ -266,15 +250,6 @@ const LettersGame = (() => {
 
     if (spec.type === 'wordReveal') {
       row.appendChild(wordDemoCard(LL.wordOf(spec.word)));
-    }
-
-    /* הברות: התמונה, המילה, ונקודה לכל הברה. לחיצה מקריאה לאט */
-    if (spec.type === 'syllables') {
-      spec.words.forEach(word => {
-        const W = LL.wordOf(word);
-        const dots = el('div', 'syl-dots', '●'.repeat(W.syl));
-        row.appendChild(wordDemoCard(W, { rate: 0.6, extra: dots }));
-      });
     }
 
     /* אות אחת ומילים שמתחילות/נגמרות בה */
@@ -311,7 +286,7 @@ const LettersGame = (() => {
 
   /* ─── חיבור למנוע ─── */
 
-  const OPT_CLASS = { letter: 'letter-opt', emoji: 'emoji-opt', word: 'word-opt', num: '' };
+  const OPT_CLASS = { letter: 'letter-opt', emoji: 'emoji-opt', word: 'word-opt' };
 
   const engine = createEngine({
     key: 'letters',

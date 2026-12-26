@@ -1,4 +1,5 @@
-/* ═══════════════ הגדרת 20 הרמות של משחק החשבון ═══════════════
+/* ═══════════════ הגדרת 15 הרמות של משחק החשבון ═══════════════
+ * לכיתה א': מתחילים מחיבור עד 10. ספירה, "מי גדול יותר" וחיבור עד 5 הם במשחק של גיל 3 (count-levels.js).
  * כל רמה: שם, אייקון (מדבקה), הסבר קולי, דוגמה להסבר, ומחולל תרגילים.
  * המחוללים טהורים (בלי DOM) כדי שאפשר לבדוק אותם ב-node.
  *
@@ -11,18 +12,7 @@
 const Levels = (() => {
   const { ri, pick, shuffle, addHow, subHow, talk } = typeof Kit !== 'undefined' ? Kit : require('./kit.js');
 
-  const EMOJIS = [
-    { e: '🍎', name: 'תפוחים' },  { e: '🐶', name: 'כלבים' },
-    { e: '⭐', name: 'כוכבים' },  { e: '🎈', name: 'בלונים' },
-    { e: '🚗', name: 'מכוניות' }, { e: '🐟', name: 'דגים' },
-    { e: '🦆', name: 'ברווזים' }, { e: '🍓', name: 'תותים' },
-    { e: '⚽', name: 'כדורים' },  { e: '🐸', name: 'צפרדעים' },
-    { e: '🦋', name: 'פרפרים' },  { e: '🍪', name: 'עוגיות' },
-    { e: '🐥', name: 'אפרוחים' }, { e: '🌸', name: 'פרחים' },
-    { e: '🍬', name: 'סוכריות' }, { e: '🐢', name: 'צבים' }
-  ];
-
-  const emojiByChar = ch => EMOJIS.find(x => x.e === ch) || { e: ch, name: 'ציורים' };
+  const EMOJIS = ['🍎', '🐶', '⭐', '🎈', '🚗', '🐟', '🦆', '🍓', '⚽', '🐸', '🦋', '🍪', '🐥', '🌸', '🍬', '🐢'];
 
   /* ─── סולם העזרה בחיבור ובחיסור ───
    * הציורים (והקוביות) לא מוצגים עם התרגיל: קודם רואים רק "4 + 3 = ?" ומחשבים -
@@ -72,40 +62,8 @@ const Levels = (() => {
 
   /* ─── בוני תרגילים ─── */
 
-  function qCount(n, emo, optCount = 3) {
-    const { e, name } = emojiByChar(emo);
-    return {
-      kind: 'count',
-      key: `count:${n}:${e}`,
-      prompt: `כמה ${name} יש?`,
-      speech: 'כמה יש?',
-      hint: 'ספור לאט, ותיגע בכל אחד.',
-      sayRight: `${n}!`,
-      answer: n,
-      options: makeOptions(n, { count: optCount, min: 1, max: n + 4 }),
-      visual: { type: 'objects', emoji: e, count: n }
-    };
-  }
-
-  function qCompare(a, b, mode, optCount = 2) {
-    const answer = mode === 'big' ? Math.max(a, b) : Math.min(a, b);
-    const text = `איזה מספר ${mode === 'big' ? 'גדול' : 'קטן'} יותר?`;
-    return {
-      kind: 'compare',
-      key: `compare:${mode}:${a}:${b}`,
-      prompt: text,
-      speech: text,
-      hint: 'ספור את הנקודות.',
-      sayRight: `${answer}!`,
-      answer,
-      options: shuffle([a, b]),
-      compare: { a, b, mode },
-      visual: null
-    };
-  }
-
   function qAdd(a, b, optCount = 4) {
-    const { e } = pick(EMOJIS);
+    const e = pick(EMOJIS);
     const tokens = [a, '+', b, '=', '?'];
     return {
       kind: 'expr',
@@ -123,7 +81,7 @@ const Levels = (() => {
   }
 
   function qSub(a, b, optCount = 4) {
-    const { e } = pick(EMOJIS);
+    const e = pick(EMOJIS);
     const tokens = [a, '−', b, '=', '?'];
     return {
       kind: 'expr',
@@ -191,7 +149,7 @@ const Levels = (() => {
   }
 
   function qChain(a, b, c, optCount = 4) {
-    const { e } = pick(EMOJIS);
+    const e = pick(EMOJIS);
     const tokens = [a, '+', b, '+', c, '=', '?'];
     return {
       kind: 'expr',
@@ -263,7 +221,7 @@ const Levels = (() => {
   }
 
   function qGroups(k, n, optCount = 4) {
-    const { e } = pick(EMOJIS);
+    const e = pick(EMOJIS);
     const tokens = [k, '×', n, '=', '?'];
     return {
       kind: 'expr',
@@ -303,20 +261,22 @@ const Levels = (() => {
     };
   }
 
-  function qBigAdd(a, b, carry, optCount = 4) {
-    const tokens = [a, '+', b, '=', '?'];
-    const answer = a + b;
+  /* שני מספרים דו-ספרתיים. carry: בחיבור, האחדות עוברות את העשר */
+  function qBig(a, op, b, carry, optCount = 4) {
+    const tokens = [a, op, b, '=', '?'];
+    const plus = op === '+', answer = plus ? a + b : a - b;
     const t1 = Math.floor(a / 10), u1 = a % 10, t2 = Math.floor(b / 10), u2 = b % 10;
+    const tens = (plus ? t1 + t2 : t1 - t2) * 10;
     return {
       kind: 'expr',
       tokens,
       prompt: '',
       speech: tokensSpeech(tokens),
       strategy: carry
-        ? `${u1} ועוד ${u2} זה ${u1 + u2}. ועוד ${(t1 + t2) * 10}. כמה זה?`
-        : `${BLOCKS} ${t1 * 10} ועוד ${t2 * 10} זה ${(t1 + t2) * 10}.`,
+        ? `${u1} ועוד ${u2} זה ${u1 + u2}. ועוד ${tens}. כמה זה?`
+        : `${BLOCKS} ${t1 * 10} ${OP_WORDS[op]} ${t2 * 10} זה ${tens}.`,
       hint: PIC + BLOCKS,
-      ...solution(`${a} ועוד ${b}`, answer),
+      ...solution(`${a} ${OP_WORDS[op]} ${b}`, answer),
       answer,
       options: makeOptions(answer, {
         count: optCount, min: 0,
@@ -324,7 +284,7 @@ const Levels = (() => {
       }),
       aidAfter: AID_AFTER,
       visual: {
-        type: 'blocks', op: '+',
+        type: 'blocks', op,
         parts: [{ tens: t1, units: u1 }, { tens: t2, units: u2 }]
       }
     };
@@ -334,45 +294,7 @@ const Levels = (() => {
 
   const LEVELS = [
     {
-      id: 1, name: 'סְפִירָה עַד 3', icon: '🐥',
-      explain: talk,
-      demo: () => qCount(3, '🐥'),
-      gen: () => qCount(ri(1, 3), pick(EMOJIS).e)
-    },
-    {
-      id: 2, name: 'סְפִירָה עַד 5', icon: '🍓',
-      explain: talk,
-      demo: () => qCount(5, '🍓'),
-      gen: () => qCount(ri(3, 5), pick(EMOJIS).e)
-    },
-    {
-      id: 3, name: 'סְפִירָה עַד 10', icon: '⭐',
-      explain: talk,
-      demo: () => qCount(8, '⭐'),
-      gen: () => qCount(ri(5, 10), pick(EMOJIS).e)
-    },
-    {
-      id: 4, name: 'גָּדוֹל אוֹ קָטָן?', icon: '🐘',
-      explain: talk,
-      demo: () => qCompare(3, 7, 'big'),
-      gen: () => {
-        const a = ri(1, 10);
-        let b = ri(1, 10);
-        while (b === a) b = ri(1, 10);
-        return qCompare(a, b, pick(['big', 'small']));
-      }
-    },
-    {
-      id: 5, name: 'חִבּוּר עַד 5', icon: '🦆',
-      explain: talk,
-      demo: () => qAdd(2, 1),
-      gen: () => {
-        const a = ri(1, 4);
-        return qAdd(a, ri(1, 5 - a));
-      }
-    },
-    {
-      id: 6, name: 'חִבּוּר עַד 10', icon: '🐬',
+      id: 1, name: 'חִבּוּר עַד 10', icon: '🐬',
       explain: talk,
       demo: () => qAdd(4, 3),
       gen: () => {
@@ -382,16 +304,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 7, name: 'חִסּוּר עַד 5', icon: '🎈',
-      explain: talk,
-      demo: () => qSub(4, 1),
-      gen: () => {
-        const a = ri(2, 5);
-        return qSub(a, ri(1, a));
-      }
-    },
-    {
-      id: 8, name: 'חִסּוּר עַד 10', icon: '🐙',
+      id: 2, name: 'חִסּוּר עַד 10', icon: '🐙',
       explain: talk,
       demo: () => qSub(9, 3),
       gen: () => {
@@ -400,13 +313,13 @@ const Levels = (() => {
       }
     },
     {
-      id: 9, name: 'הַמִּסְפָּר הַמִּתְחַבֵּא', icon: '🕵️',
+      id: 3, name: 'הַמִּסְפָּר הַמִּתְחַבֵּא', icon: '🕵️',
       explain: talk,
       demo: () => qSeq(3, 2),
       gen: () => qSeq(ri(1, 16), ri(0, 4))
     },
     {
-      id: 10, name: 'בַּלַּשׁ הַחִבּוּר', icon: '🔍',
+      id: 4, name: 'בַּלַּשׁ הַחִבּוּר', icon: '🔍',
       explain: talk,
       demo: () => qMissAdd(3, 5),
       gen: () => {
@@ -415,7 +328,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 11, name: 'חִבּוּר עַד 20', icon: '🚀',
+      id: 5, name: 'חִבּוּר עַד 20', icon: '🚀',
       explain: talk,
       demo: () => qAdd(8, 5, 4),
       gen: () => {
@@ -425,7 +338,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 12, name: 'חִסּוּר עַד 20', icon: '🦖',
+      id: 6, name: 'חִסּוּר עַד 20', icon: '🦖',
       explain: talk,
       demo: () => qSub(13, 3, 4),
       gen: () => {
@@ -434,7 +347,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 13, name: 'בַּלַּשׁ הַחִסּוּר', icon: '🧩',
+      id: 7, name: 'בַּלַּשׁ הַחִסּוּר', icon: '🧩',
       explain: talk,
       demo: () => qMissSub(8, 5),
       gen: () => {
@@ -444,7 +357,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 14, name: 'שְׁלוֹשָׁה חֲבֵרִים', icon: '🎪',
+      id: 8, name: 'שְׁלוֹשָׁה חֲבֵרִים', icon: '🎪',
       explain: talk,
       demo: () => qChain(2, 3, 1),
       gen: () => {
@@ -454,7 +367,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 15, name: 'עֲשָׂרוֹת', icon: '🏰',
+      id: 9, name: 'עֲשָׂרוֹת', icon: '🏰',
       explain: talk,
       demo: () => qTens(10, '+', 20),
       gen: () => {
@@ -467,7 +380,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 16, name: 'גָּדוֹל וְעוֹד קָטָן', icon: '🦒',
+      id: 10, name: 'גָּדוֹל וְעוֹד קָטָן', icon: '🦒',
       explain: talk,
       demo: () => qTwoDigitSmall(23, '+', 4),
       gen: () => {
@@ -481,7 +394,7 @@ const Levels = (() => {
       }
     },
     {
-      id: 17, name: 'קְבוּצוֹת שָׁווֹת', icon: '🍬',
+      id: 11, name: 'קְבוּצוֹת שָׁווֹת', icon: '🍬',
       explain: talk,
       demo: () => qGroups(3, 2),
       gen: () => {
@@ -491,29 +404,38 @@ const Levels = (() => {
       }
     },
     {
-      id: 18, name: 'כֶּפֶל רִאשׁוֹן', icon: '🧙',
+      id: 12, name: 'כֶּפֶל רִאשׁוֹן', icon: '🧙',
       explain: talk,
       demo: () => qMult(2, 4),
       gen: () => qMult(pick([2, 5, 10]), ri(2, 9))
     },
     {
-      id: 19, name: 'חִבּוּר עֲנָק', icon: '🐳',
+      id: 13, name: 'חִבּוּר עֲנָק', icon: '🐳',
       explain: talk,
-      demo: () => qBigAdd(23, 14, false),
+      demo: () => qBig(23, '+', 14),
       gen: () => {
         const t1 = ri(1, 5), t2 = ri(1, Math.min(4, 8 - t1));
         const u1 = ri(1, 8), u2 = ri(0, 9 - u1);
-        return qBigAdd(10 * t1 + u1, 10 * t2 + u2, false);
+        return qBig(10 * t1 + u1, '+', 10 * t2 + u2);
       }
     },
     {
-      id: 20, name: 'אַלּוּף הַחֶשְׁבּוֹן', icon: '🏆',
+      id: 14, name: 'חִסּוּר עֲנָק', icon: '🦕',
       explain: talk,
-      demo: () => qBigAdd(17, 8, true),
+      demo: () => qBig(47, '−', 23),
+      gen: () => {
+        const t1 = ri(3, 9), u1 = ri(1, 9);
+        return qBig(10 * t1 + u1, '−', 10 * ri(1, t1 - 1) + ri(0, u1 - 1));
+      }
+    },
+    {
+      id: 15, name: 'אַלּוּף הַחֶשְׁבּוֹן', icon: '🏆',
+      explain: talk,
+      demo: () => qBig(17, '+', 8, true),
       gen: () => {
         const t1 = ri(1, 2), u1 = ri(4, 9);
         const u2 = ri(10 - u1, 9), bt = ri(0, 1);
-        return qBigAdd(10 * t1 + u1, 10 * bt + u2, true);
+        return qBig(10 * t1 + u1, '+', 10 * bt + u2, true);
       }
     }
   ];

@@ -15,7 +15,6 @@ WORDS.forEach(w => { byEmoji[w.e] = w; });
 
 const NIKUD = /[֑-ׇ]/;       // סימני ניקוד וטעמים
 const HEB_ONLY = /^[א-ת]+$/;
-const SYL_HE = { 1: 'הברה אחת', 2: 'שתי הברות', 3: 'שלוש הברות' };
 
 /* כל מה שמוצג על המסך בתרגיל */
 function displayed(q) {
@@ -47,7 +46,7 @@ function checkPictureOptions(tag, q) {
   return words;
 }
 
-const HIDE_WORD = ['find', 'first', 'last', 'syl', 'missing', 'build', 'pickWord'];
+const HIDE_WORD = ['first', 'last', 'missing', 'build', 'pickWord'];
 
 function checkQuestion(L, q, i) {
   const tag = `רמה ${L.id} (${L.name}) #${i} [${q.type}]`;
@@ -74,9 +73,9 @@ function checkQuestion(L, q, i) {
     if (q.build.missing !== blanks.length || blanks.length < 1) err(`${tag}: missing=${q.build.missing} אבל יש ${blanks.length} משבצות ריקות`);
     if (blanks.length === n ? !q.prompt.includes('בנה') : !q.prompt.includes('חסרות')) err(`${tag}: הטקסט לא מתאים להרכבה (${blanks.length}/${n}): ${q.prompt}`);
     // כמה אותיות חסרות בכל רמת הרכבה
-    const K = { 19: 2, 25: 2, 26: 3 };
+    const K = { 9: 2, 15: 2, 16: 3 };
     if (K[L.id] && q.build.missing !== K[L.id]) err(`${tag}: ברמה ${L.id} אמורות לחסור ${K[L.id]} אותיות, חסרות ${q.build.missing}`);
-    if ([20, 27].includes(L.id) && q.build.missing !== n) err(`${tag}: ברמה ${L.id} בונים את כל המילה`);
+    if ([10, 17].includes(L.id) && q.build.missing !== n) err(`${tag}: ברמה ${L.id} בונים את כל המילה`);
     if (q.build.units.join('') !== q.word.w) err(`${tag}: יחידות לא תואמות למילה`);
     if (q.word.xl) err(`${tag}: מילה לא מתאימה לבנייה (ארוכה מדי או וו/יי כפולות): ${q.word.w}`);
     return;
@@ -87,7 +86,6 @@ function checkQuestion(L, q, i) {
   if (new Set(q.options.map(String)).size !== q.options.length) err(`${tag}: אפשרויות כפולות: ${q.options}`);
 
   switch (q.type) {
-    case 'find':
     case 'first':
       if (q.answer !== q.word.first) err(`${tag}: התשובה "${q.answer}" אינה האות הראשונה של ${q.word.w}`);
       checkLetterOptions(tag, q, ALL_CHARS);
@@ -105,43 +103,13 @@ function checkQuestion(L, q, i) {
       break;
     }
 
-    case 'syl':
-      if (![1, 2, 3].includes(q.answer) || q.answer !== q.word.syl) err(`${tag}: מספר הברות שגוי: ${q.answer} (${q.word.w})`);
-      if (q.options.slice().sort().join() !== '1,2,3') err(`${tag}: אפשרויות ההברות ${q.options}`);
-      if (/מחיאות|מחיאת|כפיים/.test(q.speech + q.hint + q.revealSpeech + q.prompt)) err(`${tag}: משתמשים במילה "מחיאות כף" במקום "הברות"`);
-      break;
-
-    case 'startsWith':
     case 'endsWith': {
       const ch = q.visual.text;
-      const at = w => (q.type === 'startsWith' ? w.first : w.last);
-      if (q.answer !== q.word.e || at(q.word) !== ch) err(`${tag}: המילה ${q.word.w} לא מתאימה לאות ${ch}`);
+      if (q.answer !== q.word.e || q.word.last !== ch) err(`${tag}: המילה ${q.word.w} לא מתאימה לאות ${ch}`);
       const words = checkPictureOptions(tag, q);
       if (words) words.forEach(w => {
-        if (w !== q.word && sameSound(at(w), ch)) err(`${tag}: המסיח ${w.w} גם מתאים לאות ${ch}`);
+        if (w !== q.word && sameSound(w.last, ch)) err(`${tag}: המסיח ${w.w} גם מתאים לאות ${ch}`);
       });
-      break;
-    }
-
-    case 'sameStart': {
-      const shown = byEmoji[q.visual.e];
-      if (!shown) { err(`${tag}: התמונה הגדולה לא מוכרת`); break; }
-      if (q.word === shown || q.word.first !== shown.first) err(`${tag}: ${q.word.w} לא מתחילה כמו ${shown.w}`);
-      if (q.answer !== q.word.e) err(`${tag}: התשובה אינה התמונה של ${q.word.w}`);
-      const words = checkPictureOptions(tag, q);
-      if (words) words.forEach(w => {
-        if (w !== q.word && sameSound(w.first, shown.first)) err(`${tag}: המסיח ${w.w} גם מתחיל כמו ${shown.w}`);
-        if (w === shown) err(`${tag}: התמונה הגדולה בין האפשרויות`);
-      });
-      break;
-    }
-
-    case 'sylPick': {
-      const n = Number(q.visual.text);
-      if (q.word.syl !== n || q.answer !== q.word.e) err(`${tag}: ${q.word.w} אינה בעלת ${n} הברות`);
-      if (!q.prompt.includes(SYL_HE[n])) err(`${tag}: הטקסט לא מציין ${SYL_HE[n]}`);
-      const words = checkPictureOptions(tag, q);
-      if (words && new Set(words.map(w => w.syl)).size !== words.length) err(`${tag}: שתי תמונות עם אותו מספר הברות`);
       break;
     }
 
@@ -191,7 +159,7 @@ function checkQuestion(L, q, i) {
 }
 
 console.log(`בודק ${LEVELS.length} רמות אותיות, 400 תרגילים לכל רמה...`);
-if (LEVELS.length !== 30) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
+if (LEVELS.length !== 20) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
 const icons = new Set();
 LEVELS.forEach(L => { if (icons.has(L.icon)) err(`אייקון כפול באלבום: ${L.icon} (רמה ${L.id})`); icons.add(L.icon); });
 
@@ -257,7 +225,6 @@ for (const L of LEVELS) {
   if (!L.name || !L.icon || !L.explain) err(`רמה ${L.id}: חסרים שם/אייקון/הסבר`);
   if (!L.demoSpec) err(`רמה ${L.id}: חסרה דוגמה להסבר`);
   if (NIKUD.test(L.explain)) err(`רמה ${L.id}: ניקוד בטקסט ההסבר`); // השם דווקא מנוקד, ראה site.test.js
-  if (/מחיאות|מחיאת/.test(L.name.replace(/[\u05B0-\u05C7]/g, '') + L.explain)) err(`רמה ${L.id}: "מחיאות כף" במקום "הברות"`);
 
   // אין שתי שאלות זהות ברצף, ויש מגוון
   const keys = [];
@@ -269,7 +236,7 @@ for (const L of LEVELS) {
 }
 
 /* ─── אותיות סופיות מופיעות "מידי פעם" גם אחרי הרמה שלהן ─── */
-[11, 13].forEach(id => {
+[3, 4].forEach(id => {
   const L = LEVELS[id - 1];
   let finals = 0;
   for (let i = 0; i < 300; i++) {

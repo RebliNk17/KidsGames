@@ -1,5 +1,5 @@
 /* בדיקת מחוללי רמות משחק החשיבה: נתונים, הרצה מרובה, ובדיקות ייעודיות לכל סוג תרגיל.
- * רמות 21-40 (js/thinking-more.js) נבדקות ב-new-games.test.js.
+ * הרמות של js/thinking-more.js, והסדר של כל המשחק, נבדקים ב-new-games.test.js.
  * הרצה:  node tests/thinking.test.js
  */
 const T = require('../js/thinking-levels.js');
@@ -10,8 +10,8 @@ const err = msg => { fails++; console.error('  ✗ ' + msg); };
 const NIKUD = /[֑-ׇ]/;
 
 /* ─── נתונים ─── */
-console.log(`בודק את ${LEVELS.length} רמות החשיבה הראשונות, ${ITEMS.length} תמונות...`);
-if (LEVELS.length !== 20) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
+console.log(`בודק את ${LEVELS.length} הרמות של thinking-levels.js, ${ITEMS.length} תמונות...`);
+if (LEVELS.length !== 17) err(`מספר רמות לא צפוי: ${LEVELS.length}`);
 
 const icons = new Set();
 LEVELS.forEach(L => {
@@ -29,7 +29,7 @@ ITEMS.forEach(it => {
   if (seenE[it.e]) err(`אמוג'י כפול במאגר: ${it.e} (${seenE[it.e]} / ${it.n})`);
   seenE[it.e] = it.n;
 });
-COUNT_ITEMS.forEach(c => { if (!c.p || !['m', 'f'].includes(c.g)) err(`פריט ספירה לא שלם: ${c.n}`); });
+COUNT_ITEMS.forEach(c => { if (!c.e || !c.n || !c.p) err(`פריט ספירה לא שלם: ${c.n}`); });
 
 {
   const seen = new Set();
@@ -87,8 +87,8 @@ CATS.forEach(c => {
 const EXPECT_TYPES = {
   1: ['spotDiff'], 2: ['shadow'], 3: ['memory'], 4: ['vanish'], 5: ['order'], 6: ['odd'], 7: ['pair'],
   8: ['opposite'], 9: ['pattern'], 10: ['riddle'], 11: ['position'], 12: ['story'], 13: ['compare'],
-  14: ['beforeAfter'], 15: ['hidden'], 16: ['pattern'], 17: ['share'], 18: ['memory'], 19: ['vanish'],
-  20: ['vanish', 'memory', 'pattern', 'hidden', 'share', 'riddle', 'position', 'compare', 'beforeAfter', 'spotDiff', 'order', 'story']
+  14: ['pattern'], 15: ['memory'], 16: ['vanish'],
+  17: ['vanish', 'memory', 'pattern', 'riddle', 'position', 'compare', 'spotDiff', 'order', 'story']
 };
 
 function checkQuestion(L, q, i) {
@@ -135,12 +135,12 @@ function checkQuestion(L, q, i) {
       q.memory.cards.forEach(e => { cnt[e] = (cnt[e] || 0) + 1; });
       Object.entries(cnt).forEach(([e, c]) => { if (c !== 2) err(`${tag}: ${e} מופיע ${c} פעמים`); if (!itemOf(e)) err(`${tag}: תמונה לא מוכרת ${e}`); });
       if (L.id === 3 && n !== 3) err(`${tag}: ברמה 3 יש 3 זוגות`);
-      if (L.id === 18 && ![5, 6].includes(n)) err(`${tag}: ברמה 18 יש 5-6 זוגות`);
+      if (L.id === 15 && ![5, 6].includes(n)) err(`${tag}: ברמה 15 יש 5-6 זוגות`);
       break;
     }
     case 'vanish': {
       const { shown, gone } = q.vanish;
-      const n = L.id === 4 ? 4 : L.id === 19 ? 6 : shown.length;
+      const n = L.id === 4 ? 4 : L.id === 16 ? 6 : shown.length;
       if (shown.length !== n) err(`${tag}: ${shown.length} תמונות במקום ${n}`);
       if (new Set(shown).size !== shown.length) err(`${tag}: תמונה חוזרת`);
       if (!shown.includes(gone)) err(`${tag}: הנעלמת לא בין המוצגות`);
@@ -206,8 +206,8 @@ function checkQuestion(L, q, i) {
       if (q.visual.seq[missIdx] !== null) err(`${tag}: החור לא במקום`);
       if (q.answer !== full[missIdx].key) err(`${tag}: התשובה אינה הפריט החסר`);
       if (L.id === 9 && (missIdx !== len || !['AB', 'ABC'].includes(unit))) err(`${tag}: ברמה 9 החור בסוף ותבנית AB/ABC`);
-      if (L.id === 16 && !['AAB', 'ABB', 'ABC', 'AABB'].includes(unit)) err(`${tag}: תבנית לא צפויה ברמה 16: ${unit}`);
-      if (L.id === 16 && q.options.length !== 4) err(`${tag}: ברמה 16 יש 4 אפשרויות`);
+      if (L.id === 14 && !['AAB', 'ABB', 'ABC', 'AABB'].includes(unit)) err(`${tag}: תבנית לא צפויה ברמה 14: ${unit}`);
+      if (L.id === 14 && q.options.length !== 4) err(`${tag}: ברמה 14 יש 4 אפשרויות`);
       if (L.id === 9 && q.options.length !== 3) err(`${tag}: ברמה 9 יש 3 אפשרויות`);
       const kinds = new Set(q.options.map(k => q.items[k] && q.items[k].kind));
       if (kinds.size !== 1 || kinds.has(undefined)) err(`${tag}: אפשרויות מסוגים מעורבים`);
@@ -246,23 +246,6 @@ function checkQuestion(L, q, i) {
       if (!q.speech.includes(q.mode === 'more' ? 'יותר' : 'פחות')) err(`${tag}: ההקראה לא מציינת יותר/פחות`);
       break;
     }
-    case 'beforeAfter':
-      if (q.answer !== (q.mode === 'after' ? q.n + 1 : q.n - 1)) err(`${tag}: תשובה שגויה`);
-      if (q.answer < 1 || q.answer > 10) err(`${tag}: תשובה מחוץ ל-1..10`);
-      q.options.forEach(o => { if (!Number.isInteger(o) || o < 1 || o > 10) err(`${tag}: אפשרות לא תקינה ${o}`); });
-      if (q.options.length !== 3) err(`${tag}: צריך 3 אפשרויות`);
-      break;
-    case 'hidden':
-      if (q.total < 3 || q.total > 6) err(`${tag}: סך הכול ${q.total}`);
-      if (q.k < 1 || q.k > 3 || q.k >= q.total) err(`${tag}: מתחבאים ${q.k} מתוך ${q.total}`);
-      if (q.answer !== q.k || q.visual.k !== q.k || q.visual.total !== q.total) err(`${tag}: התשובה/הוויזואל לא תואמים`);
-      if (!q.revealSpeech.includes(String(q.total - q.k))) err(`${tag}: ההסבר לא מזכיר כמה נשארו בחוץ`);
-      break;
-    case 'share':
-      if (![2, 3].includes(q.kids) || q.total !== q.kids * q.each) err(`${tag}: חלוקה לא תקינה ${q.total}/${q.kids}`);
-      if (q.answer !== q.each) err(`${tag}: התשובה אינה החלק של כל ילד`);
-      if (q.visual.kids.length !== q.kids) err(`${tag}: מספר ילדים בוויזואל`);
-      break;
     default:
       err(`${tag}: סוג תרגיל לא מוכר`);
   }
@@ -277,17 +260,17 @@ for (const L of LEVELS) {
   for (let i = 0; i < 400; i++) checkQuestion(L, L.gen(), i);
 }
 
-/* רמה 20 מערבבת באמת */
+/* האחרונה מערבבת באמת */
 {
   const types = new Set();
-  for (let i = 0; i < 300; i++) types.add(LEVELS[19].gen().type);
-  if (types.size < 8) err(`רמה 20: רק ${types.size} סוגי תרגילים ב-300 הגרלות`);
+  for (let i = 0; i < 300; i++) types.add(LEVELS[16].gen().type);
+  if (types.size < 8) err(`רמה 17: רק ${types.size} סוגי תרגילים ב-300 הגרלות`);
 }
-/* רמה 16: יש גם חורים באמצע וגם בסוף */
+/* רמה 14: יש גם חורים באמצע וגם בסוף */
 {
   let mid = 0, end = 0;
-  for (let i = 0; i < 200; i++) { const q = LEVELS[15].gen(); if (q.pattern.missIdx === q.pattern.len) end++; else mid++; }
-  if (mid < 30 || end < 30) err(`רמה 16: חורים באמצע ${mid}, בסוף ${end} - לא מגוון`);
+  for (let i = 0; i < 200; i++) { const q = LEVELS[13].gen(); if (q.pattern.missIdx === q.pattern.len) end++; else mid++; }
+  if (mid < 30 || end < 30) err(`רמה 14: חורים באמצע ${mid}, בסוף ${end} - לא מגוון`);
 }
 /* רמה 1: שתי הגרסאות מופיעות */
 {

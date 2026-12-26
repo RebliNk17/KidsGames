@@ -1,4 +1,4 @@
-/* ═══════════════ צלילים ואותיות ראשונות - 37 רמות לגיל 3-4 ═══════════════
+/* ═══════════════ צלילים ואותיות ראשונות - 38 רמות לגיל 3-4 ═══════════════
  * לפני שקוראים, שומעים: קולות, חרוזים, חלקי מילה והצליל הראשון. ותוך כדי, לאט,
  * שלוש אותיות בכל פעם: מוצאים, זוכרים וכותבים אותן באצבע.
  *
@@ -236,6 +236,9 @@ const SoundsLevels = (() => {
       answer: ch, options: letterOpts(ch, pool, count), visual: { t: 'ear' }
     });
   }
+  /* בין התשובות יש רק אותיות שדומות לה בצורה (ד, ר, ה) */
+  const TWINS = Object.keys(LL.LOOKALIKE);
+  const amongTwins = q => Object.assign(q, { options: shuffle([q.answer].concat(LL.LOOKALIKE[q.answer])) });
   function qLetterMemory(pool, pairs) {
     const set = take(pool, pairs);
     return Q({
@@ -287,7 +290,7 @@ const SoundsLevels = (() => {
     ['זוֹכְרִים קוֹלוֹת', '🐸', q => 'תקשיב טוב! ' + qa(q), () => qRecall(2)],
     ['מִלִּים דּוֹמוֹת', '🍄', q => 'תקשיב טוב! ' + qa(q), () => mix([[3, qClose], [1, () => qWhere(4)]])],
     ['עוֹד שָׁלוֹשׁ אוֹתִיּוֹת', '🐠', `אותיות חדשות: ${say(1)}.`, newLetters(1)],
-    ['חַיּוֹת הַגּ\'וּנְגֶּל', '🦁', qa, () => mix([[4, () => qHear('wild', WILD)], [1, () => qHear('zoo', ANIMALS.concat(WILD), 4)], [1, () => qSoundMemory(ANIMALS.concat(WILD), 3)]])],
+    ['חַיּוֹת הַגּ\'וּנְגֶּל', '🐯', qa, () => mix([[4, () => qHear('wild', WILD)], [1, () => qHear('zoo', ANIMALS.concat(WILD), 4)], [1, () => qSoundMemory(ANIMALS.concat(WILD), 3)]])],
 
     ['חֲרוּזִים', '🎵', qa, () => qRhyme(3)],
     ['כּוֹתְבִים בָּאֶצְבַּע', '👆', talk, () => mix([[3, () => qTrace(upTo(1))], [1, () => qLetter(upTo(1), upTo(1))]])],
@@ -314,6 +317,7 @@ const SoundsLevels = (() => {
     ['בְּאֵיזוֹ אוֹת מַתְחִיל?', '🦆', talk, () => qFirstLetter(LL.LETTERS.map(x => x.ch), 3)],
     ['כּוֹתְבִים הַכֹּל', '🖍️', talk, () => mix([[4, () => qTrace(LL.LETTERS.map(x => x.ch))], [1, () => qFirstLetter(LL.LETTERS.map(x => x.ch), 3)]])],
     ['כָּל הָאוֹתִיּוֹת', '🌈', 'הכול בערבוב! בוא נראה מה אתה יודע.', () => qLetter(upTo(6), upTo(6), 4)],
+    ['אוֹתִיּוֹת דּוֹמוֹת', '👀', 'תסתכל טוב! תסתכל על הצורה.', () => amongTwins(mix([[2, () => qSameLetter(TWINS, TWINS)], [3, () => qLetter(TWINS, TWINS)]]))],
     ['מָה מַתְחִיל בָּאוֹת?', '🐰', talk, () => qStartsWith(LL.LETTERS.map(x => x.ch))],
     ['זִכָּרוֹן גָּדוֹל', '🃏', 'תמצא את הזוגות! תזכור מה ראית, ואיפה.', () => mix([[2, () => qLetterMemory(upTo(6), 5)], [2, () => qSameStart(4)]])],
     ['אֵיזֶה קוֹל שָׁמַעְתָּ?', '👂', qa, () => mix([[4, () => qHear('all', ALL, 4)], [2, () => qRecall(3)], [1, () => qSoundMemory(ALL, 5)]])],

@@ -10,8 +10,8 @@
  * קבצים מאותה גרסה בדיוק, ודפדפן עם מטמון ישן לא מערבב קוד ישן עם HTML חדש.
  * tests/site.test.js נכשל אם שכחו. */
 
-const VERSION = 18;
-const HASH = '7cdd73f8de0a';                      // טביעת אצבע של הקבצים שברשימה למטה
+const VERSION = 19;
+const HASH = 'f277e3388f9a';                      // טביעת אצבע של הקבצים שברשימה למטה
 const CACHE = 'kidsgames-v' + VERSION;
 const MEDIA = 'kidsgames-media-1';
 const V = '?v=' + VERSION;
@@ -50,6 +50,7 @@ const ASSETS = [
   './js/letters-game.js' + V,
   './js/thinking-game.js' + V,
   './js/new-games.js' + V,
+  './js/progress.js' + V,
   './js/app.js' + V,
   './fonts/fredoka-hebrew-500-normal.woff2',
   './fonts/fredoka-hebrew-700-normal.woff2',

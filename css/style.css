@@ -542,6 +542,11 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .map-top .btn.play { flex: none; font-size: 19px; padding: 7px 12px 10px; }
 @media (max-width: 385px) { .map-top { gap: 7px; } .map-top .btn.play { font-size: 17px; padding: 7px 9px 9px; } }
 
+/* מדבקות ומדליות של רמות שכבר אין במפה */
+.map-album { flex: none; width: 100%; max-width: 420px; margin: 16px auto 0; padding: 8px 10px 12px; border-radius: 24px; background: #ffffffb8; text-align: center; }
+.map-album h3 { margin: 0 0 4px; font-size: 20px; font-weight: 500; color: var(--cink); }
+.map-album .stkr { position: relative; display: inline-grid; width: 54px; height: 54px; margin: 5px; font-size: 33px; }
+
 .map-path { position: relative; flex: none; width: 100%; max-width: 420px; margin: 0 auto 90px; }
 .map-path svg.road { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
 .road-bed { fill: none; stroke: #ffffff; stroke-width: 26; stroke-linecap: round; opacity: 0.8; }
@@ -859,6 +864,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 
 .tok { min-width: 0.7em; }
 .tok.op { color: #ff4d94; }
+.tok.q-mark, .tok.revealed { padding: 0 0.12em; }
 
 .tok.q-mark {
   background: #ffe9a8;
@@ -981,27 +987,6 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 }
 
 .opt.wobble { animation: cardShake 0.35s ease; }
-
-/* כרטיסי השוואה */
-.opt.compare-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 14px 8px;
-}
-
-.cmp-num { font-size: 42.9px; font-size: clamp(40px, 11vw, 58px); line-height: 1; }
-
-.cmp-dots {
-  display: grid;
-  grid-template-columns: repeat(5, 11px);
-  gap: 4px;
-  direction: ltr;
-  min-height: 26px;
-}
-
-.cmp-dot { width: 11px; height: 11px; border-radius: 50%; background: #ff8a3d; }
 
 /* ═══════════════════ נעילת חשיבה ═══════════════════
    יושבת מתחת לתשובות - לא מסתירה כלום, כדי שאפשר יהיה לקרוא ולחשוב */
@@ -1493,8 +1478,6 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .level-list .demo-main { flex: none; font-size: 29px; line-height: 1.35; }
 .level-list .demo-sub { font-size: 21px; color: var(--cink); }
 
-/* נקודה לכל הברה (כרטיס ההברות בחלון ההסבר) */
-.syl-dots { font-size: 20px; letter-spacing: 8px; color: var(--c1); direction: ltr; margin-top: 2px; }
 
 /* ═══════════════════ מבחן ═══════════════════ */
 
@@ -1566,7 +1549,6 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .silhouette.unmasked { filter: none; opacity: 1; animation: starFill 0.6s ease; }
 
 /* מספרים */
-.opt.num-opt { font-size: 39px; font-size: clamp(36px, 10vw, 52px); }
 
 /* כרטיסי כמות (איפה יש יותר) */
 .opt.qty-opt { padding: 12px 6px; min-height: 96px; display: flex; align-items: center; justify-content: center; }
@@ -1644,69 +1626,7 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .glass::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#7fbfff, #2f7cf6); height: 84%; }
 .glass.glass-empty::after { height: 9%; opacity: 0.5; }
 
-/* לפני ואחרי: מספר, חץ, וחור */
-.seq-arrow-ltr { font-size: 27.3px; font-size: clamp(24px, 7vw, 34px); font-weight: bold; color: #ff4d94; }
 .seq-box.revealed { background: #c8f7c5; border-color: #34c759; color: #1d7a33; animation: starFill 0.6s ease; }
-
-/* כמה מתחבאים: שורה של חפצים וקופסה שנסגרת */
-.hidden-scene {
-  display: flex;
-  direction: rtl;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.hs-out { max-width: 62%; }
-
-.hs-box {
-  position: relative;
-  min-width: 88px;
-  min-height: 72px;
-  padding: 6px;
-  background: #e2b07a;
-  border: 3px solid #a0672d;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 -10px 0 #c48a4f;
-}
-
-.hs-inner { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; font-size: 22px; max-width: 80px; visibility: hidden; }
-.hs-box.open .hs-inner { visibility: visible; animation: objPop 0.5s ease; }
-
-.hs-box .lid {
-  position: absolute;
-  top: -3px; right: -3px; bottom: -3px; left: -3px;
-  border-radius: 10px;
-  background: linear-gradient(#d9a066, #b47a3c);
-  border: 3px solid #a0672d;
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-  font-weight: bold;
-  color: #fff;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-
-.hs-box.closed .lid { opacity: 1; }
-.hs-box.closed.open .lid { opacity: 0; pointer-events: none; }
-
-.obj.to-box { animation: intoBox 0.9s ease forwards; pointer-events: none; }
-@keyframes intoBox {
-  to { transform: translate(-40px, 30px) scale(0.2); opacity: 0; }
-}
-
-/* חלוקה שווה */
-.share-scene { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.share-kids { display: flex; gap: 40px; font-size: 42.9px; font-size: clamp(40px, 11vw, 56px); line-height: 1.1; direction: rtl; }
-.share-piles { display: flex; gap: 22px; direction: rtl; justify-content: center; flex-wrap: wrap; }
-.pile { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.pile .share-kid { font-size: 39px; font-size: clamp(36px, 10vw, 50px); }
-.pile-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; font-size: 21.4px; font-size: clamp(20px, 5.5vw, 28px); max-width: 4.5em; background: var(--soft); border: 3px dashed var(--line); border-radius: 14px; padding: 6px 8px; animation: objPop 0.5s ease; }
 
 /* זיכרון */
 .mem-progress { display: flex; gap: 8px; justify-content: center; direction: rtl; font-size: 25.7px; font-size: clamp(24px, 6.6vw, 34px); }
@@ -1839,11 +1759,5 @@ body[data-screen="screen-map"] .btn-gear, body[data-screen="screen-map"] .btn-fs
 .demo-card .silhouette { font-size: 1em; }
 .demo-card .glass { width: 34px; height: 48px; }
 .demo-cards.align-end { align-items: flex-end; }
-.demo-card .pattern-row, .demo-card .seq-slots, .demo-card .seq-row { font-size: 16px; }
-.demo-card .seq-box { min-width: 38px; padding: 6px 4px; font-size: 20px; }
-.demo-card .hidden-scene .obj { font-size: 24px; pointer-events: none; }
-.demo-card .hs-box { min-width: 66px; min-height: 56px; }
-.demo-card .hs-inner { font-size: 18px; }
-.demo-card .pile .share-kid { font-size: 30px; }
-.demo-card .pile-items { font-size: 18px; }
+.demo-card .pattern-row, .demo-card .seq-slots { font-size: 16px; }
 .demo-card .obj-grid { pointer-events: none; }

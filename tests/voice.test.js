@@ -44,7 +44,7 @@ Object.keys(G).forEach(g => G[g].forEach(L => {
   look(`${g} רמה ${L.id}`, `${L.icon} ${L.name}`);
   for (let i = 0; i < N; i++) look(`${g} רמה ${L.id}`, JSON.stringify(L.gen()));
 }));
-['app', 'engine', 'widgets', 'widgets-math', 'widgets-think', 'game', 'letters-game', 'thinking-game', 'new-games'].forEach(f =>
+['app', 'engine', 'widgets', 'widgets-math', 'widgets-think', 'game', 'letters-game', 'thinking-game', 'new-games', 'progress'].forEach(f =>
   look(`js/${f}.js`, fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')));
 look('index.html', fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').replace(/<title>.*<\/title>/, ''));
 seen.forEach((where, e) => { if (!ART.has(code(e)) && !TEXT.has(code(e))) err('אין תמונה', `${e} (${code(e)}) ${where}`); });
